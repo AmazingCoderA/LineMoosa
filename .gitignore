@@ -1,0 +1,16 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs and local tooling
+*.log
+node_modules/
+temp/
+tmp/
+
+# Local secrets
+.env
+.env.*

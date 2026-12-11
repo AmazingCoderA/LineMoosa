@@ -1,0 +1,217 @@
+/* ============================================================
+   LineMoosa · схема и хранилище настроек
+   Новая настройка: Settings.add({ key, label, type, default, ... })
+   Типы: toggle | select | range | color
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'linemoosa.settings.v1';
+  const defs = new Map();
+  const values = {};
+  const listeners = [];
+
+  const DEFAULTS = [
+    { key: 'sound', label: 'Звук', hint: 'короткие синтезированные отклики', type: 'toggle', default: true },
+    { key: 'volume', label: 'Громкость', type: 'range', min: 0, max: 100, step: 5, default: 55, suffix: '%' },
+    {
+      key: 'motion', label: 'Анимации', hint: 'фоновые пятна, свечение курсора и переходы', type: 'select', default: 'full',
+      options: [
+        { value: 'full', label: 'Полные' },
+        { value: 'subtle', label: 'Сдержанные' },
+        { value: 'none', label: 'Выключены' }
+      ]
+    },
+    {
+      key: 'timer', label: 'Таймер на вопрос', hint: '0 — без ограничения', type: 'select', default: 15,
+      options: [
+        { value: 0, label: 'Выключен' },
+        { value: 10, label: '10 секунд' },
+        { value: 15, label: '15 секунд' },
+        { value: 20, label: '20 секунд' },
+        { value: 30, label: '30 секунд' }
+      ]
+    },
+    {
+      key: 'length', label: 'Длина раунда', type: 'select', default: 10,
+      options: [
+        { value: 10, label: '10 вопросов' },
+        { value: 20, label: '20 вопросов' },
+        { value: 30, label: '30 вопросов' },
+        { value: 0, label: 'Бесконечно' }
+      ]
+    },
+    {
+      key: 'difficulty', label: 'Сложность', hint: 'влияет на число вариантов, подсказки и эталон', type: 'select', default: 'normal',
+      options: [
+        { value: 'easy', label: 'Лёгкая · 3 варианта' },
+        { value: 'normal', label: 'Обычная · 4 варианта' },
+        { value: 'hard', label: 'Сложная · 5 вариантов' }
+      ]
+    },
+    { key: 'showReference', label: 'Показывать шкалу', hint: 'эталонная колонка справа', type: 'toggle', default: true },
+    { key: 'showFormulas', label: 'Показывать формулы', hint: 'химические составы в карточках', type: 'toggle', default: true },
+    { key: 'facts', label: 'Факты после ответа', hint: 'короткая справка о минерале', type: 'toggle', default: true },
+    { key: 'confetti', label: 'Конфетти', hint: 'за серии и удачные раунды', type: 'toggle', default: true },
+    { key: 'autoNext', label: 'Автопереход', hint: 'сам открывает следующий вопрос', type: 'toggle', default: false },
+    {
+      key: 'mineralRealism', label: 'Реалистичность камня', hint: '0 — схема, 100 — детальный кристалл', type: 'range',
+      min: 0, max: 100, step: 5, default: 70, suffix: '%'
+    },
+    { key: 'hideMineralImage', label: 'Скрывать камень', hint: 'в вопросах не показывать изображение минерала', type: 'toggle', default: false },
+    {
+      key: 'guessPool', label: 'Пул «Угадая»', hint: 'сколько минералов участвует в раунде', type: 'select', default: 50,
+      options: [
+        { value: 10, label: '10 минералов' },
+        { value: 25, label: '25 минералов' },
+        { value: 50, label: '50 минералов' },
+        { value: 100, label: '100 минералов' },
+        { value: 150, label: '150 минералов' }
+      ]
+    },
+    {
+      key: 'guessDifficulty', label: 'Сложность «Угадая»', type: 'select', default: 'normal',
+      options: [
+        { value: 'easy', label: 'Лёгкая · 3 варианта' },
+        { value: 'normal', label: 'Обычная · 4 варианта' },
+        { value: 'hard', label: 'Сложная · 5 вариантов' }
+      ]
+    },
+    { key: 'guessIncludeOutside', label: 'Минералы вне шкалы', hint: 'добавлять в пул всё разнообразие базы', type: 'toggle', default: true },
+    {
+      key: 'guessFactors', label: 'Факторы «Угадая»', hint: 'что показывать в описании вопроса', type: 'multi',
+      default: ['description', 'hardness', 'class'],
+      options: [
+        { value: 'description', label: 'Описание' },
+        { value: 'formula', label: 'Формула' },
+        { value: 'hardness', label: 'Твёрдость' },
+        { value: 'class', label: 'Класс' },
+        { value: 'color', label: 'Цвет' },
+        { value: 'where', label: 'Где встречается' },
+        { value: 'use', label: 'Применение' }
+      ]
+    },
+    {
+      key: 'rocksDifficulty', label: 'Сложность «Пород»', type: 'select', default: 'normal',
+      options: [
+        { value: 'easy', label: 'Лёгкая · 3 варианта' },
+        { value: 'normal', label: 'Обычная · 4 варианта' },
+        { value: 'hard', label: 'Сложная · 5 вариантов' }
+      ]
+    }
+  ];
+
+  function clamp(n, min, max) {
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function normalize(def, raw) {
+    switch (def.type) {
+      case 'toggle':
+        return typeof raw === 'boolean' ? raw : def.default;
+      case 'range': {
+        const n = Number(raw);
+        if (!Number.isFinite(n)) return def.default;
+        return clamp(n, def.min == null ? 0 : def.min, def.max == null ? 100 : def.max);
+      }
+      case 'select': {
+        const ok = (def.options || []).some(function (o) { return String(o.value) === String(raw); });
+        if (!ok) return def.default;
+        const match = (def.options || []).find(function (o) { return String(o.value) === String(raw); });
+        return match ? match.value : def.default;
+      }
+      case 'color':
+        return /^#[0-9a-f]{6}$/i.test(String(raw)) ? raw : def.default;
+      case 'multi': {
+        const allowed = (def.options || []).map(function (o) { return String(o.value); });
+        const list = Array.isArray(raw) ? raw.map(String).filter(function (v) { return allowed.indexOf(v) !== -1; }) : [];
+        return list.length ? list : (Array.isArray(def.default) ? def.default.slice() : []);
+      }
+      default:
+        return raw;
+    }
+  }
+
+  function add(def) {
+    if (!def || !def.key) throw new Error('Settings: нужен key');
+    if (defs.has(def.key)) return defs.get(def.key);
+    const normalized = Object.assign({ type: 'toggle', default: false }, def);
+    defs.set(def.key, normalized);
+    if (!(def.key in values)) values[def.key] = normalized.default;
+    window.dispatchEvent(new CustomEvent('linemoosa:settings-schema', { detail: normalized }));
+    return normalized;
+  }
+
+  function load() {
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+    } catch (e) { saved = {}; }
+    defs.forEach(function (def, key) {
+      values[key] = normalize(def, key in saved ? saved[key] : values[key]);
+    });
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
+    } catch (e) { /* приватный режим — просто живём без сохранения */ }
+  }
+
+  function get(key) {
+    return values[key];
+  }
+
+  function all() {
+    return Object.assign({}, values);
+  }
+
+  function set(key, value) {
+    const def = defs.get(key);
+    if (!def) return value;
+    const next = normalize(def, value);
+    if (values[key] === next) return next;
+    values[key] = next;
+    save();
+    const detail = { key: key, value: next, def: def };
+    listeners.slice().forEach(function (fn) {
+      try { fn(next, key, detail); } catch (e) { console.error(e); }
+    });
+    window.dispatchEvent(new CustomEvent('linemoosa:setting', { detail: detail }));
+    return next;
+  }
+
+  function reset() {
+    defs.forEach(function (def, key) { values[key] = def.default; });
+    save();
+    listeners.slice().forEach(function (fn) {
+      try { fn(null, null, { reset: true }); } catch (e) { console.error(e); }
+    });
+  }
+
+  function schema() {
+    return Array.from(defs.values());
+  }
+
+  function subscribe(fn) {
+    listeners.push(fn);
+    return function () {
+      const i = listeners.indexOf(fn);
+      if (i >= 0) listeners.splice(i, 1);
+    };
+  }
+
+  DEFAULTS.forEach(add);
+  load();
+
+  window.Settings = {
+    add: add,
+    schema: schema,
+    get: get,
+    set: set,
+    all: all,
+    reset: reset,
+    subscribe: subscribe,
+    storageKey: STORAGE_KEY
+  };
+})();

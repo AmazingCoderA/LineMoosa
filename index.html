@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ru" data-theme="aurora">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b18" id="metaTheme">
+<title>LineMoosa — тренажёр шкалы Мооса</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%232ee6a8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32,4 52,14 60,34 46,56 18,56 4,34 12,14' fill='url(%23g)'/%3E%3C/svg%3E">
+</head>
+<body data-bg="blobs" data-motion="full">
+
+<div class="bg" aria-hidden="true">
+  <div class="bg__orb bg__orb--1"></div>
+  <div class="bg__orb bg__orb--2"></div>
+  <div class="bg__orb bg__orb--3"></div>
+  <div class="bg__pattern"></div>
+  <div class="bg__grain"></div>
+  <div class="bg__vignette"></div>
+</div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#" id="brandLink" aria-label="LineMoosa — на главную">
+    <span class="brand__mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="30" height="30">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="var(--accent)"/>
+            <stop offset="1" stop-color="var(--accent-2)"/>
+          </linearGradient>
+        </defs>
+        <polygon points="32,4 52,14 60,34 46,56 18,56 4,34 12,14" fill="url(#brandGrad)" opacity=".95"/>
+        <polyline points="32,4 32,26 60,34" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>
+        <polyline points="32,26 4,34 18,56 46,56 60,34" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2"/>
+        <line x1="32" y1="26" x2="18" y2="56" stroke="rgba(255,255,255,.22)" stroke-width="1"/>
+        <line x1="32" y1="26" x2="46" y2="56" stroke="rgba(255,255,255,.22)" stroke-width="1"/>
+      </svg>
+    </span>
+    <span class="brand__text">
+      <strong>LineMoosa</strong>
+      <span>тренажёр шкалы Мооса</span>
+    </span>
+  </a>
+
+  <div class="hud" aria-label="Ваш прогресс">
+    <div class="hud__item" title="Текущая серия правильных ответов">
+      <span class="hud__label">серия</span>
+      <strong id="hudStreak">0</strong>
+    </div>
+    <div class="hud__item" title="Лучшая серия за всё время">
+      <span class="hud__label">рекорд</span>
+      <strong id="hudBest">0</strong>
+    </div>
+    <div class="hud__item hud__item--level" title="Уровень минералога">
+      <span class="hud__label">уровень</span>
+      <strong id="hudLevel">1</strong>
+      <i id="hudLevelName">Песчинка</i>
+    </div>
+  </div>
+
+  <div class="topbar__actions">
+    <button class="icon-btn" id="btnSound" type="button" aria-pressed="true" title="Звук (S)" aria-label="Переключить звук">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4Z"/>
+        <path class="wave wave--1" d="M15.2 8.6a5 5 0 0 1 0 6.8"/>
+        <path class="wave wave--2" d="M17.8 6.2a8.5 8.5 0 0 1 0 11.6"/>
+        <line class="slash" x1="4" y1="4" x2="20" y2="20"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="btnTheme" type="button" title="Темы (T)" aria-label="Открыть темы">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.6"/>
+        <circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/>
+        <circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/>
+        <circle cx="15.4" cy="14.4" r="1.2" fill="currentColor" stroke="none"/>
+        <circle cx="9" cy="14.8" r="1.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="btnSettings" type="button" title="Настройки" aria-label="Открыть настройки">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.1"/>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09A1.7 1.7 0 0 0 20.96 10H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="Игровая зона">
+    <div class="modebar">
+      <div class="modes" id="modes" role="tablist" aria-label="Режим тренировки"></div>
+      <div class="round-meta">
+        <span id="roundCounter">вопрос 1 / 10</span>
+        <button class="ghost-btn" id="btnRestart" type="button" title="Начать раунд заново (R)" aria-label="Начать раунд заново">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4.5V10h5.5"/>
+          </svg>
+          <span>заново</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="progressline" aria-hidden="true"><i id="progressFill" style="width:0%"></i></div>
+
+    <article class="quiz-card" id="quizCard">
+      <div class="timer" id="timer">
+        <div class="timer__track"><i id="timerFill" style="width:100%"></i></div>
+        <span class="timer__text" id="timerText">15с</span>
+      </div>
+
+      <div class="quiz-card__head">
+        <span class="eyebrow" id="qEyebrow">угадайте твёрдость</span>
+        <span class="badge" id="qBadge">обычный</span>
+      </div>
+
+      <div class="q-body" id="qBody"></div>
+
+      <div class="quiz-card__foot">
+        <div class="streak-pill" id="streakPill"><span>🔥</span> серия <b>0</b></div>
+        <button class="hint-btn" id="btnHint" type="button">
+          <span aria-hidden="true">💡</span> Подсказка
+        </button>
+      </div>
+    </article>
+
+    <div class="options" id="options" role="group" aria-label="Варианты ответа"></div>
+
+    <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+  </section>
+
+  <aside class="side">
+    <section class="panel ref-panel" id="refPanel">
+      <header class="panel__head">
+        <div>
+          <h2>Шкала Мооса</h2>
+          <p>эталон относительной твёрдости</p>
+        </div>
+        <span class="panel__tag">10</span>
+      </header>
+      <ol class="scale" id="scale"></ol>
+      <p class="ref-note" id="refNote">Твёрже — значит царапает. Алмаз оставляет след на любом минерале шкалы.</p>
+    </section>
+
+    <section class="panel stat-panel">
+      <header class="panel__head">
+        <div>
+          <h2>Прогресс</h2>
+          <p>сохраняется в браузере</p>
+        </div>
+        <button class="link-btn" id="btnStats" type="button">всё →</button>
+      </header>
+
+      <div class="level">
+        <div class="level__ring">
+          <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <circle class="ring__bg" cx="32" cy="32" r="26"/>
+            <circle class="ring__fg" id="levelRing" cx="32" cy="32" r="26"/>
+          </svg>
+          <span id="levelNumber">1</span>
+        </div>
+        <div class="level__info">
+          <strong id="levelCaption">Песчинка</strong>
+          <span id="levelXP">0 XP · до следующего 80</span>
+        </div>
+      </div>
+
+      <div class="mini-stats">
+        <div><span>ответов</span><strong id="statAnswered">0</strong></div>
+        <div><span>точность</span><strong id="statAccuracy">—</strong></div>
+        <div><span>серия</span><strong id="statStreak">0</strong></div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer class="footer">
+  <span>LineMoosa · мини-тренажёр по минералогии</span>
+  <span class="footer__hint">Клавиши <kbd>1</kbd>–<kbd>5</kbd> — ответ · <kbd>Space</kbd> — дальше · <kbd>H</kbd> — подсказка · <kbd>T</kbd> — тема</span>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="drawer" id="drawer" aria-hidden="true" inert aria-label="Панель настроек">
+  <header class="drawer__head">
+    <div>
+      <span class="eyebrow">личный кабинет</span>
+      <h2 id="drawerTitle">Атмосфера</h2>
+    </div>
+    <button class="icon-btn" type="button" data-close-drawer aria-label="Закрыть панель">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Разделы панели">
+    <button class="tab is-active" data-tab="themes" type="button" role="tab" aria-selected="true">Темы</button>
+    <button class="tab" data-tab="settings" type="button" role="tab" aria-selected="false">Игра</button>
+    <button class="tab" data-tab="stats" type="button" role="tab" aria-selected="false">Статистика</button>
+    <button class="tab" data-tab="about" type="button" role="tab" aria-selected="false">Ещё</button>
+  </nav>
+
+  <div class="drawer__body">
+    <section class="tabpanel is-active" data-panel="themes">
+      <div class="theme-head">
+        <div>
+          <h3>Выберите настроение</h3>
+          <p>17 тем, включая плагины. Смена темы мгновенная.</p>
+        </div>
+        <button class="soft-btn" id="btnRandomTheme" type="button">🎲 случайная</button>
+      </div>
+      <div class="theme-grid" id="themeGrid"></div>
+
+      <div class="accent-row">
+        <div class="accent-row__label">
+          <strong>Свой акцент</strong>
+          <span>перекрасит кнопки и подсветку</span>
+        </div>
+        <div class="accent-row__controls">
+          <label class="color-well" title="Выбрать акцентный цвет">
+            <input type="color" id="accentPicker" value="#7c5cff" aria-label="Акцентный цвет">
+          </label>
+          <button class="soft-btn soft-btn--tiny" id="accentReset" type="button">сброс</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tabpanel" data-panel="settings">
+      <div class="section-title">
+        <h3>Правила игры</h3>
+        <p>Часть изменений применится со следующего вопроса или раунда.</p>
+      </div>
+      <div class="settings-form" id="settingsForm"></div>
+      <p class="fineprint">Сложный режим прячет эталонную шкалу и отключает подсказки, но приносит больше очков.</p>
+    </section>
+
+    <section class="tabpanel" data-panel="stats">
+      <div class="section-title">
+        <h3>Статистика</h3>
+        <p>Всё хранится локально — без аккаунтов и серверов.</p>
+      </div>
+      <div id="statsDetail"></div>
+    </section>
+
+    <section class="tabpanel" data-panel="about">
+      <div class="section-title">
+        <h3>Что это такое?</h3>
+        <p>Мини-тренажёр минералогии: 150 минералов, шкала Мооса, справочник горных пород и семь режимов — от твёрдости до угадывания по описанию.</p>
+      </div>
+      <div class="about-card">
+        <h4>Шкала Мооса</h4>
+        <p>В 1812 году Фридрих Моос упорядочил минералы по способности царапать друг друга. Тальк — 1, алмаз — 10. Это не абсолютная твёрдость, а относительная: разница между соседними ступенями неодинакова.</p>
+      </div>
+      <div class="about-card">
+        <h4>Ориентиры</h4>
+        <p>Ноготь ≈ 2,5 · медная монета ≈ 3,5 · стекло ≈ 5,5 · стальной нож ≈ 5,5 · напильник ≈ 6,5.</p>
+      </div>
+      <div class="about-card">
+        <h4>Расширение</h4>
+        <p>Темы, режимы и настройки регистрируются через <code>LineMoosa</code>. Добавьте свой JS-файл после <code>app.js</code> — и он появится в интерфейсе. Примеры — в <code>README.md</code> и <code>js/plugins/theme-pack.js</code>.</p>
+      </div>
+      <p class="fineprint">LineMoosa v1.2 · 150 минералов, 37 горных пород · сделано с любовью к камням.</p>
+    </section>
+  </div>
+</aside>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/data-extra.js"></script>
+<script src="js/rocks.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/plugins/theme-pack.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
