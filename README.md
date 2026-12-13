@@ -9,11 +9,12 @@
 150 минералов · 37 горных пород · 7 режимов · 17 тем · офлайн · без сборки
 
 [![GitHub Pages](https://img.shields.io/badge/демо-GitHub%20Pages-6f42c1?style=for-the-badge&logo=github)](https://amazingcodera.github.io/LineMoosa/)
+[![Codeberg Pages](https://img.shields.io/badge/демо-Codeberg%20Pages-2185d0?style=for-the-badge&logo=codeberg&logoColor=white)](https://burgerbird.codeberg.page/LineMoosa/)
 [![Release](https://img.shields.io/github/v/release/AmazingCoderA/LineMoosa?style=for-the-badge&color=22c55e)](https://github.com/AmazingCoderA/LineMoosa/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
 [![HTML](https://img.shields.io/badge/HTML-CSS%20%2B%20JS-e34f26?style=for-the-badge&logo=html5&logoColor=white)](index.html)
 
-[Демо](https://amazingcodera.github.io/LineMoosa/) · [Режимы](#режимы) · [Данные](#данные) · [API](#расширение) · [Запуск](#запуск)
+[GitHub Pages](https://amazingcodera.github.io/LineMoosa/) · [Codeberg Pages](https://burgerbird.codeberg.page/LineMoosa/) · [Режимы](#режимы) · [Данные](#данные) · [API](#расширение) · [Запуск](#запуск)
 
 </div>
 
@@ -305,7 +306,16 @@ Workflow `.github/workflows/pages.yml` публикует статический
 
 ### Codeberg Pages
 
-Для Codeberg достаточно опубликовать содержимое репозитория в ветку `pages` — Codeberg Pages отдаст её как статический сайт.
+Сайт уже опубликован из ветки `pages`:
+
+- **https://burgerbird.codeberg.page/LineMoosa/**
+- Репозиторий: **https://codeberg.org/BurgerBird/LineMoosa**
+
+Обновление Pages:
+
+```bash
+git push codeberg main:pages
+```
 
 ## Технические заметки
 
