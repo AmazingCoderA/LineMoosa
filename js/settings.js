@@ -23,7 +23,7 @@
       ]
     },
     {
-      key: 'timer', label: 'Таймер на вопрос', hint: '0 — без ограничения, можно случайный', type: 'select', default: 15,
+      key: 'timer', label: 'Таймер на вопрос', hint: '0 — без ограничения, можно случайный или свой', type: 'select', default: 15,
       options: [
         { value: 0, label: 'Выключен' },
         { value: 5, label: '5 секунд' },
@@ -35,12 +35,15 @@
         { value: 60, label: '60 секунд' },
         { value: 90, label: '90 секунд' },
         { value: 'random', label: 'Случайно (5–60)' },
+        { value: 'random-0-5', label: 'Случайно 0–5 сек' },
         { value: 'random-5-15', label: 'Случайно 5–15 сек' },
         { value: 'random-15-30', label: 'Случайно 15–30 сек' },
-        { value: 'random-30-60', label: 'Случайно 30–60 сек' }
+        { value: 'random-30-60', label: 'Случайно 30–60 сек' },
+        { value: 'custom', label: 'Свое время…' }
       ]
     },
-    {
+        { key: 'timerCustom', label: 'Своё время (сек)', hint: 'Используется, если выбран режим «Свое время…»', type: 'range', min: 1, max: 300, step: 1, default: 25, suffix: ' с' },
+{
       key: 'length', label: 'Длина раунда', type: 'select', default: 10,
       options: [
         { value: 10, label: '10 вопросов' },
@@ -70,7 +73,14 @@
       min: 0, max: 100, step: 5, default: 70, suffix: '%'
     },
     { key: 'hideMineralImage', label: 'Скрывать камень', hint: 'в вопросах не показывать изображение минерала', type: 'toggle', default: false },
-    {
+        {
+      key: 'answerMode', label: 'Формат ответа', hint: 'варианты или ввод названия вручную', type: 'select', default: 'options',
+      options: [
+        { value: 'options', label: 'Варианты' },
+        { value: 'input', label: 'Ввод руками' }
+      ]
+    },
+{
       key: 'guessPool', label: 'Пул «Угадая»', hint: 'сколько минералов участвует в раунде', type: 'select', default: 50,
       options: [
         { value: 10, label: '10 минералов' },

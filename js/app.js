@@ -1059,8 +1059,33 @@
     return '<p class="q-prompt">' + esc(q.prompt) + '</p>';
   }
 
+  function normalizeAnswerText(value) {
+    return String(value || '').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9\s-]/giu,' ').replace(/\s+/g,' ').trim();
+  }
+
+  function answerMatchesOption(input, option) {
+    const a = normalizeAnswerText(input);
+    if (!a) return false;
+    const candidates = [option.label, option.name, option.value, option.id];
+    return candidates.some(function (c) {
+      const b = normalizeAnswerText(c);
+      return b && (a === b || (b.length > 4 && a === b) || (a.length > 3 && b.indexOf(a) !== -1 && a === b));
+    });
+  }
+
   function renderOptions(q) {
     const showFormula = Settings.get('showFormulas') !== false;
+    const inputMode = Settings.get('answerMode') === 'input' && modeKind(state.mode) === 'quiz';
+
+    if (inputMode) {
+      $('#options').innerHTML = '<div class="answer-input-wrap">' +
+        '<input id="answerInput" class="answer-input" type="text" autocomplete="off" placeholder="' + esc(I18n.t('answer.placeholder','Введите ответ…')) + '">' +
+        '<button class="primary-btn" type="button" id="btnSubmitAnswer">' + esc(I18n.t('answer.submit','Ответить')) + '</button>' +
+      '</div>' +
+      '<div class="answer-input-note">' + esc(I18n.t('answer.note','Можно вписать название минерала/породы. Регистр не важен.')) + '</div>';
+      return;
+    }
+
     $('#options').innerHTML = q.options.map(function (option, index) {
       const hideSub = option.subType === 'formula' && !showFormula;
       return '<button class="option' + (option.num != null ? ' option--num' : '') + '" type="button" data-i="' + index + '">' +
@@ -1138,9 +1163,14 @@
   function resolveTimerSetting() {
     const raw = Settings.get('timer');
     if (raw === 'random') return 5 + Math.floor(Math.random() * 56);
+    if (raw === 'random-0-5') return Math.floor(Math.random() * 6);
     if (raw === 'random-5-15') return 5 + Math.floor(Math.random() * 11);
     if (raw === 'random-15-30') return 15 + Math.floor(Math.random() * 16);
     if (raw === 'random-30-60') return 30 + Math.floor(Math.random() * 31);
+    if (raw === 'custom') {
+      const n = Number(Settings.get('timerCustom'));
+      return Number.isFinite(n) ? Math.max(1, Math.min(300, n)) : 25;
+    }
     const n = Number(raw);
     return Number.isFinite(n) ? n : 0;
   }
@@ -1666,6 +1696,29 @@
     }
   }
 
+  function submitTypedAnswer() {
+    if (!state.roundActive || state.answeredFlag || !state.current) return;
+    const input = $('#answerInput');
+    const value = input ? input.value : '';
+    const options = state.current.options || [];
+    const correct = options.find(function (o) { return o.correct; });
+    let picked = -1;
+    options.forEach(function (o, i) {
+      if (picked === -1 && answerMatchesOption(value, o)) picked = i;
+    });
+    if (picked === -1) {
+      // if wrong text, mark as wrong by selecting a non-correct option index if exists
+      picked = options.findIndex(function (o) { return !o.correct; });
+      if (picked < 0) picked = 0;
+      // store typed value for feedback
+      state.typedAnswer = value;
+      choose(picked, true);
+      return;
+    }
+    state.typedAnswer = value;
+    choose(picked, true);
+  }
+
   function choose(index) {
     if (!state.roundActive || state.answeredFlag) return;
     const options = state.current ? state.current.options : [];
@@ -1685,12 +1738,16 @@
     stopTimer();
     clearAuto();
 
-    $$('.option').forEach(function (button, index) {
+    $('.option').forEach(function (button, index) {
       button.disabled = true;
       if (index === correctIndex) button.classList.add('is-correct');
       else if (index === choiceIndex) button.classList.add('is-wrong');
       else button.classList.add('is-dim');
     });
+    const answerInput = $('#answerInput');
+    const submitBtn = $('#btnSubmitAnswer');
+    if (answerInput) { answerInput.disabled = true; answerInput.value = state.typedAnswer || answerInput.value || ''; }
+    if (submitBtn) submitBtn.disabled = true;
 
     state.answered += 1;
 
@@ -2294,6 +2351,7 @@
       if (target && target.closest && target.closest('input, select, textarea, [contenteditable]')) return;
 
       if (/^[1-9]$/.test(event.key) && state.roundActive && !state.answeredFlag) {
+        if (Settings.get('answerMode') === 'input') return;
         event.preventDefault();
         choose(Number(event.key) - 1);
         return;

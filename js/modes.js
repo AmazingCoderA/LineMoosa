@@ -347,6 +347,25 @@
     }
   });
 
+  /* Режим: Тест (смешанная теория) */
+  GameModes.register({
+    id: 'test',
+    name: 'Тест',
+    desc: 'теория, геология, олимпиада',
+    kind: 'quiz',
+    generate: function (ctx) {
+      const pool = ['hardness', 'mineral', 'formula', 'compare', 'guess', 'rocks'].filter(function (id) {
+        const m = GameModes.get(id); return m && m.kind === 'quiz';
+      });
+      const pick = pool[Math.floor((ctx.rand ? ctx.rand() : Math.random()) * pool.length)] || 'hardness';
+      const mode = GameModes.get(pick);
+      const q = mode.generate(ctx);
+      q.mode = 'test';
+      q.eyebrow = (q.eyebrow || 'Тест') + ' · Тест';
+      return q;
+    }
+  });
+
   window.GameModes = {
     register: register,
     get: get,
