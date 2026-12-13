@@ -13,7 +13,7 @@
 
   const DEFAULTS = [
     { key: 'sound', label: 'Звук', hint: 'короткие синтезированные отклики', type: 'toggle', default: true },
-    { key: 'volume', label: 'Громкость', type: 'range', min: 0, max: 100, step: 5, default: 55, suffix: '%' },
+    { key: 'volume', label: 'Громкость', type: 'range', min: 0, max: 100, step: 5, default: 100, suffix: '%' },
     {
       key: 'motion', label: 'Анимации', hint: 'фоновые пятна, свечение курсора и переходы', type: 'select', default: 'full',
       options: [
@@ -23,13 +23,21 @@
       ]
     },
     {
-      key: 'timer', label: 'Таймер на вопрос', hint: '0 — без ограничения', type: 'select', default: 15,
+      key: 'timer', label: 'Таймер на вопрос', hint: '0 — без ограничения, можно случайный', type: 'select', default: 15,
       options: [
         { value: 0, label: 'Выключен' },
+        { value: 5, label: '5 секунд' },
         { value: 10, label: '10 секунд' },
         { value: 15, label: '15 секунд' },
         { value: 20, label: '20 секунд' },
-        { value: 30, label: '30 секунд' }
+        { value: 30, label: '30 секунд' },
+        { value: 45, label: '45 секунд' },
+        { value: 60, label: '60 секунд' },
+        { value: 90, label: '90 секунд' },
+        { value: 'random', label: 'Случайно (5–60)' },
+        { value: 'random-5-15', label: 'Случайно 5–15 сек' },
+        { value: 'random-15-30', label: 'Случайно 15–30 сек' },
+        { value: 'random-30-60', label: 'Случайно 30–60 сек' }
       ]
     },
     {
@@ -44,9 +52,12 @@
     {
       key: 'difficulty', label: 'Сложность', hint: 'влияет на число вариантов, подсказки и эталон', type: 'select', default: 'normal',
       options: [
-        { value: 'easy', label: 'Лёгкая · 3 варианта' },
-        { value: 'normal', label: 'Обычная · 4 варианта' },
-        { value: 'hard', label: 'Сложная · 5 вариантов' }
+        { value: 'very-easy', label: 'Очень лёгкая — 2 варианта' },
+        { value: 'easy', label: 'Лёгкая — 3 варианта' },
+        { value: 'normal', label: 'Обычная — 4 варианта' },
+        { value: 'hard', label: 'Сложная — 5 вариантов' },
+        { value: 'very-hard', label: 'Очень сложная — 6 вариантов' },
+        { value: 'random', label: 'Случайная' }
       ]
     },
     { key: 'showReference', label: 'Показывать шкалу', hint: 'эталонная колонка справа', type: 'toggle', default: true },
@@ -70,11 +81,14 @@
       ]
     },
     {
-      key: 'guessDifficulty', label: 'Сложность «Угадая»', type: 'select', default: 'normal',
+      key: 'guessDifficulty', label: 'Сложность «Угадай»', type: 'select', default: 'normal',
       options: [
-        { value: 'easy', label: 'Лёгкая · 3 варианта' },
-        { value: 'normal', label: 'Обычная · 4 варианта' },
-        { value: 'hard', label: 'Сложная · 5 вариантов' }
+        { value: 'very-easy', label: 'Очень лёгкая — 2 варианта' },
+        { value: 'easy', label: 'Лёгкая — 3 варианта' },
+        { value: 'normal', label: 'Обычная — 4 варианта' },
+        { value: 'hard', label: 'Сложная — 5 вариантов' },
+        { value: 'very-hard', label: 'Очень сложная — 6 вариантов' },
+        { value: 'random', label: 'Случайная' }
       ]
     },
     { key: 'guessIncludeOutside', label: 'Минералы вне шкалы', hint: 'добавлять в пул всё разнообразие базы', type: 'toggle', default: true },
@@ -92,14 +106,17 @@
       ]
     },
     {
-      key: 'rocksDifficulty', label: 'Сложность «Пород»', type: 'select', default: 'normal',
+      key: 'rocksDifficulty', label: 'Сложность «Горные породы»', type: 'select', default: 'normal',
       options: [
-        { value: 'easy', label: 'Лёгкая · 3 варианта' },
-        { value: 'normal', label: 'Обычная · 4 варианта' },
-        { value: 'hard', label: 'Сложная · 5 вариантов' }
+        { value: 'very-easy', label: 'Очень лёгкая — 2 варианта' },
+        { value: 'easy', label: 'Лёгкая — 3 варианта' },
+        { value: 'normal', label: 'Обычная — 4 варианта' },
+        { value: 'hard', label: 'Сложная — 5 вариантов' },
+        { value: 'very-hard', label: 'Очень сложная — 6 вариантов' },
+        { value: 'random', label: 'Случайная' }
       ]
-    }
-  ];
+    },
+    ];
 
   function clamp(n, min, max) {
     return Math.min(max, Math.max(min, n));

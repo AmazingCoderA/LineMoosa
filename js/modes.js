@@ -46,17 +46,21 @@
   }
 
   function optionCount(difficulty) {
-    return difficulty === 'easy' ? 3 : difficulty === 'hard' ? 5 : 4;
+    if (difficulty === 'very-easy') return 2;
+    if (difficulty === 'easy') return 3;
+    if (difficulty === 'hard') return 5;
+    if (difficulty === 'very-hard') return 6;
+    return 4;
   }
 
   function fmt(n) {
-    return String(n).replace('.', ',');
+    return I18n.num(n);
   }
 
   function glassClue(mineral) {
     return mineral.hardness > 5.5
-      ? mineral.name + ' оставляет царапину на стекле.'
-      : 'Стекло (5,5) оставляет царапину на ' + mineral.name + '.';
+      ? I18n.t('quiz.glass.harder', '{name} оставляет царапину на стекле.', { name: mineral.name })
+      : I18n.t('quiz.glass.softer', 'Стекло (5,5) оставляет царапину на {name}.', { name: mineral.name });
   }
 
   function makeHint(mineral) {
@@ -64,7 +68,7 @@
   }
 
   function mineralFact(mineral) {
-    return mineral.fact + ' Твёрдость по Моосу — ' + fmt(mineral.hardness) + ' из 10.';
+    return mineral.fact + ' ' + I18n.t('quiz.fact.hardness', 'Твёрдость по Моосу — {hardness} из 10.', { hardness: fmt(mineral.hardness) });
   }
 
   /* ---------- 1. твёрдость минерала ---------- */
@@ -88,9 +92,9 @@
 
       return {
         mode: 'hardness',
-        eyebrow: 'угадайте твёрдость',
-        prompt: 'Чему равна твёрдость этого минерала?',
-        caption: 'Одна из ступеней шкалы Мооса',
+        eyebrow: I18n.t('quiz.hardness.eyebrow', 'угадайте твёрдость'),
+        prompt: I18n.t('quiz.hardness.prompt', 'Чему равна твёрдость этого минерала?'),
+        caption: I18n.t('quiz.hardness.caption', 'Одна из ступеней шкалы Мооса'),
         display: { kind: 'mineral', mineral: mineral },
         options: options,
         hint: makeHint(mineral),
@@ -121,9 +125,9 @@
 
       return {
         mode: 'mineral',
-        eyebrow: 'найдите минерал',
-        prompt: 'Какой минерал имеет такую твёрдость?',
-        caption: 'По шкале Мооса',
+        eyebrow: I18n.t('quiz.mineral.eyebrow', 'найдите минерал'),
+        prompt: I18n.t('quiz.mineral.prompt', 'Какой минерал имеет такую твёрдость?'),
+        caption: I18n.t('quiz.mineral.caption', 'По шкале Мооса'),
         display: { kind: 'number', value: fmt(target.hardness) },
         options: options,
         hint: target.clue,
@@ -148,18 +152,18 @@
 
       const options = shuffle([
         {
-          label: a.name + ' царапает ' + b.name,
-          sub: 'у ' + a.name + ' твёрдость выше',
+          label: I18n.t('quiz.duel.scratches', '{a} царапает {b}', { a: a.name, b: b.name }),
+          sub: I18n.t('quiz.duel.higher', 'у {name} твёрдость выше', { name: a.name }),
           correct: a.hardness > b.hardness
         },
         {
-          label: b.name + ' царапает ' + a.name,
-          sub: 'у ' + b.name + ' твёрдость выше',
+          label: I18n.t('quiz.duel.scratches', '{a} царапает {b}', { a: b.name, b: a.name }),
+          sub: I18n.t('quiz.duel.higher', 'у {name} твёрдость выше', { name: b.name }),
           correct: b.hardness > a.hardness
         },
         {
-          label: 'Никто — твёрдость одинаковая',
-          sub: 'оба оставляют лишь слабый след',
+          label: I18n.t('quiz.duel.nobody', 'Никто — твёрдость одинаковая'),
+          sub: I18n.t('quiz.duel.nobodySub', 'оба оставляют лишь слабый след'),
           correct: a.hardness === b.hardness
         }
       ], rand);
@@ -170,14 +174,15 @@
 
       return {
         mode: 'duel',
-        eyebrow: 'кто кого царапает',
-        prompt: 'Кто оставит царапину?',
-        caption: 'Твёрдый минерал чертит более мягкий',
+        eyebrow: I18n.t('quiz.duel.eyebrow', 'кто кого царапает'),
+        prompt: I18n.t('quiz.duel.prompt', 'Кто оставит царапину?'),
+        caption: I18n.t('quiz.duel.caption', 'Твёрдый минерал чертит более мягкий'),
         display: { kind: 'duel', a: a, b: b },
         options: options,
-        hint: hintMineral.name + ' имеет твёрдость ' + fmt(hintMineral.hardness) + ' по шкале Мооса.',
-        fact: 'Твёрдости: ' + a.name + ' — ' + fmt(a.hardness) + ', ' + b.name + ' — ' + fmt(b.hardness) +
-          '. Более твёрдый ' + harder.name + ' оставляет след на ' + softer.name + '.',
+        hint: I18n.t('quiz.duel.hint', '{name} имеет твёрдость {hardness} по шкале Мооса.', { name: hintMineral.name, hardness: fmt(hintMineral.hardness) }),
+        fact: I18n.t('quiz.duel.fact', 'Твёрдости: {a} — {ha}, {b} — {hb}. Более твёрдый {harder} оставляет след на {softer}.', {
+          a: a.name, ha: fmt(a.hardness), b: b.name, hb: fmt(b.hardness), harder: harder.name, softer: softer.name
+        }),
         subjectId: null
       };
     }
@@ -199,9 +204,9 @@
 
       return {
         mode: 'formula',
-        eyebrow: 'определите по формуле',
-        prompt: 'Кому принадлежит эта формула?',
-        caption: 'Химический состав минерала',
+        eyebrow: I18n.t('quiz.formula.eyebrow', 'определите по формуле'),
+        prompt: I18n.t('quiz.formula.prompt', 'Кому принадлежит эта формула?'),
+        caption: I18n.t('quiz.formula.caption', 'Химический состав минерала'),
         display: { kind: 'formula', formula: target.formula },
         options: options,
         hint: target.clue,
@@ -271,7 +276,7 @@
       }
 
       const clues = factors.map(function (f) {
-        return { factor: f, label: FACTOR_LABEL[f], value: factorValue(target, f), color: f === 'color' ? target.color : null };
+        return { factor: f, label: I18n.t('factor.' + f, FACTOR_LABEL[f]), value: factorValue(target, f), color: f === 'color' ? target.color : null };
       });
 
       const others = sampleOthers(pool, target.id, Math.max(1, optionCount(ctx.difficulty) - 1), rand);
@@ -281,8 +286,8 @@
 
       return {
         mode: 'guess',
-        eyebrow: 'угадай по описанию',
-        prompt: 'Какой минерал описывают эти признаки?',
+        eyebrow: I18n.t('quiz.guess.eyebrow', 'угадай по описанию'),
+        prompt: I18n.t('quiz.guess.prompt', 'Какой минерал описывают эти признаки?'),
         display: { kind: 'clues', clues: clues },
         options: options,
         hint: target.hint || target.description,
@@ -309,20 +314,20 @@
       let options;
 
       if (variant === 'description') {
-        prompt = 'Что это за горная порода?';
+        prompt = I18n.t('rocks.promptDescription', 'Что это за горная порода?');
         clues = [
-          { label: 'Описание', value: target.description },
-          { label: 'Текстура', value: target.texture },
-          { label: 'Происхождение', value: target.origin }
+          { label: I18n.t('rocks.labelDescription', 'Описание'), value: target.description },
+          { label: I18n.t('rocks.labelTexture', 'Текстура'), value: target.texture },
+          { label: I18n.t('rocks.labelOrigin', 'Происхождение'), value: target.origin }
         ];
         options = shuffle([target].concat(sampleOthers(rocks, target.id, optionCount(ctx.difficulty) - 1, rand)).map(function (r) {
           return { label: r.name, sub: r.type, correct: r.id === target.id };
         }), rand);
       } else {
-        prompt = 'Какая порода имеет такой состав?';
+        prompt = I18n.t('rocks.promptComposition', 'Какая порода имеет такой состав?');
         clues = [
-          { label: 'Состав', value: target.composition },
-          { label: 'Текстура', value: target.texture }
+          { label: I18n.t('rocks.labelComposition', 'Состав'), value: target.composition },
+          { label: I18n.t('rocks.labelTexture', 'Текстура'), value: target.texture }
         ];
         options = shuffle([target].concat(sampleOthers(rocks, target.id, optionCount(ctx.difficulty) - 1, rand)).map(function (r) {
           return { label: r.name, sub: r.type, correct: r.id === target.id };
@@ -331,11 +336,11 @@
 
       return {
         mode: 'rocks',
-        eyebrow: 'тренировка горных пород',
+        eyebrow: I18n.t('quiz.rocks.eyebrow', 'тренировка горных пород'),
         prompt: prompt,
         display: { kind: 'clues', clues: clues },
         options: options,
-        hint: target.type + ' порода, ' + target.texture + '.',
+        hint: I18n.t('rocks.hint', '{type} порода, {texture}.', { type: target.type, texture: target.texture }),
         fact: target.description + ' ' + target.fact,
         subjectId: target.id
       };

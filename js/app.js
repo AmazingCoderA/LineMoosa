@@ -14,7 +14,7 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
     });
   }
-  function fmt(n) { return String(n).replace('.', ','); }
+  function fmt(n) { return I18n.num(n); }
 
   const Store = {
     get: function (key, fallback) {
@@ -39,17 +39,25 @@
     { min: 3000, name: 'Алмазный разум' }
   ];
 
-  const DIFFICULTY_LABEL = { easy: 'лёгкий', normal: 'обычный', hard: 'сложный' };
+  function difficultyLabel(value) { return I18n.difficulty(value); }
 
   function modeKind(id) {
     const mode = GameModes.get(id);
     return mode && mode.kind ? mode.kind : 'quiz';
   }
 
+  function resolveDifficultyValue(value) {
+    if (value === 'random') {
+      const opts = ['very-easy','easy','normal','hard','very-hard'];
+      return opts[Math.floor(Math.random() * opts.length)];
+    }
+    return value || 'normal';
+  }
+
   function activeDifficulty() {
-    if (state.mode === 'guess') return Settings.get('guessDifficulty') || 'normal';
-    if (state.mode === 'rocks') return Settings.get('rocksDifficulty') || 'normal';
-    return Settings.get('difficulty') || 'normal';
+    if (state.mode === 'guess') return resolveDifficultyValue(Settings.get('guessDifficulty') || 'normal');
+    if (state.mode === 'rocks') return resolveDifficultyValue(Settings.get('rocksDifficulty') || 'normal');
+    return resolveDifficultyValue(Settings.get('difficulty') || 'normal');
   }
 
   const KEYS = {
@@ -96,7 +104,7 @@
     const span = next ? next.min - current.min : 1;
     return {
       level: i + 1,
-      name: current.name,
+      name: I18n.rankName(i, current.name),
       nextAt: next ? next.min : null,
       progress: next ? clamp((xp - current.min) / span, 0, 1) : 1,
       remaining: next ? Math.max(0, next.min - xp) : 0
@@ -206,8 +214,13 @@
   Sound.setVolume(Settings.get('volume'));
 
   /* ---------------- темы ---------------- */
-  let activeThemeId = Store.get(KEYS.theme, 'aurora');
-  if (!ThemeKit.get(activeThemeId)) activeThemeId = 'aurora';
+  let activeThemeId = Store.get(KEYS.theme, '');
+  if (!activeThemeId || !ThemeKit.get(activeThemeId)) {
+    const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    const pool = ThemeKit.list().filter(function (t) { return prefersLight ? t.scheme === 'light' : t.scheme === 'dark'; });
+    const pick = (pool.length ? pool : ThemeKit.list())[Math.floor(Math.random() * (pool.length || 1))];
+    activeThemeId = pick ? pick.id : 'aurora';
+  }
   let accentOverride = Store.get(KEYS.accent, '') || '';
   if (!/^#[0-9a-f]{6}$/i.test(accentOverride)) accentOverride = '';
 
@@ -250,7 +263,7 @@
     Store.set(KEYS.theme, theme.id);
     applyAccent();
     updateThemeCards();
-    if (announce) toast('Тема: ' + theme.label);
+    if (announce) toast(I18n.t('theme.toast', 'Тема: {name}', { name: I18n.themeLabel(theme) }));
   }
 
   function buildThemeGrid() {
@@ -264,7 +277,7 @@
         '<i style="background:' + t['--accent-2'] + '"></i>' +
         '<span class="theme-card__check">✓</span>' +
         '</span>' +
-        '<span class="theme-card__meta"><strong>' + esc(theme.label) + '</strong><small>' + esc(theme.vibe) + '</small></span>' +
+        '<span class="theme-card__meta"><strong>' + esc(I18n.themeLabel(theme)) + '</strong><small>' + esc(I18n.themeVibe(theme)) + '</small></span>' +
         '</button>';
     }).join('');
     updateThemeCards();
@@ -398,7 +411,7 @@
     box.innerHTML = GameModes.list().map(function (mode) {
       const cls = mode.kind === 'study' ? ' mode-chip--study' : mode.kind === 'config' ? ' mode-chip--config' : '';
       return '<button class="mode-chip' + cls + '" type="button" role="tab" data-mode="' + esc(mode.id) +
-        '" title="' + esc(mode.description || '') + '">' + esc(mode.name) + '</button>';
+        '" title="' + esc(I18n.modeDescription(mode)) + '">' + esc(I18n.modeName(mode)) + '</button>';
     }).join('');
     updateModeChips();
   }
@@ -417,16 +430,18 @@
     if (!form) return;
     form.innerHTML = Settings.schema().map(function (def) {
       const value = Settings.get(def.key);
+      const label = I18n.settingLabel(def);
+      const hint = I18n.settingHint(def);
       let control = '';
 
       if (def.type === 'toggle') {
         control = '<button class="switch" type="button" role="switch" data-setting="' + esc(def.key) + '" aria-checked="' +
-          (value ? 'true' : 'false') + '" aria-label="' + esc(def.label) + '"></button>';
+          (value ? 'true' : 'false') + '" aria-label="' + esc(label) + '"></button>';
       } else if (def.type === 'select') {
         control = '<div class="select-wrap"><select class="select" data-setting="' + esc(def.key) + '">' +
           (def.options || []).map(function (option) {
             const selected = String(option.value) === String(value) ? ' selected' : '';
-            return '<option value="' + esc(option.value) + '"' + selected + '>' + esc(option.label) + '</option>';
+            return '<option value="' + esc(option.value) + '"' + selected + '>' + esc(I18n.settingOption(def, option)) + '</option>';
           }).join('') + '</select></div>';
       } else if (def.type === 'range') {
         control = '<div class="range-wrap"><input type="range" data-setting="' + esc(def.key) + '" min="' +
@@ -440,13 +455,13 @@
           (def.options || []).map(function (option) {
             const on = Array.isArray(value) && value.indexOf(option.value) !== -1;
             return '<button type="button" class="multi-chip' + (on ? ' is-on' : '') + '" data-multi-value="' +
-              esc(option.value) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(option.label) + '</button>';
+              esc(option.value) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(I18n.settingOption(def, option)) + '</button>';
           }).join('') + '</div>';
       }
 
       return '<div class="set-row" data-row="' + esc(def.key) + '">' +
-        '<div class="set-row__label"><strong>' + esc(def.label) + '</strong>' +
-        (def.hint ? '<small>' + esc(def.hint) + '</small>' : '') +
+        '<div class="set-row__label"><strong>' + esc(label) + '</strong>' +
+        (hint ? '<small>' + esc(hint) + '</small>' : '') +
         '</div><div class="set-row__control">' + control + '</div></div>';
     }).join('');
     syncAllControls();
@@ -489,14 +504,56 @@
     const enabled = Settings.get('sound') !== false;
     btn.classList.toggle('is-muted', !enabled);
     btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-    btn.title = enabled ? 'Звук включён (S)' : 'Звук выключен (S)';
+    btn.title = enabled ? I18n.t('sound.onTitle', 'Звук включён (S)') : I18n.t('sound.offTitle', 'Звук выключен (S)');
+  }
+
+  function updateRealismButton() {
+    const value = clamp(Number(Settings.get('mineralRealism')) || 0, 0, 100);
+    const label = $('#realismValue');
+    const popValue = $('#realismPopValue');
+    const range = $('#realismRange');
+    if (label) label.textContent = Math.round(value) + '%';
+    if (popValue) popValue.textContent = Math.round(value) + '%';
+    if (range && String(range.value) !== String(value)) range.value = value;
+  }
+
+  function setRealism(value) {
+    Settings.set('mineralRealism', value);
+    updateRealismButton();
+    refreshRealismVisual();
+  }
+
+  function toggleRealismPop(show) {
+    const pop = $('#realismPop');
+    const btn = $('#btnRealism');
+    if (!pop || !btn) return;
+    const open = show == null ? pop.hidden : show;
+    pop.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      updateRealismButton();
+      const range = $('#realismRange');
+      if (range) range.focus({ preventScroll: true });
+    }
+  }
+
+  function refreshRealismVisual() {
+    if (modeKind(state.mode) === 'study') {
+      renderStudy();
+      return;
+    }
+    if (!state.roundActive || state.showingResults || !state.current) return;
+    if (modeKind(state.mode) === 'config') return;
+    const body = $('#qBody');
+    if (body) body.innerHTML = renderDisplay(state.current);
   }
 
   function updateRefLock() {
     const panel = $('#refPanel');
     if (!panel) return;
+    const isQuiz = modeKind(state.mode) === 'quiz';
     panel.classList.toggle('is-off', !Settings.get('showReference'));
-    panel.classList.toggle('is-locked', activeDifficulty() === 'hard' && state.roundActive);
+    panel.classList.toggle('is-locked', isQuiz && state.roundActive && !state.refPeeked);
   }
 
   function syncHintButton() {
@@ -504,7 +561,7 @@
     if (!btn) return;
     const hard = activeDifficulty() === 'hard';
     btn.disabled = !state.roundActive || state.answeredFlag || state.hintUsed || hard;
-    btn.title = hard ? 'В сложном режиме подсказки отключены' : 'Подсказка уменьшит награду вдвое (H)';
+    btn.title = hard ? I18n.t('hint.btnTitleHard', 'В сложном режиме подсказки отключены') : I18n.t('hint.btnTitle', 'Подсказка уменьшит награду вдвое (H)');
   }
 
   /* ---------------- статистика UI ---------------- */
@@ -520,8 +577,8 @@
     $('#levelNumber').textContent = info.level;
     $('#levelCaption').textContent = info.name;
     $('#levelXP').textContent = info.nextAt
-      ? stats.xp + ' XP · до следующего ' + info.remaining
-      : stats.xp + ' XP · максимум';
+      ? I18n.t('level.captionNext', '{xp} XP · до следующего {remaining}', { xp: stats.xp, remaining: info.remaining })
+      : I18n.t('level.captionMax', '{xp} XP · максимум', { xp: stats.xp });
 
     const circumference = 163.36;
     const ring = $('#levelRing');
@@ -544,7 +601,7 @@
       const entry = stats.modes[mode.id] || { played: 0, correct: 0 };
       const percent = entry.played ? Math.round((entry.correct / entry.played) * 100) : 0;
       return '<div class="mode-stat">' +
-        '<div class="mode-stat__top"><strong>' + esc(mode.name) + '</strong>' +
+        '<div class="mode-stat__top"><strong>' + esc(I18n.modeName(mode)) + '</strong>' +
         '<span>' + entry.correct + ' / ' + entry.played + ' · ' + percent + '%</span></div>' +
         '<div class="mode-stat__bar"><i style="width:' + percent + '%"></i></div>' +
         '</div>';
@@ -552,76 +609,394 @@
 
     box.innerHTML =
       '<div class="stat-grid">' +
-      '<div class="stat-card"><span>ответов</span><strong>' + stats.answered + '</strong></div>' +
-      '<div class="stat-card"><span>точность</span><strong>' + (accuracy == null ? '—' : accuracy + '%') + '</strong></div>' +
-      '<div class="stat-card"><span>лучшая серия</span><strong>' + stats.bestStreak + '</strong></div>' +
-      '<div class="stat-card"><span>раундов</span><strong>' + stats.rounds + '</strong></div>' +
+      '<div class="stat-card"><span>' + esc(I18n.t('stats.answers', 'ответов')) + '</span><strong>' + stats.answered + '</strong></div>' +
+      '<div class="stat-card"><span>' + esc(I18n.t('stats.accuracy', 'точность')) + '</span><strong>' + (accuracy == null ? '—' : accuracy + '%') + '</strong></div>' +
+      '<div class="stat-card"><span>' + esc(I18n.t('stats.bestStreak', 'лучшая серия')) + '</span><strong>' + stats.bestStreak + '</strong></div>' +
+      '<div class="stat-card"><span>' + esc(I18n.t('stats.rounds', 'раундов')) + '</span><strong>' + stats.rounds + '</strong></div>' +
       '</div>' +
       '<div class="xp-block">' +
       '<div class="xp-block__top"><strong>' + esc(info.name) + '</strong><span>' + stats.xp + ' XP</span></div>' +
       '<div class="xp-bar"><i style="width:' + Math.round(info.progress * 100) + '%"></i></div>' +
-      '<div class="xp-block__top" style="margin-top:7px"><span>уровень ' + info.level + ' из ' + RANKS.length + '</span>' +
-      '<span>' + (info.nextAt ? 'ещё ' + info.remaining + ' XP' : 'потолок') + '</span></div>' +
+      '<div class="xp-block__top" style="margin-top:7px"><span>' + esc(I18n.t('level.of', 'уровень {level} из {total}', { level: info.level, total: RANKS.length })) + '</span>' +
+      '<span>' + (info.nextAt ? esc(I18n.t('level.next', 'ещё {remaining} XP', { remaining: info.remaining })) : esc(I18n.t('level.max', 'потолок'))) + '</span></div>' +
       '</div>' +
-      '<div class="section-title"><h3>По режимам</h3><p>Точность в каждом режиме тренировки.</p></div>' +
+      '<div class="section-title"><h3>' + esc(I18n.t('stats.byMode', 'По режимам')) + '</h3><p>' + esc(I18n.t('stats.byModeSub', 'Точность в каждом режиме тренировки.')) + '</p></div>' +
       modesHtml +
-      '<button class="danger-btn" type="button" data-reset-stats>Сбросить статистику</button>';
+      '<button class="danger-btn" type="button" data-reset-stats>' + esc(I18n.t('stats.reset', 'Сбросить статистику')) + '</button>';
   }
 
   /* ---------------- рендер вопроса ---------------- */
   let gemSeq = 0;
 
+  function hashSeed(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function makeRandom(seed) {
+    let value = seed >>> 0;
+    return function () {
+      value += 0x6D2B79F5;
+      let t = value;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const HABITS = {
+    prism: ['quartz', 'amethyst', 'topaz', 'beryl', 'tourmaline', 'apatite', 'orthoclase', 'feldspar',
+      'zircon', 'rutile', 'scapolite', 'vesuvianite', 'danburite', 'prehnite', 'laumontite', 'natrolite'],
+    cube: ['halite', 'galena', 'pyrite', 'fluorite', 'diamond', 'spinel', 'magnetite', 'chromite',
+      'cuprite', 'silver', 'gold', 'copper', 'platinum', 'galena', 'sphalerite', 'cobaltite'],
+    rhomb: ['calcite', 'dolomite', 'siderite', 'magnesite', 'rhodochrosite', 'smithsonite', 'corundum',
+      'hematite', 'ilmenite', 'wulfenite', 'vanadinite', 'crocoite'],
+    plate: ['graphite', 'molybdenite', 'biotite', 'muscovite', 'chlorite', 'hematite', 'lepidocrocite',
+      'gypsum', 'kaolinite', 'pyrophyllite', 'talc'],
+    nugget: ['gold', 'copper', 'silver', 'platinum', 'bismuth', 'sulfur']
+  };
+
+  function habitFor(mineral) {
+    const id = String(mineral.id || '');
+    if (HABITS.nugget.indexOf(id) !== -1) return 'nugget';
+    if (HABITS.prism.indexOf(id) !== -1) return 'prism';
+    if (HABITS.cube.indexOf(id) !== -1) return 'cube';
+    if (HABITS.rhomb.indexOf(id) !== -1) return 'rhomb';
+    if (HABITS.plate.indexOf(id) !== -1) return 'plate';
+    if (typeof mineral.hardness === 'number' && mineral.hardness <= 2.5) return 'nugget';
+    return 'gem';
+  }
+
+  function matrixSvg(id, detail) {
+    return '<path d="M14,100 C28,92 40,96 52,92 C68,87 82,94 106,88 L108,112 L12,112 Z" fill="url(#' + id + 'm)" opacity="' + (detail ? '0.95' : '0.7') + '"/>' +
+      '<ellipse cx="60" cy="108" rx="38" ry="7" fill="#000" opacity="0.28"/>';
+  }
+
+  function prismSvg(id, detail) {
+    return '<polygon points="60,8 79,27 79,84 60,103 41,84 41,27" fill="url(#' + id + ')" stroke="rgba(255,255,255,.58)" stroke-width="1.5"' + (detail ? ' stroke-linejoin="round"' : '') + '/>' +
+      '<polygon points="60,8 79,27 60,39 41,27" fill="url(#' + id + 'l)" opacity="0.82"/>' +
+      '<polygon points="60,39 79,27 79,84 60,103" fill="#000" opacity="0.16"/>' +
+      '<polygon points="41,27 60,39 60,103 41,84" fill="#fff" opacity="0.07"/>' +
+      '<line x1="60" y1="39" x2="60" y2="103" stroke="rgba(255,255,255,.35)" stroke-width="1"/>' +
+      '<line x1="41" y1="27" x2="60" y2="39" stroke="rgba(255,255,255,.5)" stroke-width="1"/>' +
+      '<line x1="79" y1="27" x2="60" y2="39" stroke="rgba(255,255,255,.38)" stroke-width="1"/>' +
+      (detail ? '<path d="M52,48 L48,68 L54,86" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/>' +
+        '<path d="M67,42 L70,62" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/>' : '');
+  }
+
+  function cubeSvg(id, detail) {
+    return '<polygon points="60,16 101,38 60,60 19,38" fill="url(#' + id + 'l)"/>' +
+      '<polygon points="60,16 101,38 60,60 19,38" fill="url(#' + id + ')" opacity="0.55"/>' +
+      '<polygon points="19,38 60,60 60,104 19,82" fill="url(#' + id + ')" opacity="0.92"/>' +
+      '<polygon points="101,38 60,60 60,104 101,82" fill="url(#' + id + 'd)" opacity="0.88"/>' +
+      '<polygon points="19,38 60,60 60,104 19,82" fill="#fff" opacity="0.08"/>' +
+      '<polyline points="19,38 60,60 101,38" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>' +
+      '<line x1="60" y1="60" x2="60" y2="104" stroke="rgba(255,255,255,.42)" stroke-width="1.1"/>' +
+      (detail ? '<polygon points="60,22 92,39 60,55 28,39" fill="url(#' + id + 's)" opacity="0.5"/>' +
+        '<path d="M38,48 L34,72 L40,92" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>' : '');
+  }
+
+  function rhombSvg(id, detail) {
+    return '<polygon points="60,9 88,33 78,91 60,105 42,91 32,33" fill="url(#' + id + ')" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>' +
+      '<polygon points="60,9 88,33 60,47 32,33" fill="url(#' + id + 'l)" opacity="0.72"/>' +
+      '<polygon points="60,47 88,33 78,91 60,105" fill="#000" opacity="0.15"/>' +
+      '<polygon points="32,33 60,47 60,105 42,91" fill="#fff" opacity="0.08"/>' +
+      '<line x1="60" y1="47" x2="60" y2="105" stroke="rgba(255,255,255,.32)" stroke-width="1"/>' +
+      '<line x1="32" y1="33" x2="60" y2="47" stroke="rgba(255,255,255,.45)" stroke-width="1"/>' +
+      '<line x1="88" y1="33" x2="60" y2="47" stroke="rgba(255,255,255,.35)" stroke-width="1"/>' +
+      (detail ? '<path d="M48,46 L43,72 L50,92" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="1"/>' +
+        '<path d="M69,36 L73,62 L68,80" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.1"/>' : '');
+  }
+
+  function plateSvg(id, detail) {
+    return '<polygon points="60,20 99,38 99,52 60,70 21,52 21,38" fill="url(#' + id + ')" opacity="0.92" stroke="rgba(255,255,255,.38)" stroke-width="1"/>' +
+      '<polygon points="60,38 108,56 108,68 60,86 12,68 12,56" fill="url(#' + id + ')" opacity="0.78" stroke="rgba(255,255,255,.3)" stroke-width="1"/>' +
+      '<polygon points="60,58 91,72 91,84 60,98 29,84 29,72" fill="url(#' + id + ')" opacity="0.66" stroke="rgba(255,255,255,.25)" stroke-width="1"/>' +
+      '<polygon points="60,20 99,38 60,56 21,38" fill="url(#' + id + 'l)" opacity="0.45"/>' +
+      '<line x1="21" y1="52" x2="60" y2="70" stroke="rgba(255,255,255,.25)" stroke-width="1"/>' +
+      '<line x1="60" y1="38" x2="60" y2="56" stroke="rgba(255,255,255,.3)" stroke-width="1"/>' +
+      (detail ? '<line x1="42" y1="31" x2="78" y2="46" stroke="rgba(255,255,255,.2)" stroke-width="0.9"/>' +
+        '<line x1="38" y1="62" x2="82" y2="78" stroke="rgba(0,0,0,.16)" stroke-width="1"/>' : '');
+  }
+
+  function nuggetSvg(id, detail) {
+    return '<path d="M31,48 C34,28 54,18 72,24 C91,30 102,46 98,64 C95,86 78,99 58,97 C38,95 21,80 22,63 C22,57 25,52 31,48 Z" fill="url(#' + id + ')" stroke="rgba(255,255,255,.35)" stroke-width="1.3"/>' +
+      '<path d="M35,44 C44,34 61,29 75,34 C67,41 54,43 45,51 Z" fill="url(#' + id + 'l)" opacity="0.55"/>' +
+      '<path d="M30,64 C40,60 49,66 58,62 C70,57 82,60 93,67 C85,83 71,92 57,92 C43,92 33,81 30,64 Z" fill="#000" opacity="0.12"/>' +
+      '<circle cx="49" cy="43" r="3.1" fill="#fff" opacity="0.55"/>' +
+      '<circle cx="78" cy="54" r="2" fill="#fff" opacity="0.35"/>' +
+      (detail ? '<path d="M41,70 C52,64 66,69 79,64" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>' +
+        '<path d="M37,53 C46,49 55,53 63,50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/>' : '');
+  }
+
+  function gemSvg(id, detail) {
+    return '<polygon points="60,8 96,25 110,59 88,99 32,99 10,59 24,25" fill="url(#' + id + ')" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/>' +
+      '<polygon points="60,8 96,25 74,52 46,52 24,25" fill="url(#' + id + 'l)" opacity="0.72"/>' +
+      '<polygon points="88,99 74,52 60,52 60,99" fill="#000" opacity="0.13"/>' +
+      '<polyline points="24,25 46,52 32,99" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.1"/>' +
+      '<polyline points="96,25 74,52 88,99" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.1"/>' +
+      '<line x1="46" y1="52" x2="74" y2="52" stroke="rgba(255,255,255,.42)" stroke-width="1.1"/>' +
+      '<circle cx="82" cy="36" r="2.1" fill="#fff" opacity="0.85"/>' +
+      '<circle cx="37" cy="72" r="1.5" fill="#fff" opacity="0.55"/>' +
+      (detail ? '<path d="M60,8 L60,52 L60,99" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="0.9"/>' : '');
+  }
+
+  function inclusionsSvg(id, random, count, light) {
+    let out = '';
+    for (let i = 0; i < count; i++) {
+      const cx = 32 + random() * 56;
+      const cy = 24 + random() * 68;
+      const r = 0.6 + random() * 1.4;
+      out += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) +
+        '" fill="' + (i % 3 === 0 ? light : '#0b1020') + '" opacity="' + (0.12 + random() * 0.2).toFixed(2) + '"/>';
+    }
+    return out;
+  }
+
   function gemSVG(mineral, forceDetail) {
     const id = 'gem' + (++gemSeq);
-    const raw = forceDetail ? 100 : Number(Settings.get('mineralRealism'));
+    const raw = Number(Settings.get('mineralRealism'));
     const realism = clamp(isFinite(raw) ? raw : 70, 0, 100);
+    const colorA = mineral.color || '#a5b4fc';
+    const colorB = mineral.color2 || '#4c51bf';
+    const label = esc(mineral.name);
 
-    if (realism < 24) {
-      return '<svg viewBox="0 0 120 120" role="img" aria-label="' + esc(mineral.name) + '">' +
-        '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0" stop-color="' + mineral.color + '"/><stop offset="1" stop-color="' + mineral.color2 + '"/>' +
-        '</linearGradient></defs>' +
-        '<polygon points="60,12 104,38 104,84 60,108 16,84 16,38" fill="url(#' + id + ')" opacity="0.55" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>' +
-        '<polygon points="60,12 60,58 16,38" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>' +
-        '<polygon points="60,58 104,38 104,84 60,108" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.1"/>' +
-        '</svg>';
-    }
-
-    const facets = realism < 62
-      ? '<polygon points="60,6 98,25 74,55 46,55 22,25" fill="url(#' + id + 'b)" opacity="0.5"/>' +
-        '<line x1="46" y1="55" x2="74" y2="55" stroke="rgba(255,255,255,0.32)" stroke-width="1.1"/>'
-      : '<polygon points="60,6 98,25 74,55 46,55 22,25" fill="url(#' + id + 'b)" opacity="0.82"/>' +
+    // 1) Низ: точь-в-точь как на GitHub (базовая отрисовка).
+    if (realism < 34) {
+      return '<svg viewBox="0 0 120 120" role="img" aria-label="' + label + '">' +
+        '<defs>' +
+        '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="' + colorA + '"/>' +
+        '<stop offset="1" stop-color="' + colorB + '"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>' +
+        '<stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>' +
+        '</linearGradient>' +
+        '</defs>' +
+        '<polygon points="60,6 98,25 112,62 88,105 32,105 8,62 22,25" fill="url(#' + id + ')" stroke="rgba(255,255,255,0.6)" stroke-width="1.6"/>' +
+        '<polygon points="60,6 98,25 74,55 46,55 22,25" fill="url(#' + id + 'b)" opacity="0.82"/>' +
         '<polyline points="22,25 46,55 32,105" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.2"/>' +
         '<polyline points="98,25 74,55 88,105" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.2"/>' +
         '<line x1="46" y1="55" x2="74" y2="55" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>' +
         '<line x1="60" y1="6" x2="60" y2="55" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>' +
         '<line x1="60" y1="55" x2="60" y2="105" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>' +
         '<circle cx="88" cy="34" r="2.1" fill="#ffffff" opacity="0.85"/>' +
-        '<circle cx="34" cy="70" r="1.6" fill="#ffffff" opacity="0.6"/>';
+        '<circle cx="34" cy="70" r="1.6" fill="#ffffff" opacity="0.6"/>' +
+        '</svg>';
+    }
 
-    return '<svg viewBox="0 0 120 120" role="img" aria-label="' + esc(mineral.name) + '">' +
+    // 2) Середина: между GitHub-базой и детальной — чище, объёмнее, без бликов.
+    if (realism < 67) {
+      return '<svg viewBox="0 0 120 120" role="img" aria-label="' + label + '">' +
+        '<defs>' +
+        '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="' + colorA + '"/>' +
+        '<stop offset="1" stop-color="' + colorB + '"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="0.48"/>' +
+        '<stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + id + 'd" x1="0" y1="0.2" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="0.06"/>' +
+        '<stop offset="1" stop-color="#000000" stop-opacity="0.16"/>' +
+        '</linearGradient>' +
+        '</defs>' +
+        '<polygon points="60,6 98,25 112,62 88,105 32,105 8,62 22,25" fill="url(#' + id + ')" stroke="rgba(255,255,255,0.62)" stroke-width="1.6"/>' +
+        '<polygon points="60,6 98,25 74,55 46,55 22,25" fill="url(#' + id + 'b)" opacity="0.88"/>' +
+        '<polygon points="8,62 46,55 32,105" fill="#000" opacity="0.06"/>' +
+        '<polygon points="112,62 74,55 88,105" fill="#000" opacity="0.12"/>' +
+        '<polygon points="46,55 74,55 88,105 32,105" fill="url(#' + id + 'd)" opacity="0.7"/>' +
+        '<polyline points="22,25 46,55 32,105" fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="1.2"/>' +
+        '<polyline points="98,25 74,55 88,105" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.2"/>' +
+        '<line x1="46" y1="55" x2="74" y2="55" stroke="rgba(255,255,255,0.44)" stroke-width="1.2"/>' +
+        '<line x1="60" y1="6" x2="60" y2="55" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>' +
+        '<line x1="60" y1="55" x2="60" y2="105" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>' +
+        '</svg>';
+    }
+
+    // 3) Высокая: супер-реалистичная (детальная) версия.
+    const habit = habitFor(mineral);
+    let body = '';
+    if (habit === 'prism') body = prismSvg(id, true);
+    else if (habit === 'cube') body = cubeSvg(id, true);
+    else if (habit === 'rhomb') body = rhombSvg(id, true);
+    else if (habit === 'plate') body = plateSvg(id, true);
+    else if (habit === 'nugget') body = nuggetSvg(id, true);
+    else body = gemSvg(id, true);
+
+    const topSheen = habit === 'gem'
+      ? '<path d="M34 30 L60 18 L86 30 L74 46 L46 46 Z" fill="url(#' + id + 's)" opacity="0.28"/>'
+      : '<ellipse cx="52" cy="34" rx="12" ry="7" fill="url(#' + id + 's)" opacity="0.22"/>';
+
+    return '<svg viewBox="0 0 120 120" role="img" aria-label="' + label + '">' +
       '<defs>' +
-      '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="' + mineral.color + '"/>' +
-      '<stop offset="1" stop-color="' + mineral.color2 + '"/>' +
+      '<linearGradient id="' + id + '" x1="0.1" y1="0" x2="0.95" y2="1">' +
+      '<stop offset="0" stop-color="' + colorA + '" stop-opacity="0.98"/>' +
+      '<stop offset="0.48" stop-color="' + colorA + '" stop-opacity="0.92"/>' +
+      '<stop offset="1" stop-color="' + colorB + '" stop-opacity="0.98"/>' +
       '</linearGradient>' +
-      '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>' +
-      '<stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>' +
+      '<linearGradient id="' + id + 'l" x1="0" y1="0" x2="0.85" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity="0.82"/>' +
+      '<stop offset="0.42" stop-color="#ffffff" stop-opacity="0.18"/>' +
+      '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>' +
       '</linearGradient>' +
+      '<linearGradient id="' + id + 'd" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + colorA + '" stop-opacity="0.18"/>' +
+      '<stop offset="1" stop-color="#05060b" stop-opacity="0.62"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="' + id + 's" cx="0.32" cy="0.24" r="0.72">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity="0.78"/>' +
+      '<stop offset="0.65" stop-color="#ffffff" stop-opacity="0"/>' +
+      '</radialGradient>' +
+      '<filter id="' + id + 'g" x="-10%" y="-10%" width="130%" height="140%">' +
+      '<feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity="0.22"/>' +
+      '</filter>' +
       '</defs>' +
-      '<polygon points="60,6 98,25 112,62 88,105 32,105 8,62 22,25" fill="url(#' + id + ')" stroke="rgba(255,255,255,0.6)" stroke-width="1.6"/>' +
-      facets +
+      '<ellipse cx="60" cy="104" rx="31" ry="5.5" fill="#000" opacity="0.16"/>' +
+      '<g filter="url(#' + id + 'g)">' + body + '</g>' +
+      topSheen +
       '</svg>';
   }
 
   function gemBlock(mineral, small, forceDetail) {
-    const raw = forceDetail ? 100 : Number(Settings.get('mineralRealism'));
+    const raw = Number(Settings.get('mineralRealism'));
     const realism = clamp(isFinite(raw) ? raw : 70, 0, 100);
-    const opacity = forceDetail ? 1 : 0.45 + realism * 0.0055;
-    return '<div class="gem' + (small ? ' gem--sm' : '') + (realism < 35 ? ' gem--schematic' : '') +
-      '" style="--gem-1:' + mineral.color + ';--gem-2:' + mineral.color2 + ';opacity:' + opacity.toFixed(2) + '">' +
+    const mode = realism < 34 ? 'simple' : (realism < 67 ? 'normal' : 'detailed');
+    return '<div class="gem' + (small ? ' gem--sm' : '') + ' gem--' + mode + '" data-realism="' + mode + '"' +
+      ' style="--gem-1:' + (mineral.color || '#a5b4fc') + ';--gem-2:' + (mineral.color2 || '#4c51bf') + '">' +
       gemSVG(mineral, forceDetail) + '</div>';
+  }
+
+  function rockHeroSVG(rock) {
+    const id = 'rock' + (++gemSeq);
+    const base = rock.color || '#8a8a8a';
+    const ru = rock.__i18nRu || rock;
+    const type = String(ru.type || '');
+    const seed = hashSeed(String(rock.id || rock.name || 'rock'));
+    const random = makeRandom(seed);
+    const igneous = type.indexOf('магмат') !== -1 || type === 'igneous';
+    const metamorphic = type.indexOf('метаморф') !== -1 || type === 'metamorphic';
+    const special = String(rock.id || '');
+    const clip = 'clip' + id;
+    const realism = clamp(Number(Settings.get('mineralRealism')) || 0, 0, 100);
+    const simpleRock = realism < 34;
+
+    let texture = '';
+    if (special === 'loess') {
+      for (let i = 0; i < 26; i++) {
+        const x = 10 + random() * 300;
+        const y = 8 + random() * 104;
+        texture += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x.toFixed(1) +
+          '" y2="' + (y + 4 + random() * 9).toFixed(1) + '" stroke="rgba(97,72,39,.45)" stroke-width="1.4" stroke-linecap="round"/>';
+      }
+      for (let i = 0; i < 60; i++) {
+        texture += '<circle cx="' + (random() * 320).toFixed(1) + '" cy="' + (random() * 120).toFixed(1) +
+          '" r="' + (0.5 + random() * 1.6).toFixed(1) + '" fill="rgba(120,95,58,.35)"/>';
+      }
+    } else if (igneous) {
+      const count = special === 'granite' || special === 'gabbro' || special === 'diorite' ? 120 : 90;
+      for (let i = 0; i < count; i++) {
+        const light = random() > 0.45;
+        const x = random() * 320;
+        const y = random() * 120;
+        const size = 1 + random() * (special === 'granite' ? 5.5 : 3.2);
+        if (special === 'granite' || special === 'gabbro' || special === 'diorite' || special === 'syenite') {
+          texture += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + size.toFixed(1) +
+            '" height="' + size.toFixed(1) + '" rx="0.7" transform="rotate(' + Math.round(random() * 90) + ' ' +
+            x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="' + (light ? 'rgba(255,255,255,.42)' : 'rgba(20,24,30,.42)') + '"/>';
+        } else {
+          texture += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + size.toFixed(1) +
+            '" fill="' + (light ? 'rgba(255,255,255,.3)' : 'rgba(10,12,18,.35)') + '"/>';
+        }
+      }
+      if (special === 'pumice' || special === 'basalt' || special === 'scoria') {
+        for (let i = 0; i < 24; i++) {
+          texture += '<ellipse cx="' + (random() * 320).toFixed(1) + '" cy="' + (random() * 120).toFixed(1) +
+            '" rx="' + (1.5 + random() * 4).toFixed(1) + '" ry="' + (1 + random() * 3).toFixed(1) +
+            '" fill="rgba(5,5,8,.45)"/>';
+        }
+      }
+    } else if (metamorphic) {
+      for (let i = 0; i < 14; i++) {
+        const y = 4 + i * 9 + random() * 3;
+        texture += '<path d="M-10,' + y.toFixed(1) + ' C60,' + (y - 7 - random() * 7).toFixed(1) + ' 140,' +
+          (y + 8 + random() * 6).toFixed(1) + ' 180,' + (y - 3).toFixed(1) + ' S280,' + (y + 7).toFixed(1) +
+          ' 330,' + (y - 5).toFixed(1) + '" fill="none" stroke="' + (i % 2 ? 'rgba(255,255,255,.16)' : 'rgba(5,8,12,.3)') +
+          '" stroke-width="' + (1.2 + random() * 2.4).toFixed(1) + '"/>';
+      }
+      for (let i = 0; i < 55; i++) {
+        texture += '<circle cx="' + (random() * 320).toFixed(1) + '" cy="' + (random() * 120).toFixed(1) +
+          '" r="' + (0.6 + random() * 2.2).toFixed(1) + '" fill="' + (random() > 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(4,6,10,.28)') + '"/>';
+      }
+    } else {
+      const bandCount = 7 + Math.round(random() * 6);
+      for (let i = 0; i < bandCount; i++) {
+        const y = (i / bandCount) * 120 + random() * 5;
+        texture += '<rect x="-10" y="' + y.toFixed(1) + '" width="340" height="' + (5 + random() * 10).toFixed(1) +
+          '" fill="' + (i % 2 ? 'rgba(255,255,255,.13)' : 'rgba(12,10,8,.17)') + '"/>';
+      }
+      for (let i = 0; i < 110; i++) {
+        texture += '<circle cx="' + (random() * 320).toFixed(1) + '" cy="' + (random() * 120).toFixed(1) +
+          '" r="' + (0.5 + random() * 1.9).toFixed(1) + '" fill="rgba(20,16,12,.25)"/>';
+      }
+      if (special === 'conglomerate' || special === 'breccia') {
+        for (let i = 0; i < 22; i++) {
+          const x = random() * 320;
+          const y = random() * 120;
+          const r = 4 + random() * 9;
+          const pts = special === 'breccia'
+            ? [[x - r, y], [x - r * 0.4, y - r], [x + r * 0.7, y - r * 0.6], [x + r, y + r * 0.4], [x, y + r]]
+            : null;
+          if (pts) {
+            texture += '<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') +
+              '" fill="rgba(255,255,255,.13)" stroke="rgba(0,0,0,.22)" stroke-width="1"/>';
+          } else {
+            texture += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + r.toFixed(1) +
+              '" ry="' + (r * 0.75).toFixed(1) + '" fill="rgba(255,255,255,.14)" stroke="rgba(0,0,0,.2)" stroke-width="1"/>';
+          }
+        }
+      }
+    }
+
+    if (simpleRock) {
+      return '<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(rock.name) + '">' +
+        '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="' + base + '"/><stop offset="1" stop-color="#1a1d24"/>' +
+        '</linearGradient><clipPath id="' + clip + '"><rect width="320" height="120" rx="16"/></clipPath></defs>' +
+        '<g clip-path="url(#' + clip + ')"><rect width="320" height="120" fill="url(#' + id + ')"/>' +
+        '<path d="M0 78 L55 52 L110 70 L170 44 L230 66 L320 48 L320 120 L0 120 Z" fill="rgba(255,255,255,.08)"/>' +
+        '<path d="M0 96 L70 84 L140 92 L210 80 L280 90 L320 86 L320 120 L0 120 Z" fill="rgba(0,0,0,.16)"/>' +
+        '</g><rect x="0.5" y="0.5" width="319" height="119" rx="15.5" fill="none" stroke="rgba(255,255,255,.18)"/></svg>';
+    }
+
+    return '<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(rock.name) + '">' +
+      '<defs>' +
+      '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + base + '"/>' +
+      '<stop offset="0.55" stop-color="' + base + '"/>' +
+      '<stop offset="1" stop-color="#14161d"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="' + id + 'g" cx="0.32" cy="0.18" r="0.8">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>' +
+      '<stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>' +
+      '<stop offset="1" stop-color="#000000" stop-opacity="0.35"/>' +
+      '</radialGradient>' +
+      '<clipPath id="' + clip + '"><rect width="320" height="120" rx="16"/></clipPath>' +
+      '</defs>' +
+      '<g clip-path="url(#' + clip + ')">' +
+      '<rect width="320" height="120" fill="url(#' + id + ')"/>' +
+      texture +
+      '<rect width="320" height="120" fill="url(#' + id + 'g)"/>' +
+      '<path d="M0,104 C80,98 160,108 240,100 S300,96 320,100 L320,120 L0,120 Z" fill="rgba(0,0,0,.22)"/>' +
+      '</g>' +
+      '<rect x="0.5" y="0.5" width="319" height="119" rx="15.5" fill="none" stroke="rgba(255,255,255,.18)"/>' +
+      '</svg>';
   }
 
   function renderDisplay(q) {
@@ -658,7 +1033,7 @@
       return '<div class="number-subject">' +
         '<p class="q-prompt">' + esc(q.prompt) + '</p>' +
         '<div class="bignum">' + esc(display.value) + '</div>' +
-        '<span class="bignum__label">' + esc(q.caption || 'по шкале Мооса') + '</span>' +
+        '<span class="bignum__label">' + esc(q.caption || I18n.t('quiz.mineral.caption', 'по шкале Мооса')) + '</span>' +
         '</div>';
     }
 
@@ -666,7 +1041,7 @@
       return '<div class="formula-subject">' +
         '<p class="q-prompt">' + esc(q.prompt) + '</p>' +
         '<div class="formula-big">' + esc(display.formula) + '</div>' +
-        '<span class="bignum__label">' + esc(q.caption || 'химический состав') + '</span>' +
+        '<span class="bignum__label">' + esc(q.caption || I18n.t('quiz.formula.caption', 'химический состав')) + '</span>' +
         '</div>';
     }
 
@@ -705,7 +1080,7 @@
     $('#qEyebrow').textContent = q.eyebrow || '';
     const badge = $('#qBadge');
     badge.hidden = false;
-    badge.textContent = DIFFICULTY_LABEL[state.difficulty] || 'обычный';
+    badge.textContent = difficultyLabel(state.difficulty);
 
     const body = $('#qBody');
     body.innerHTML = renderDisplay(q);
@@ -727,7 +1102,7 @@
   function updateStreakPill() {
     const pill = $('#streakPill');
     pill.hidden = false;
-    pill.innerHTML = '<span>🔥</span> серия <b>' + state.streak + '</b>';
+    pill.innerHTML = I18n.t('streak.pill', '<span>🔥</span> серия <b>{n}</b>', { n: state.streak });
     pill.classList.toggle('is-hot', state.streak >= 3);
   }
 
@@ -745,7 +1120,9 @@
 
   function updateRoundCounter() {
     const totalLabel = state.total ? state.total : '∞';
-    $('#roundCounter').textContent = 'вопрос ' + Math.min(state.index, state.total || state.index) + ' / ' + totalLabel;
+    $('#roundCounter').textContent = I18n.t('round.question', 'вопрос {n} / {total}', {
+      n: Math.min(state.index, state.total || state.index), total: totalLabel
+    });
   }
 
   /* ---------------- таймер ---------------- */
@@ -754,13 +1131,23 @@
     const fill = $('#timerFill');
     const text = $('#timerText');
     if (fill) fill.style.width = (ratio * 100) + '%';
-    if (text) text.textContent = Math.ceil(state.timeLeft) + 'с';
+    if (text) text.textContent = I18n.t('timer.seconds', '{n}с', { n: Math.ceil(state.timeLeft) });
     $('#timer').classList.toggle('is-urgent', state.timeLeft <= 5 && state.timeLeft > 0);
+  }
+
+  function resolveTimerSetting() {
+    const raw = Settings.get('timer');
+    if (raw === 'random') return 5 + Math.floor(Math.random() * 56);
+    if (raw === 'random-5-15') return 5 + Math.floor(Math.random() * 11);
+    if (raw === 'random-15-30') return 15 + Math.floor(Math.random() * 16);
+    if (raw === 'random-30-60') return 30 + Math.floor(Math.random() * 31);
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : 0;
   }
 
   function startTimer() {
     stopTimer();
-    const total = Number(Settings.get('timer')) || 0;
+    const total = Math.max(0, resolveTimerSetting());
     state.timerTotal = total;
     state.timeLeft = total;
     state.lastTick = null;
@@ -871,7 +1258,7 @@
     loadQuestion();
   }
 
-  function loadQuestion() {
+  function loadQuestion(keepIndex) {
     const mode = GameModes.get(state.mode) || GameModes.get('hardness');
     const pool = state.mode === 'guess'
       ? (state.guessPoolMinerals || MineralDB.all)
@@ -893,7 +1280,7 @@
       question = mode.generate(context);
     } catch (error) {
       console.error('LineMoosa: ошибка генерации вопроса', error);
-      toast('Режим «' + mode.name + '» сломался — играем в «Твёрдость»');
+      toast(I18n.t('mode.broken', 'Режим «{name}» сломался — играем в «Твёрдость»', { name: I18n.modeName(mode) }));
       state.mode = 'hardness';
       state.difficulty = activeDifficulty();
       Store.set(KEYS.mode, state.mode);
@@ -903,9 +1290,12 @@
 
     state.current = question;
     state.lastId = question.subjectId || null;
-    state.index += 1;
+    if (!keepIndex) state.index += 1;
     state.answeredFlag = false;
     state.hintUsed = false;
+    state.refPeeked = false;
+    const refPanel = $('#refPanel');
+    if (refPanel) refPanel.classList.remove('is-peeked');
 
     updateRoundCounter();
     updateProgress();
@@ -956,17 +1346,57 @@
   function compareResultHtml() {
     const a = MineralDB.get(state.studyCompareA);
     const b = MineralDB.get(state.studyCompareB);
-    if (!a || !b) return '<p class="fineprint">Выберите два минерала.</p>';
-    if (a.id === b.id) return '<p class="compare-out">Это один и тот же минерал. Выберите два разных.</p>';
+    if (!a || !b) return '<p class="fineprint">' + esc(I18n.t('study.chooseTwo', 'Выберите два минерала.')) + '</p>';
+    if (a.id === b.id) return '<p class="compare-out">' + esc(I18n.t('study.compare.same', 'Это один и тот же минерал. Выберите два разных.')) + '</p>';
     if (a.hardness === b.hardness) {
-      return '<p class="compare-out">' + esc(a.name) + ' и ' + esc(b.name) +
-        ' имеют одинаковую твёрдость ' + fmt(a.hardness) + ' — оба оставляют лишь слабый след друг на друге.</p>';
+      return '<p class="compare-out">' + esc(I18n.t('study.compare.equal', '{a} и {b} имеют одинаковую твёрдость {h} — оба оставляют лишь слабый след друг на друге.', { a: a.name, b: b.name, h: fmt(a.hardness) })) + '</p>';
     }
     const harder = a.hardness > b.hardness ? a : b;
     const softer = a.hardness > b.hardness ? b : a;
-    return '<p class="compare-out"><strong>' + esc(harder.name) + '</strong> (' + fmt(harder.hardness) +
-      ') царапает <strong>' + esc(softer.name) + '</strong> (' + fmt(softer.hardness) +
-      '), потому что твёрже по шкале Мооса.</p>';
+    return '<p class="compare-out">' + esc(I18n.t('study.compare.scratch', '{harder} ({h1}) царапает {softer} ({h2}), потому что твёрже по шкале Мооса.', {
+      harder: harder.name, h1: fmt(harder.hardness), softer: softer.name, h2: fmt(softer.hardness)
+    })) + '</p>';
+  }
+
+
+  function studyCategoriesHtml() {
+    const mineralGroups = Array.from(new Set(MineralDB.all.map(function (m) { return m.group; }))).sort(function (a,b){ return a.localeCompare(b,'ru'); });
+    const rockTypeMap = {
+      'магматическая': { ru: 'Магматические', en: 'Igneous', descRu: 'Образуются из расплавленной магмы или лавы.', descEn: 'Formed from molten magma or lava.' },
+      'осадочная': { ru: 'Осадочные', en: 'Sedimentary', descRu: 'Образуются из осадков, обломков или химических остатков.', descEn: 'Formed from sediments, fragments, or chemical residues.' },
+      'метаморфическая': { ru: 'Метаморфические', en: 'Metamorphic', descRu: 'Образуются при изменении пород под давлением и температурой.', descEn: 'Formed when rocks change under pressure and temperature.' }
+    };
+    const mineralItems = mineralGroups.map(function (g) {
+      const count = MineralDB.all.filter(function (m) { return m.group === g; }).length;
+      return '<div class="cat-card"><span class="cat-card__name">' + esc(g) + '</span><span class="cat-card__count">' + count + '</span></div>';
+    }).join('');
+    const rockItems = RockDB.types().map(function (t) {
+      const info = rockTypeMap[t];
+      const name = info ? (I18n.lang === 'en' ? info.en : info.ru) : t;
+      const desc = info ? (I18n.lang === 'en' ? info.descEn : info.descRu) : '';
+      const count = RockDB.all.filter(function (r) { return r.type === t; }).length;
+      return '<div class="cat-card cat-card--wide"><div><span class="cat-card__name">' + esc(name) + '</span>' + (desc ? '<p class="cat-card__desc">' + esc(desc) + '</p>' : '') + '</div><span class="cat-card__count">' + count + '</span></div>';
+    }).join('');
+
+    return '<div class="study-tabs" role="tablist">' +
+      '<button type="button" class="study-tab" data-study-tab="scale">' + esc(I18n.t('study.tab.scale', 'Шкала')) + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="library">' + esc(I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })) + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="rocks">' + esc(I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })) + '</button>' +
+      '<button type="button" class="study-tab is-active" data-study-tab="categories">' + esc(I18n.t('study.tab.categories', 'Категории')) + '</button>' +
+      '</div>' +
+      '<div class="study-pane">' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('study.cats.title', 'Категории и определения')) + '</h2><p>' + esc(I18n.t('study.cats.lead', 'Быстрая классификация: что есть что, по каким классам и происхождению.')) + '</p></div>' +
+      '<div class="cat-sections">' +
+      '<details class="study-subdetails" open><summary>' + esc(I18n.t('study.cats.type', 'Тип объекта')) + '</summary>' +
+      '<div class="cat-grid">' +
+      '<div class="cat-card cat-card--wide"><div><span class="cat-card__name">' + esc(I18n.t('study.cats.mineral', 'Минерал')) + '</span><p class="cat-card__desc">' + esc(I18n.t('study.cats.mineralDesc', 'Природное вещество с определённым составом и строением.')) + '</p></div><span class="cat-card__count">' + MineralDB.all.length + '</span></div>' +
+      '<div class="cat-card cat-card--wide"><div><span class="cat-card__name">' + esc(I18n.t('study.cats.rock', 'Горная порода')) + '</span><p class="cat-card__desc">' + esc(I18n.t('study.cats.rockDesc', 'Природный агрегат минералов или породных тел.')) + '</p></div><span class="cat-card__count">' + RockDB.all.length + '</span></div>' +
+      '</div></details>' +
+      '<details class="study-subdetails" open><summary>' + esc(I18n.t('study.cats.minClasses', 'Классы минералов')) + '</summary>' +
+      '<div class="cat-grid">' + mineralItems + '</div></details>' +
+      '<details class="study-subdetails" open><summary>' + esc(I18n.t('study.cats.rockOrigin', 'Происхождение горных пород')) + '</summary>' +
+      '<div class="cat-grid">' + rockItems + '</div></details>' +
+      '</div></div>';
   }
 
   function studyScaleHtml() {
@@ -980,12 +1410,13 @@
     };
 
     return '<div class="study-tabs" role="tablist">' +
-      '<button type="button" class="study-tab is-active" data-study-tab="scale">Шкала</button>' +
-      '<button type="button" class="study-tab" data-study-tab="library">Минералы · ' + MineralDB.all.length + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="rocks">Породы · ' + RockDB.all.length + '</button>' +
+      '<button type="button" class="study-tab is-active" data-study-tab="scale">' + esc(I18n.t('study.tab.scale', 'Шкала')) + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="library">' + esc(I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })) + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="rocks">' + esc(I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })) + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="categories">' + esc(I18n.t('study.tab.categories', 'Категории')) + '</button>' +
       '</div>' +
       '<div class="study-pane">' +
-      '<div class="study-intro"><h2>Шкала Мооса</h2><p>Нажмите на минерал, чтобы открыть карточку: что он царапает, где встречается и как его узнать.</p></div>' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('study.scale.title', 'Шкала Мооса')) + '</h2><p>' + esc(I18n.t('study.scale.lead', 'Нажмите на минерал, чтобы открыть карточку: что он царапает, где встречается и как его узнать.')) + '</p></div>' +
       '<div class="scale-study">' +
       '<ol class="scale-big">' + minerals.map(function (m) {
         return '<li><button type="button" class="scale-big__row" data-study-mineral="' + esc(m.id) + '">' +
@@ -994,11 +1425,11 @@
           '<span class="scale-big__arrow">→</span></button></li>';
       }).join('') + '</ol>' +
       '<div class="study-aside">' +
-      '<div class="study-box"><h3>Сравнить</h3>' +
+      '<div class="study-box"><h3>' + esc(I18n.t('study.compare.title', 'Сравнить')) + '</h3>' +
       '<select class="select" data-compare="a">' + optionsHtml(state.studyCompareA) + '</select>' +
       '<select class="select" data-compare="b">' + optionsHtml(state.studyCompareB) + '</select>' +
       '<div id="compareOut">' + compareResultHtml() + '</div></div>' +
-      '<div class="study-box"><h3>Бытовые ориентиры</h3><ul class="tool-list">' +
+      '<div class="study-box"><h3>' + esc(I18n.t('study.tools.title', 'Бытовые ориентиры')) + '</h3><ul class="tool-list">' +
       MineralDB.tools.map(function (t) {
         return '<li><strong>' + esc(t.name) + '</strong><span>' + fmt(t.hardness) + ' · ' + esc(t.note) + '</span></li>';
       }).join('') + '</ul></div>' +
@@ -1009,23 +1440,24 @@
     const groups = Array.from(new Set(MineralDB.all.map(function (m) { return m.group; }))).sort(function (a, b) { return a.localeCompare(b, 'ru'); });
     const list = filteredMinerals();
     return '<div class="study-tabs" role="tablist">' +
-      '<button type="button" class="study-tab" data-study-tab="scale">Шкала</button>' +
-      '<button type="button" class="study-tab is-active" data-study-tab="library">Минералы · ' + MineralDB.all.length + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="rocks">Породы · ' + RockDB.all.length + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="scale">' + esc(I18n.t('study.tab.scale', 'Шкала')) + '</button>' +
+      '<button type="button" class="study-tab is-active" data-study-tab="library">' + esc(I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })) + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="rocks">' + esc(I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })) + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="categories">' + esc(I18n.t('study.tab.categories', 'Категории')) + '</button>' +
       '</div>' +
       '<div class="study-pane">' +
-      '<div class="study-intro"><h2>Книга минералов</h2><p>Все ' + MineralDB.all.length + ' минералов базы: свойства, формулы, описания и применение.</p></div>' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('study.library.title', 'Книга минералов')) + '</h2><p>' + esc(I18n.t('study.library.lead', 'Все {n} минералов базы: свойства, формулы, описания и применение.', { n: MineralDB.all.length })) + '</p></div>' +
       '<div class="study-toolbar">' +
-      '<label class="study-search"><span aria-hidden="true">⌕</span><input type="search" data-study-search placeholder="Поиск по названию, формуле, классу…" value="' + esc(state.studyQuery) + '"></label>' +
-      '<select class="select" data-study-group><option value="all">Все классы</option>' + groups.map(function (g) {
+      '<label class="study-search"><span aria-hidden="true">⌕</span><input type="search" data-study-search placeholder="' + esc(I18n.t('study.search.minerals', 'Поиск по названию, формуле, классу…')) + '" value="' + esc(state.studyQuery) + '"></label>' +
+      '<select class="select" data-study-group><option value="all">' + esc(I18n.t('study.allClasses', 'Все классы')) + '</option>' + groups.map(function (g) {
         return '<option value="' + esc(g) + '"' + (g === state.studyGroup ? ' selected' : '') + '>' + esc(g) + '</option>';
       }).join('') + '</select>' +
       '<select class="select" data-study-scope>' +
-      '<option value="all"' + (state.studyScope === 'all' ? ' selected' : '') + '>Вся база</option>' +
-      '<option value="mohs"' + (state.studyScope === 'mohs' ? ' selected' : '') + '>Только шкала Мооса</option>' +
-      '<option value="outside"' + (state.studyScope === 'outside' ? ' selected' : '') + '>Вне шкалы</option>' +
+      '<option value="all"' + (state.studyScope === 'all' ? ' selected' : '') + '>' + esc(I18n.t('study.scope.all', 'Вся база')) + '</option>' +
+      '<option value="mohs"' + (state.studyScope === 'mohs' ? ' selected' : '') + '>' + esc(I18n.t('study.scope.mohs', 'Только шкала Мооса')) + '</option>' +
+      '<option value="outside"' + (state.studyScope === 'outside' ? ' selected' : '') + '>' + esc(I18n.t('study.scope.outside', 'Вне шкалы')) + '</option>' +
       '</select></div>' +
-      '<p class="study-count" id="studyMineralCount">Найдено: ' + list.length + '</p>' +
+      '<p class="study-count" id="studyMineralCount">' + esc(I18n.t('study.found', 'Найдено: {n}', { n: list.length })) + '</p>' +
       '<div class="book-grid" id="studyMineralList">' + list.map(mineralBookCard).join('') + '</div>' +
       '</div>';
   }
@@ -1034,18 +1466,19 @@
     const types = RockDB.types();
     const list = filteredRocks();
     return '<div class="study-tabs" role="tablist">' +
-      '<button type="button" class="study-tab" data-study-tab="scale">Шкала</button>' +
-      '<button type="button" class="study-tab" data-study-tab="library">Минералы · ' + MineralDB.all.length + '</button>' +
-      '<button type="button" class="study-tab is-active" data-study-tab="rocks">Породы · ' + RockDB.all.length + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="scale">' + esc(I18n.t('study.tab.scale', 'Шкала')) + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="library">' + esc(I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })) + '</button>' +
+      '<button type="button" class="study-tab is-active" data-study-tab="rocks">' + esc(I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })) + '</button>' +
+      '<button type="button" class="study-tab" data-study-tab="categories">' + esc(I18n.t('study.tab.categories', 'Категории')) + '</button>' +
       '</div>' +
       '<div class="study-pane">' +
-      '<div class="study-intro"><h2>Горные породы</h2><p>Справочник пород: тип, состав, текстура, происхождение и применение.</p></div>' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('study.rocks.title', 'Горные породы')) + '</h2><p>' + esc(I18n.t('study.rocks.lead', 'Справочник пород: тип, состав, текстура, происхождение и применение.')) + '</p></div>' +
       '<div class="study-toolbar">' +
-      '<label class="study-search"><span aria-hidden="true">⌕</span><input type="search" data-study-rock-search placeholder="Поиск породы, состава, текстуры…" value="' + esc(state.studyRockQuery) + '"></label>' +
-      '<select class="select" data-study-rock-type><option value="all">Все типы</option>' + types.map(function (t) {
+      '<label class="study-search"><span aria-hidden="true">⌕</span><input type="search" data-study-rock-search placeholder="' + esc(I18n.t('study.search.rocks', 'Поиск породы, состава, текстуры…')) + '" value="' + esc(state.studyRockQuery) + '"></label>' +
+      '<select class="select" data-study-rock-type><option value="all">' + esc(I18n.t('study.allTypes', 'Все типы')) + '</option>' + types.map(function (t) {
         return '<option value="' + esc(t) + '"' + (t === state.studyRockType ? ' selected' : '') + '>' + esc(t) + '</option>';
       }).join('') + '</select></div>' +
-      '<p class="study-count" id="studyRockCount">Найдено: ' + list.length + '</p>' +
+      '<p class="study-count" id="studyRockCount">' + esc(I18n.t('study.found', 'Найдено: {n}', { n: list.length })) + '</p>' +
       '<div class="book-grid" id="studyRockList">' + list.map(rockBookCard).join('') + '</div>' +
       '</div>';
   }
@@ -1053,9 +1486,10 @@
   function renderStudy() {
     const body = $('#qBody');
     if (!body) return;
-    if (['scale', 'library', 'rocks'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
+    if (['scale', 'library', 'rocks', 'categories'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
     if (state.studyTab === 'library') body.innerHTML = studyLibraryHtml();
     else if (state.studyTab === 'rocks') body.innerHTML = studyRocksHtml();
+    else if (state.studyTab === 'categories') body.innerHTML = studyCategoriesHtml();
     else body.innerHTML = studyScaleHtml();
     body.style.animation = 'none';
     void body.offsetWidth;
@@ -1080,8 +1514,8 @@
     $('#streakPill').hidden = true;
     $('#qBadge').hidden = true;
     $('#btnRestart').hidden = true;
-    $('#qEyebrow').textContent = 'справочник и обучение';
-    $('#roundCounter').textContent = 'обучение';
+    $('#qEyebrow').textContent = I18n.t('study.eyebrow', 'справочник и обучение');
+    $('#roundCounter').textContent = I18n.t('round.study', 'обучение');
     $('#progressFill').style.width = '100%';
     renderStudy();
     updateModeChips();
@@ -1097,27 +1531,27 @@
     const diff = Settings.get('guessDifficulty') || 'normal';
 
     return '<div class="guess-setup">' +
-      '<span class="eyebrow">настройка режима</span>' +
-      '<h2>Угадай по описанию</h2>' +
-      '<p class="guess-setup__lead">Соберите портрет минерала из признаков. Варианты ответа берутся только из выбранного пула, а генератор следит, чтобы ответ был единственным.</p>' +
+      '<span class="eyebrow">' + esc(I18n.t('guess.eyebrow', 'настройка режима')) + '</span>' +
+      '<h2>' + esc(I18n.t('guess.title', 'Угадай по описанию')) + '</h2>' +
+      '<p class="guess-setup__lead">' + esc(I18n.t('guess.lead', 'Соберите портрет минерала из признаков. Варианты ответа берутся только из выбранного пула, а генератор следит, чтобы ответ был единственным.')) + '</p>' +
       '<div class="config-grid">' +
-      '<label class="config-field"><span>Пул минералов</span><select class="select" data-guess="guessPool">' +
+      '<label class="config-field"><span>' + esc(I18n.t('guess.pool', 'Пул минералов')) + '</span><select class="select" data-guess="guessPool">' +
       [10, 25, 50, 100, 150].map(function (n) {
-        return '<option value="' + n + '"' + (n === pool ? ' selected' : '') + '>' + n + ' минералов</option>';
+        return '<option value="' + n + '"' + (n === pool ? ' selected' : '') + '>' + esc(I18n.t('guess.poolN', '{n} минералов', { n: n })) + '</option>';
       }).join('') + '</select></label>' +
-      '<label class="config-field"><span>Сложность</span><select class="select" data-guess="guessDifficulty">' +
-      '<option value="easy"' + (diff === 'easy' ? ' selected' : '') + '>Лёгкая · 3 варианта</option>' +
-      '<option value="normal"' + (diff === 'normal' ? ' selected' : '') + '>Обычная · 4 варианта</option>' +
-      '<option value="hard"' + (diff === 'hard' ? ' selected' : '') + '>Сложная · 5 вариантов</option>' +
+      '<label class="config-field"><span>' + esc(I18n.t('guess.difficulty', 'Сложность')) + '</span><select class="select" data-guess="guessDifficulty">' +
+      '<option value="easy"' + (diff === 'easy' ? ' selected' : '') + '>' + esc(I18n.t('guess.easy', 'Лёгкая · 3 варианта')) + '</option>' +
+      '<option value="normal"' + (diff === 'normal' ? ' selected' : '') + '>' + esc(I18n.t('guess.normal', 'Обычная · 4 варианта')) + '</option>' +
+      '<option value="hard"' + (diff === 'hard' ? ' selected' : '') + '>' + esc(I18n.t('guess.hard', 'Сложная · 5 вариантов')) + '</option>' +
       '</select></label></div>' +
-      '<div class="config-block"><h3>Факторы вопроса</h3><div class="factor-grid">' +
+      '<div class="config-block"><h3>' + esc(I18n.t('guess.factors', 'Факторы вопроса')) + '</h3><div class="factor-grid">' +
       factorLabels.map(function (o) {
         const on = selected.indexOf(o.value) !== -1;
-        return '<label class="factor-chip"><input type="checkbox" data-factor="' + esc(o.value) + '"' + (on ? ' checked' : '') + '><span>' + esc(o.label) + '</span></label>';
+        return '<label class="factor-chip"><input type="checkbox" data-factor="' + esc(o.value) + '"' + (on ? ' checked' : '') + '><span>' + esc(I18n.settingOption(factorDef, o)) + '</span></label>';
       }).join('') + '</div></div>' +
-      '<label class="config-toggle"><input type="checkbox" data-guess-outside' + (Settings.get('guessIncludeOutside') ? ' checked' : '') + '><span><strong>Минералы вне шкалы Мооса</strong><small>добавить в пул всю базу, а не только 10 эталонов</small></span></label>' +
-      '<div class="guess-setup__actions"><button class="primary-btn" type="button" data-guess-start>Начать раунд →</button>' +
-      '<span class="fineprint">Таймер, звук и длина раунда берутся из общих настроек.</span></div>' +
+      '<label class="config-toggle"><input type="checkbox" data-guess-outside' + (Settings.get('guessIncludeOutside') ? ' checked' : '') + '><span><strong>' + esc(I18n.t('guess.outside', 'Минералы вне шкалы Мооса')) + '</strong><small>' + esc(I18n.t('guess.outsideHint', 'добавить в пул всю базу, а не только 10 эталонов')) + '</small></span></label>' +
+      '<div class="guess-setup__actions"><button class="primary-btn" type="button" data-guess-start>' + esc(I18n.t('guess.start', 'Начать раунд →')) + '</button>' +
+      '<span class="fineprint">' + esc(I18n.t('guess.fineprint', 'Таймер, звук и длина раунда берутся из общих настроек.')) + '</span></div>' +
       '</div>';
   }
 
@@ -1139,8 +1573,8 @@
     $('#streakPill').hidden = true;
     $('#qBadge').hidden = true;
     $('#btnRestart').hidden = true;
-    $('#qEyebrow').textContent = 'угадай по описанию';
-    $('#roundCounter').textContent = 'настройка';
+    $('#qEyebrow').textContent = I18n.t('guess.eyebrow', 'угадай по описанию');
+    $('#roundCounter').textContent = I18n.t('round.setup', 'настройка');
     $('#progressFill').style.width = '0%';
     $('#qBody').innerHTML = guessSetupHtml();
     updateModeChips();
@@ -1158,17 +1592,17 @@
 
     let inner;
     if (kind === 'rock') {
-      inner = '<div class="study-modal__head"><div><span class="eyebrow">горная порода</span><h2>' + esc(item.name) + '</h2></div>' +
-        '<button class="icon-btn" type="button" data-study-close aria-label="Закрыть">✕</button></div>' +
-        '<div class="study-modal__body"><div class="rock-hero" style="--rock-color:' + esc(item.color) + '"></div>' +
+      inner = '<div class="study-modal__head"><div><span class="eyebrow">' + esc(I18n.t('study.rock.eyebrow', 'горная порода')) + '</span><h2>' + esc(item.name) + '</h2></div>' +
+        '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
+        '<div class="study-modal__body"><div class="rock-hero" style="--rock-color:' + esc(item.color) + '">' + rockHeroSVG(item) + '</div>' +
         '<div class="detail-grid">' +
-        '<div><span>Тип</span><strong>' + esc(item.type) + '</strong></div>' +
-        '<div><span>Текстура</span><strong>' + esc(item.texture) + '</strong></div>' +
-        '<div><span>Состав</span><strong>' + esc(item.composition) + '</strong></div>' +
-        '<div><span>Происхождение</span><strong>' + esc(item.origin) + '</strong></div></div>' +
+        '<div><span>' + esc(I18n.t('study.type', 'Тип')) + '</span><strong>' + esc(item.type) + '</strong></div>' +
+        '<div><span>' + esc(I18n.t('study.texture', 'Текстура')) + '</span><strong>' + esc(item.texture) + '</strong></div>' +
+        '<div><span>' + esc(I18n.t('study.composition', 'Состав')) + '</span><strong>' + esc(item.composition) + '</strong></div>' +
+        '<div><span>' + esc(I18n.t('study.origin', 'Происхождение')) + '</span><strong>' + esc(item.origin) + '</strong></div></div>' +
         '<p class="detail-text">' + esc(item.description) + '</p>' +
-        '<div class="detail-block"><h3>Применение</h3><p>' + esc(item.use) + '</p></div>' +
-        '<div class="detail-block"><h3>Факт</h3><p>' + esc(item.fact) + '</p></div></div>';
+        '<div class="detail-block"><h3>' + esc(I18n.t('study.use', 'Применение')) + '</h3><p>' + esc(item.use) + '</p></div>' +
+        '<div class="detail-block"><h3>' + esc(I18n.t('study.fact', 'Факт')) + '</h3><p>' + esc(item.fact) + '</p></div></div>';
     } else {
       const sorted = MineralDB.sorted();
       const index = sorted.findIndex(function (m) { return m.id === item.id; });
@@ -1180,21 +1614,21 @@
       for (let i = index - 1; i >= 0; i--) {
         if (sorted[i].hardness < item.hardness) { softer = sorted[i]; break; }
       }
-      inner = '<div class="study-modal__head"><div><span class="eyebrow">минерал · ' + esc(item.group) + '</span><h2>' + esc(item.name) + '</h2></div>' +
-        '<button class="icon-btn" type="button" data-study-close aria-label="Закрыть">✕</button></div>' +
+      inner = '<div class="study-modal__head"><div><span class="eyebrow">' + esc(I18n.t('study.mineral.eyebrow', 'минерал · {group}', { group: item.group })) + '</span><h2>' + esc(item.name) + '</h2></div>' +
+        '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
         '<div class="study-modal__body"><div class="detail-hero">' + gemBlock(item, false, true) +
         '<div class="detail-hero__meta"><span class="formula">' + esc(item.formula) + '</span>' +
-        '<span class="hardness-big" style="--min-color:' + esc(item.color) + '">' + fmt(item.hardness) + '<small>твёрдость</small></span>' +
-        '<span class="color-line"><i style="background:' + esc(item.color) + '"></i><i style="background:' + esc(item.color2) + '"></i>цвет камня</span></div></div>' +
+        '<span class="hardness-big" style="--min-color:' + esc(item.color) + '">' + fmt(item.hardness) + '<small>' + esc(I18n.t('study.hardness', 'твёрдость')) + '</small></span>' +
+        '<span class="color-line"><i style="background:' + esc(item.color) + '"></i><i style="background:' + esc(item.color2) + '"></i>' + esc(I18n.t('study.color', 'цвет камня')) + '</span></div></div>' +
         '<div class="detail-grid">' +
-        '<div><span>Класс</span><strong>' + esc(item.group) + '</strong></div>' +
-        '<div><span>Где встречается</span><strong>' + esc(item.where) + '</strong></div>' +
-        '<div><span>Царапает</span><strong>' + (softer ? esc(softer.name) + ' (' + fmt(softer.hardness) + ')' : 'ничего мягче в базе') + '</strong></div>' +
-        '<div><span>Царапается</span><strong>' + (harder ? esc(harder.name) + ' (' + fmt(harder.hardness) + ')' : 'только твёрже нет') + '</strong></div></div>' +
+        '<div><span>' + esc(I18n.t('study.class', 'Класс')) + '</span><strong>' + esc(item.group) + '</strong></div>' +
+        '<div><span>' + esc(I18n.t('study.where', 'Где встречается')) + '</span><strong>' + esc(item.where) + '</strong></div>' +
+        '<div><span>' + esc(I18n.t('study.scratches', 'Царапает')) + '</span><strong>' + (softer ? esc(softer.name) + ' (' + fmt(softer.hardness) + ')' : esc(I18n.t('study.nothingSofter', 'ничего мягче в базе'))) + '</strong></div>' +
+        '<div><span>' + esc(I18n.t('study.scratchedBy', 'Царапается')) + '</span><strong>' + (harder ? esc(harder.name) + ' (' + fmt(harder.hardness) + ')' : esc(I18n.t('study.nothingHarder', 'только твёрже нет'))) + '</strong></div></div>' +
         '<p class="detail-text">' + esc(item.description) + '</p>' +
-        '<div class="detail-block"><h3>Применение</h3><p>' + esc(item.use) + '</p></div>' +
-        '<div class="detail-block"><h3>Факт</h3><p>' + esc(item.fact) + '</p></div>' +
-        (item.quiz !== false ? '<p class="fineprint">Эталон шкалы Мооса.</p>' : '<p class="fineprint">Минерал вне основной шкалы Мооса.</p>') +
+        '<div class="detail-block"><h3>' + esc(I18n.t('study.use', 'Применение')) + '</h3><p>' + esc(item.use) + '</p></div>' +
+        '<div class="detail-block"><h3>' + esc(I18n.t('study.fact', 'Факт')) + '</h3><p>' + esc(item.fact) + '</p></div>' +
+        (item.quiz !== false ? '<p class="fineprint">' + esc(I18n.t('study.mohsRef', 'Эталон шкалы Мооса.')) + '</p>' : '<p class="fineprint">' + esc(I18n.t('study.outside', 'Минерал вне основной шкалы Мооса.')) + '</p>') +
         '</div>';
     }
 
@@ -1221,14 +1655,14 @@
       const list = filteredMinerals();
       mineralList.innerHTML = list.map(mineralBookCard).join('');
       const count = $('#studyMineralCount');
-      if (count) count.textContent = 'Найдено: ' + list.length;
+      if (count) count.textContent = I18n.t('study.found', 'Найдено: {n}', { n: list.length });
     }
     const rockList = $('#studyRockList');
     if (rockList) {
       const list = filteredRocks();
       rockList.innerHTML = list.map(rockBookCard).join('');
       const count = $('#studyRockCount');
-      if (count) count.textContent = 'Найдено: ' + list.length;
+      if (count) count.textContent = I18n.t('study.found', 'Найдено: {n}', { n: list.length });
     }
   }
 
@@ -1275,9 +1709,14 @@
 
       const timeBonus = state.timerTotal > 0 ? Math.round(40 * (state.timeLeft / state.timerTotal)) : 0;
       const streakBonus = Math.min(state.streak, 10) * 5;
-      const difficultyMultiplier = state.difficulty === 'hard' ? 1.3 : state.difficulty === 'easy' ? 0.8 : 1;
+      const difficultyMultiplier =
+        state.difficulty === 'very-hard' ? 1.5 :
+        state.difficulty === 'hard' ? 1.3 :
+        state.difficulty === 'easy' ? 0.85 :
+        state.difficulty === 'very-easy' ? 0.7 : 1;
       points = Math.round((100 + timeBonus + streakBonus) * difficultyMultiplier);
       if (state.hintUsed) points = Math.round(points * 0.5);
+      if (state.refPeeked) points = Math.min(points, 20);
       xpGain = Math.max(1, Math.round(points / 10) + 2);
 
       state.score += points;
@@ -1312,7 +1751,7 @@
 
     if (afterInfo.level > beforeLevel) {
       setTimeout(function () {
-        toast('Новый уровень: ' + afterInfo.level + ' · ' + afterInfo.name);
+        toast(I18n.t('level.toast', 'Новый уровень: {level} · {name}', { level: afterInfo.level, name: afterInfo.name }));
         Sound.win();
         confetti(80);
       }, 500);
@@ -1332,13 +1771,15 @@
     let text;
 
     if (isCorrect) {
-      title = 'Верно! +' + state.lastPoints + ' очков' + (state.streak >= 3 ? ' · серия ' + state.streak + ' 🔥' : '');
+      title = I18n.t('feedback.correct', 'Верно! +{points} очков', { points: state.lastPoints }) +
+        (state.streak >= 3 ? I18n.t('feedback.streak', ' · серия {n} 🔥', { n: state.streak }) : '');
       text = fact;
     } else {
+      const answer = correctOption ? correctOption.label : '—';
       const prefix = timedOut
-        ? 'Время вышло. Правильный ответ — ' + (correctOption ? correctOption.label : '—') + '. '
-        : 'Правильный ответ — ' + (correctOption ? correctOption.label : '—') + '. ';
-      title = timedOut ? 'Время вышло' : 'Не совсем';
+        ? I18n.t('feedback.timeoutAnswer', 'Время вышло. Правильный ответ — {answer}. ', { answer: answer })
+        : I18n.t('feedback.answer', 'Правильный ответ — {answer}. ', { answer: answer });
+      title = timedOut ? I18n.t('feedback.timeout', 'Время вышло') : I18n.t('feedback.wrong', 'Не совсем');
       text = prefix + fact;
     }
 
@@ -1349,7 +1790,7 @@
       '<div class="feedback__text"><strong>' + esc(title) + '</strong>' +
       (text ? '<p>' + esc(text) + '</p>' : '') +
       '</div>' +
-      '<button class="next-btn" type="button" data-next>' + (last ? 'Итоги' : 'Дальше') + ' →</button>';
+      '<button class="next-btn" type="button" data-next>' + esc(last ? I18n.t('feedback.results', 'Итоги') : I18n.t('feedback.next', 'Дальше')) + ' →</button>';
     feedback.hidden = false;
   }
 
@@ -1380,11 +1821,11 @@
 
     const accuracy = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
     const mode = GameModes.get(state.mode);
-    const verdict = accuracy === 100 ? 'Идеально!' :
-      accuracy >= 85 ? 'Почти идеально' :
-      accuracy >= 65 ? 'Хороший темп' :
-      accuracy >= 40 ? 'Есть над чем поработать' :
-      'Камни запомнят это…';
+    const verdict = accuracy === 100 ? I18n.t('end.perfect', 'Идеально!') :
+      accuracy >= 85 ? I18n.t('end.almost', 'Почти идеально') :
+      accuracy >= 65 ? I18n.t('end.good', 'Хороший темп') :
+      accuracy >= 40 ? I18n.t('end.work', 'Есть над чем поработать') :
+      I18n.t('end.bad', 'Камни запомнят это…');
 
     $('#feedback').hidden = true;
     $('#options').innerHTML = '';
@@ -1393,24 +1834,24 @@
     $('#btnHint').hidden = true;
     $('#streakPill').hidden = true;
     $('#qBadge').hidden = true;
-    $('#qEyebrow').textContent = 'раунд завершён';
-    $('#roundCounter').textContent = 'раунд завершён';
+    $('#qEyebrow').textContent = I18n.t('round.done', 'раунд завершён');
+    $('#roundCounter').textContent = I18n.t('round.done', 'раунд завершён');
     $('#progressFill').style.width = '100%';
 
     $('#qBody').innerHTML =
       '<div class="results">' +
-      '<span class="eyebrow">' + esc(mode ? mode.name : '') + ' · ' + esc(DIFFICULTY_LABEL[state.difficulty] || '') + '</span>' +
+      '<span class="eyebrow">' + esc(mode ? I18n.modeName(mode) : '') + ' · ' + esc(difficultyLabel(state.difficulty)) + '</span>' +
       '<h2>' + esc(verdict) + '</h2>' +
-      '<p class="results__sub">' + state.correct + ' из ' + state.answered + ' правильных · +' + state.roundXp + ' XP</p>' +
-      '<div class="results__score" style="--p:' + accuracy + '"><span>' + accuracy + '%<small>точность</small></span></div>' +
+      '<p class="results__sub">' + esc(I18n.t('end.correctOf', '{correct} из {answered} правильных · +{xp} XP', { correct: state.correct, answered: state.answered, xp: state.roundXp })) + '</p>' +
+      '<div class="results__score" style="--p:' + accuracy + '"><span>' + accuracy + '%<small>' + esc(I18n.t('stats.accuracy', 'точность')) + '</small></span></div>' +
       '<div class="results__grid">' +
-      '<div class="result-metric"><span>очки</span><strong>' + state.score + '</strong></div>' +
-      '<div class="result-metric"><span>серия</span><strong>' + state.roundBest + '</strong></div>' +
-      '<div class="result-metric"><span>ответы</span><strong>' + state.correct + '/' + state.answered + '</strong></div>' +
+      '<div class="result-metric"><span>' + esc(I18n.t('end.score', 'очки')) + '</span><strong>' + state.score + '</strong></div>' +
+      '<div class="result-metric"><span>' + esc(I18n.t('end.streak', 'серия')) + '</span><strong>' + state.roundBest + '</strong></div>' +
+      '<div class="result-metric"><span>' + esc(I18n.t('end.answers', 'ответы')) + '</span><strong>' + state.correct + '/' + state.answered + '</strong></div>' +
       '</div>' +
       '<div class="results__actions">' +
-      '<button class="primary-btn" type="button" data-action="again">Ещё раунд →</button>' +
-      '<button class="soft-btn" type="button" data-action="copy">Скопировать результат</button>' +
+      '<button class="primary-btn" type="button" data-action="again">' + esc(I18n.t('end.again', 'Ещё раунд →')) + '</button>' +
+      '<button class="soft-btn" type="button" data-action="copy">' + esc(I18n.t('end.copy', 'Скопировать результат')) + '</button>' +
       '</div></div>';
 
     updateRefLock();
@@ -1426,7 +1867,7 @@
   function revealHint() {
     if (!state.roundActive || state.answeredFlag || state.hintUsed) return;
     if (state.difficulty === 'hard') {
-      toast('В сложном режиме подсказки отключены');
+      toast(I18n.t('hint.offHard', 'В сложном режиме подсказки отключены'));
       return;
     }
     state.hintUsed = true;
@@ -1437,8 +1878,8 @@
     feedback.className = 'feedback';
     feedback.innerHTML =
       '<div class="feedback__icon" style="background:color-mix(in srgb, var(--accent) 16%, transparent);color:var(--accent)">💡</div>' +
-      '<div class="feedback__text"><strong>Подсказка</strong><p>' + esc(state.current.hint || 'Присмотритесь к твёрдости соседей.') + '</p></div>' +
-      '<span class="hint-cost">награда ×0,5</span>';
+      '<div class="feedback__text"><strong>' + esc(I18n.t('hint.title', 'Подсказка')) + '</strong><p>' + esc(state.current.hint || I18n.t('hint.default', 'Присмотритесь к твёрдости соседей.')) + '</p></div>' +
+      '<span class="hint-cost">' + esc(I18n.t('hint.cost', 'награда ×0,5')) + '</span>';
     feedback.hidden = false;
   }
 
@@ -1446,11 +1887,13 @@
   function copyResult() {
     const mode = GameModes.get(state.mode);
     const accuracy = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
-    const text = 'LineMoosa · ' + (mode ? mode.name : '') + ': ' + state.score + ' очков, ' +
-      accuracy + '% точности, серия ' + state.roundBest + ' · уровень ' + levelInfo(stats.xp).level;
+    const text = I18n.t('copy.text', 'LineMoosa · {mode}: {score} очков, {accuracy}% точности, серия {best} · уровень {level}', {
+      mode: mode ? I18n.modeName(mode) : '', score: state.score, accuracy: accuracy,
+      best: state.roundBest, level: levelInfo(stats.xp).level
+    });
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(function () {
-        toast('Результат скопирован');
+        toast(I18n.t('copy.done', 'Результат скопирован'));
       }, fallbackCopy);
     } else {
       fallbackCopy();
@@ -1466,7 +1909,7 @@
         area.select();
         document.execCommand('copy');
         document.body.removeChild(area);
-        toast('Результат скопирован');
+        toast(I18n.t('copy.done', 'Результат скопирован'));
       } catch (e) {
         toast(text);
       }
@@ -1485,9 +1928,15 @@
     $$('.tabpanel').forEach(function (panel) {
       panel.classList.toggle('is-active', panel.dataset.panel === tab);
     });
-    const titles = { themes: 'Атмосфера', settings: 'Правила игры', stats: 'Статистика', about: 'О проекте' };
+    const titles = {
+      themes: I18n.t('drawer.themes', 'Атмосфера'),
+      settings: I18n.t('drawer.settings', 'Правила игры'),
+      stats: I18n.t('drawer.stats', 'Статистика'),
+      profile: I18n.t('drawer.profile', 'Профиль'),
+      about: I18n.t('drawer.about', 'О проекте')
+    };
     const title = $('#drawerTitle');
-    if (title) title.textContent = titles[tab] || 'Настройки';
+    if (title) title.textContent = titles[tab] || I18n.t('drawer.fallback', 'Настройки');
   }
 
   function openDrawer(tab) {
@@ -1593,7 +2042,7 @@
       if (event.target.closest('[data-guess-start]')) {
         Sound.click();
         startRound(true);
-        toast('Раунд «Угадай по описанию» начат');
+        toast(I18n.t('guess.started', 'Раунд «Угадай по описанию» начат'));
         return;
       }
 
@@ -1694,8 +2143,53 @@
       accentOverride = '';
       Store.set(KEYS.accent, '');
       applyAccent();
-      toast('Акцент сброшен к теме');
+      toast(I18n.t('accent.resetDone', 'Акцент сброшен к теме'));
       Sound.click();
+    });
+
+    /* подсмотреть шкалу */
+    const btnPeekRef = $('#btnPeekRef');
+    if (btnPeekRef) {
+      btnPeekRef.addEventListener('click', function () {
+        if (!state.roundActive || state.refPeeked) return;
+        state.refPeeked = true;
+        state.streak = 0;
+        const panel = $('#refPanel');
+        if (panel) panel.classList.add('is-peeked');
+        updateRefLock();
+        updateStreakPill();
+        renderStats();
+        toast(I18n.t('ref.peeked', 'Шкала открыта: максимум за ответ теперь 20 очков, серия сброшена.'));
+        Sound.click();
+      });
+    }
+
+    /* реалистичность */
+    const btnRealism = $('#btnRealism');
+    if (btnRealism) {
+      btnRealism.addEventListener('click', function (event) {
+        event.stopPropagation();
+        toggleRealismPop();
+        Sound.click();
+      });
+    }
+    const realismRange = $('#realismRange');
+    if (realismRange) {
+      realismRange.addEventListener('input', function () {
+        setRealism(realismRange.value);
+      });
+    }
+    const realismPop = $('#realismPop');
+    if (realismPop) {
+      realismPop.addEventListener('click', function (event) {
+        const preset = event.target.closest('[data-realism]');
+        if (!preset) return;
+        setRealism(preset.dataset.realism);
+        Sound.click();
+      });
+    }
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('.realism-quick')) toggleRealismPop(false);
     });
 
     /* звук и рестарт */
@@ -1703,13 +2197,13 @@
       const next = Settings.get('sound') !== false ? false : true;
       Settings.set('sound', next);
       if (next) Sound.click();
-      toast(next ? 'Звук включён' : 'Звук выключен');
+      toast(next ? I18n.t('sound.on', 'Звук включён') : I18n.t('sound.off', 'Звук выключен'));
     });
 
     $('#btnRestart').addEventListener('click', function () {
       Sound.click();
       startRound(state.mode === 'guess' ? true : undefined);
-      toast('Новый раунд');
+      toast(I18n.t('round.new', 'Новый раунд'));
     });
 
     $('#btnHint').addEventListener('click', function () {
@@ -1771,18 +2265,22 @@
     $('#statsDetail').addEventListener('click', function (event) {
       const reset = event.target.closest('[data-reset-stats]');
       if (!reset) return;
-      if (!window.confirm('Сбросить всю статистику? Это действие нельзя отменить.')) return;
+      if (!window.confirm(I18n.t('stats.confirm', 'Сбросить всю статистику? Это действие нельзя отменить.'))) return;
       stats = freshStats();
       saveStats();
       state.streak = 0;
       renderStats();
       updateSoundButton();
-      toast('Статистика сброшена');
+      toast(I18n.t('stats.resetDone', 'Статистика сброшена'));
       Sound.click();
     });
 
     /* клавиатура */
     document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && $('#realismPop') && !$('#realismPop').hidden) {
+        toggleRealismPop(false);
+        return;
+      }
       if (event.key === 'Escape' && $('.study-modal')) {
         closeStudyDetail();
         return;
@@ -1827,7 +2325,7 @@
         cycleTheme();
       } else if (key === 'r') {
         startRound(state.mode === 'guess' ? true : undefined);
-        toast('Новый раунд');
+        toast(I18n.t('round.new', 'Новый раунд'));
       } else if (key === 's') {
         Settings.set('sound', Settings.get('sound') !== false ? false : true);
       }
@@ -1868,6 +2366,9 @@
         Sound.setVolume(value);
       } else if (key === 'motion') {
         applyMotion();
+      } else if (key === 'mineralRealism') {
+        updateRealismButton();
+        refreshRealismVisual();
       } else if (key === 'showReference' || key === 'difficulty' || key === 'guessDifficulty' || key === 'rocksDifficulty') {
         updateRefLock();
         syncHintButton();
@@ -1899,6 +2400,29 @@
     document.body.dataset.motion = motion;
   }
 
+  /* ---------------- смена языка ---------------- */
+  function refreshLanguage() {
+    buildThemeGrid();
+    buildModeChips();
+    buildScale();
+    buildSettingsForm();
+    renderStats();
+    updateSoundButton();
+    updateRealismButton();
+    updateRefLock();
+    syncHintButton();
+    const activeTab = $('.tab.is-active');
+    if (activeTab) setDrawerTab(activeTab.dataset.tab);
+
+    if (modeKind(state.mode) === 'study') {
+      renderStudy();
+    } else if (modeKind(state.mode) === 'config' && !state.roundActive) {
+      enterGuessSetup();
+    } else if (state.roundActive && !state.answeredFlag) {
+      loadQuestion(true);
+    }
+  }
+
   /* ---------------- запуск ---------------- */
   function init() {
     document.body.dataset.motion = Settings.get('motion') || 'full';
@@ -1908,6 +2432,7 @@
     buildScale();
     buildSettingsForm();
     updateSoundButton();
+    updateRealismButton();
     updateRefLock();
     Sound.setEnabled(Settings.get('sound') !== false);
     Sound.setVolume(Settings.get('volume'));
@@ -1915,6 +2440,8 @@
     bindEvents();
     renderStats();
     startRound();
+
+    window.addEventListener('linemoosa:lang', refreshLanguage);
 
     window.addEventListener('resize', function () {
       if (window.innerWidth < 700) {

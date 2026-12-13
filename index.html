@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b18" id="metaTheme">
-<title>LineMoosa — тренажёр шкалы Мооса</title>
+<meta name="description" content="Двуязычный тренажёр по минералогии: шкала Мооса, минералы, горные породы и семь режимов." data-i18n-content="meta.description">
+<title data-i18n="meta.title">LineMoosa — тренажёр шкалы Мооса</title>
 <link rel="stylesheet" href="css/styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%232ee6a8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32,4 52,14 60,34 46,56 18,56 4,34 12,14' fill='url(%23g)'/%3E%3C/svg%3E">
 </head>
@@ -21,7 +22,7 @@
 <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
 <header class="topbar">
-  <a class="brand" href="#" id="brandLink" aria-label="LineMoosa — на главную">
+  <a class="brand" href="#" id="brandLink" aria-label="LineMoosa — на главную" data-i18n-aria-label="brand.aria">
     <span class="brand__mark" aria-hidden="true">
       <svg viewBox="0 0 64 64" width="30" height="30">
         <defs>
@@ -39,28 +40,54 @@
     </span>
     <span class="brand__text">
       <strong>LineMoosa</strong>
-      <span>тренажёр шкалы Мооса</span>
+      <span data-i18n="brand.tagline">тренажёр шкалы Мооса</span>
     </span>
   </a>
 
-  <div class="hud" aria-label="Ваш прогресс">
-    <div class="hud__item" title="Текущая серия правильных ответов">
-      <span class="hud__label">серия</span>
+  <div class="hud" aria-label="Ваш прогресс" data-i18n-aria-label="hud.aria">
+    <div class="hud__item" title="Текущая серия правильных ответов" data-i18n-title="hud.streakTitle">
+      <span class="hud__label" data-i18n="hud.streak">серия</span>
       <strong id="hudStreak">0</strong>
     </div>
-    <div class="hud__item" title="Лучшая серия за всё время">
-      <span class="hud__label">рекорд</span>
+    <div class="hud__item" title="Лучшая серия за всё время" data-i18n-title="hud.recordTitle">
+      <span class="hud__label" data-i18n="hud.record">рекорд</span>
       <strong id="hudBest">0</strong>
     </div>
-    <div class="hud__item hud__item--level" title="Уровень минералога">
-      <span class="hud__label">уровень</span>
+    <div class="hud__item hud__item--level" title="Уровень минералога" data-i18n-title="hud.levelTitle">
+      <span class="hud__label" data-i18n="hud.level">уровень</span>
       <strong id="hudLevel">1</strong>
       <i id="hudLevelName">Песчинка</i>
     </div>
   </div>
 
   <div class="topbar__actions">
-    <button class="icon-btn" id="btnSound" type="button" aria-pressed="true" title="Звук (S)" aria-label="Переключить звук">
+    <div class="lang-switch" role="group" aria-label="Язык" data-i18n-aria-label="lang.aria">
+      <button type="button" data-lang-btn="ru" aria-pressed="true" title="Русский">RU</button>
+      <button type="button" data-lang-btn="en" aria-pressed="false" title="English">EN</button>
+    </div>
+    <div class="realism-quick">
+      <button class="icon-btn icon-btn--realism" id="btnRealism" type="button" aria-expanded="false" title="Реалистичность камня" aria-label="Реалистичность камня" data-i18n-title="btn.realism.title" data-i18n-aria-label="btn.realism.aria">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.2 19 7.6 21 14l-9 6.8L3 14l2-6.4Z"/>
+          <path d="M12 3.2v7.2M3.2 7.6 12 10.4l8.8-2.8M12 10.4V20.8" opacity=".55"/>
+        </svg>
+        <span id="realismValue">70%</span>
+      </button>
+      <div class="realism-pop" id="realismPop" hidden>
+        <div class="realism-pop__head">
+          <strong data-i18n="realism.title">Реалистичность</strong>
+          <span id="realismPopValue">70%</span>
+        </div>
+        <input type="range" id="realismRange" min="0" max="100" step="5" value="70" aria-label="Реалистичность камня" data-i18n-aria-label="realism.title">
+        <div class="realism-presets">
+          <button type="button" data-realism="0" data-i18n="realism.schematic">Схема</button>
+          <button type="button" data-realism="50" data-i18n="realism.balanced">Баланс</button>
+          <button type="button" data-realism="100" data-i18n="realism.detailed">Детально</button>
+        </div>
+        <p data-i18n="realism.note">Меняет детализацию кристалла: от простой схемы до граней и включений.</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnSound" type="button" aria-pressed="true" title="Звук (S)" aria-label="Переключить звук" data-i18n-title="btn.sound.title" data-i18n-aria-label="btn.sound.aria">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4Z"/>
         <path class="wave wave--1" d="M15.2 8.6a5 5 0 0 1 0 6.8"/>
@@ -68,7 +95,7 @@
         <line class="slash" x1="4" y1="4" x2="20" y2="20"/>
       </svg>
     </button>
-    <button class="icon-btn" id="btnTheme" type="button" title="Темы (T)" aria-label="Открыть темы">
+    <button class="icon-btn" id="btnTheme" type="button" title="Темы (T)" aria-label="Открыть темы" data-i18n-title="btn.theme.title" data-i18n-aria-label="btn.theme.aria">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="8.6"/>
         <circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/>
@@ -77,7 +104,7 @@
         <circle cx="9" cy="14.8" r="1.2" fill="currentColor" stroke="none"/>
       </svg>
     </button>
-    <button class="icon-btn" id="btnSettings" type="button" title="Настройки" aria-label="Открыть настройки">
+    <button class="icon-btn" id="btnSettings" type="button" title="Настройки" aria-label="Открыть настройки" data-i18n-title="btn.settings.title" data-i18n-aria-label="btn.settings.aria">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3.1"/>
         <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09A1.7 1.7 0 0 0 20.96 10H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/>
@@ -87,16 +114,16 @@
 </header>
 
 <main class="layout">
-  <section class="stage" aria-label="Игровая зона">
+  <section class="stage" aria-label="Игровая зона" data-i18n-aria-label="stage.aria">
     <div class="modebar">
-      <div class="modes" id="modes" role="tablist" aria-label="Режим тренировки"></div>
+      <div class="modes" id="modes" role="tablist" aria-label="Режим тренировки" data-i18n-aria-label="modes.aria"></div>
       <div class="round-meta">
-        <span id="roundCounter">вопрос 1 / 10</span>
-        <button class="ghost-btn" id="btnRestart" type="button" title="Начать раунд заново (R)" aria-label="Начать раунд заново">
+        <span id="roundCounter" data-i18n="round.start">вопрос 1 / 10</span>
+        <button class="ghost-btn" id="btnRestart" type="button" title="Начать раунд заново (R)" aria-label="Начать раунд заново" data-i18n-title="btn.restart.title" data-i18n-aria-label="btn.restart.aria">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4.5V10h5.5"/>
           </svg>
-          <span>заново</span>
+          <span data-i18n="btn.restart.text">заново</span>
         </button>
       </div>
     </div>
@@ -110,8 +137,8 @@
       </div>
 
       <div class="quiz-card__head">
-        <span class="eyebrow" id="qEyebrow">угадайте твёрдость</span>
-        <span class="badge" id="qBadge">обычный</span>
+        <span class="eyebrow" id="qEyebrow" data-i18n="q.eyebrow.default">угадайте твёрдость</span>
+        <span class="badge" id="qBadge" data-i18n="q.badge.default">обычный</span>
       </div>
 
       <div class="q-body" id="qBody"></div>
@@ -119,12 +146,12 @@
       <div class="quiz-card__foot">
         <div class="streak-pill" id="streakPill"><span>🔥</span> серия <b>0</b></div>
         <button class="hint-btn" id="btnHint" type="button">
-          <span aria-hidden="true">💡</span> Подсказка
+          <span aria-hidden="true">💡</span> <span data-i18n="btn.hint.text">Подсказка</span>
         </button>
       </div>
     </article>
 
-    <div class="options" id="options" role="group" aria-label="Варианты ответа"></div>
+    <div class="options" id="options" role="group" aria-label="Варианты ответа" data-i18n-aria-label="options.aria"></div>
 
     <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
   </section>
@@ -133,22 +160,28 @@
     <section class="panel ref-panel" id="refPanel">
       <header class="panel__head">
         <div>
-          <h2>Шкала Мооса</h2>
-          <p>эталон относительной твёрдости</p>
+          <h2 data-i18n="ref.title">Шкала Мооса</h2>
+          <p data-i18n="ref.subtitle">эталон относительной твёрдости</p>
         </div>
         <span class="panel__tag">10</span>
       </header>
-      <ol class="scale" id="scale"></ol>
-      <p class="ref-note" id="refNote">Твёрже — значит царапает. Алмаз оставляет след на любом минерале шкалы.</p>
+      <div class="ref-wrap">
+        <ol class="scale" id="scale"></ol>
+        <div class="ref-peek" id="refPeek">
+          <button type="button" class="primary-btn ref-peek__btn" id="btnPeekRef" data-i18n="ref.peek">Открыть / подсмотреть</button>
+          <p data-i18n="ref.peekHint">Подсказка снизит максимум до 20 очков и собьёт серию.</p>
+        </div>
+      </div>
+      <p class="ref-note" id="refNote" data-i18n="ref.note">Твёрже — значит царапает. Алмаз оставляет след на любом минерале шкалы.</p>
     </section>
 
     <section class="panel stat-panel">
       <header class="panel__head">
         <div>
-          <h2>Прогресс</h2>
-          <p>сохраняется в браузере</p>
+          <h2 data-i18n="progress.title">Прогресс</h2>
+          <p data-i18n="progress.subtitle">сохраняется в браузере</p>
         </div>
-        <button class="link-btn" id="btnStats" type="button">всё →</button>
+        <button class="link-btn" id="btnStats" type="button" data-i18n="progress.all">всё →</button>
       </header>
 
       <div class="level">
@@ -166,101 +199,111 @@
       </div>
 
       <div class="mini-stats">
-        <div><span>ответов</span><strong id="statAnswered">0</strong></div>
-        <div><span>точность</span><strong id="statAccuracy">—</strong></div>
-        <div><span>серия</span><strong id="statStreak">0</strong></div>
+        <div><span data-i18n="mini.answers">ответов</span><strong id="statAnswered">0</strong></div>
+        <div><span data-i18n="mini.accuracy">точность</span><strong id="statAccuracy">—</strong></div>
+        <div><span data-i18n="mini.streak">серия</span><strong id="statStreak">0</strong></div>
       </div>
     </section>
   </aside>
 </main>
 
 <footer class="footer">
-  <span>LineMoosa · мини-тренажёр по минералогии</span>
-  <span class="footer__hint">Клавиши <kbd>1</kbd>–<kbd>5</kbd> — ответ · <kbd>Space</kbd> — дальше · <kbd>H</kbd> — подсказка · <kbd>T</kbd> — тема</span>
+  <span data-i18n="footer.tagline">LineMoosa · мини-тренажёр по минералогии</span>
+  <span class="footer__hint" data-i18n-html="footer.keys">Клавиши <kbd>1</kbd>–<kbd>5</kbd> — ответ · <kbd>Space</kbd> — дальше · <kbd>H</kbd> — подсказка · <kbd>T</kbd> — тема</span>
 </footer>
 
 <div class="scrim" id="scrim" hidden></div>
 
-<aside class="drawer" id="drawer" aria-hidden="true" inert aria-label="Панель настроек">
+<aside class="drawer" id="drawer" aria-hidden="true" inert aria-label="Панель настроек" data-i18n-aria-label="drawer.aria">
   <header class="drawer__head">
     <div>
-      <span class="eyebrow">личный кабинет</span>
+      <span class="eyebrow" data-i18n="drawer.eyebrow">личный кабинет</span>
       <h2 id="drawerTitle">Атмосфера</h2>
     </div>
-    <button class="icon-btn" type="button" data-close-drawer aria-label="Закрыть панель">
+    <button class="icon-btn" type="button" data-close-drawer aria-label="Закрыть панель" data-i18n-aria-label="drawer.close">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18"/>
       </svg>
     </button>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Разделы панели">
-    <button class="tab is-active" data-tab="themes" type="button" role="tab" aria-selected="true">Темы</button>
-    <button class="tab" data-tab="settings" type="button" role="tab" aria-selected="false">Игра</button>
-    <button class="tab" data-tab="stats" type="button" role="tab" aria-selected="false">Статистика</button>
-    <button class="tab" data-tab="about" type="button" role="tab" aria-selected="false">Ещё</button>
+  <nav class="tabs" role="tablist" aria-label="Разделы панели" data-i18n-aria-label="tabs.aria">
+    <button class="tab is-active" data-tab="themes" type="button" role="tab" aria-selected="true" data-i18n="tab.themes">Темы</button>
+    <button class="tab" data-tab="settings" type="button" role="tab" aria-selected="false" data-i18n="tab.game">Игра</button>
+    <button class="tab" data-tab="stats" type="button" role="tab" aria-selected="false" data-i18n="tab.stats">Статистика</button>
+    <button class="tab" data-tab="profile" type="button" role="tab" aria-selected="false" data-i18n="tab.profile">Профиль</button>
+    <button class="tab" data-tab="about" type="button" role="tab" aria-selected="false" data-i18n="tab.about">Ещё</button>
   </nav>
 
   <div class="drawer__body">
     <section class="tabpanel is-active" data-panel="themes">
       <div class="theme-head">
         <div>
-          <h3>Выберите настроение</h3>
-          <p>17 тем, включая плагины. Смена темы мгновенная.</p>
+          <h3 data-i18n="themes.heading">Выберите настроение</h3>
+          <p data-i18n="themes.note">17 тем, включая плагины. Смена темы мгновенная.</p>
         </div>
-        <button class="soft-btn" id="btnRandomTheme" type="button">🎲 случайная</button>
+        <button class="soft-btn" id="btnRandomTheme" type="button" data-i18n="themes.random">🎲 случайная</button>
       </div>
       <div class="theme-grid" id="themeGrid"></div>
 
       <div class="accent-row">
         <div class="accent-row__label">
-          <strong>Свой акцент</strong>
-          <span>перекрасит кнопки и подсветку</span>
+          <strong data-i18n="accent.title">Свой акцент</strong>
+          <span data-i18n="accent.note">перекрасит кнопки и подсветку</span>
         </div>
         <div class="accent-row__controls">
-          <label class="color-well" title="Выбрать акцентный цвет">
-            <input type="color" id="accentPicker" value="#7c5cff" aria-label="Акцентный цвет">
+          <label class="color-well" title="Выбрать акцентный цвет" data-i18n-title="accent.pick">
+            <input type="color" id="accentPicker" value="#7c5cff" aria-label="Акцентный цвет" data-i18n-aria-label="accent.pick">
           </label>
-          <button class="soft-btn soft-btn--tiny" id="accentReset" type="button">сброс</button>
+          <button class="soft-btn soft-btn--tiny" id="accentReset" type="button" data-i18n="accent.reset">сброс</button>
         </div>
       </div>
     </section>
 
     <section class="tabpanel" data-panel="settings">
       <div class="section-title">
-        <h3>Правила игры</h3>
-        <p>Часть изменений применится со следующего вопроса или раунда.</p>
+        <h3 data-i18n="settings.heading">Правила игры</h3>
+        <p data-i18n="settings.note">Часть изменений применится со следующего вопроса или раунда.</p>
       </div>
       <div class="settings-form" id="settingsForm"></div>
-      <p class="fineprint">Сложный режим прячет эталонную шкалу и отключает подсказки, но приносит больше очков.</p>
+      <p class="fineprint" data-i18n="settings.fineprint">Сложный режим прячет эталонную шкалу и отключает подсказки, но приносит больше очков.</p>
     </section>
 
     <section class="tabpanel" data-panel="stats">
       <div class="section-title">
-        <h3>Статистика</h3>
-        <p>Всё хранится локально — без аккаунтов и серверов.</p>
+        <h3 data-i18n="stats.heading">Статистика</h3>
+        <p data-i18n="stats.note">Всё хранится локально — без аккаунтов и серверов.</p>
       </div>
       <div id="statsDetail"></div>
     </section>
 
+    <section class="tabpanel" data-panel="profile">
+      <div class="section-title">
+        <h3 data-i18n="profile.heading">Профиль устройства</h3>
+        <p data-i18n="profile.note">Прогресс автоматически сохраняется на этом устройстве. Для другого устройства скачайте файл сохранения.</p>
+      </div>
+      <div id="profileBox" class="profile-box"></div>
+      <input type="file" id="profileFile" accept="application/json,.json" hidden>
+    </section>
+
     <section class="tabpanel" data-panel="about">
       <div class="section-title">
-        <h3>Что это такое?</h3>
-        <p>Мини-тренажёр минералогии: 150 минералов, шкала Мооса, справочник горных пород и семь режимов — от твёрдости до угадывания по описанию.</p>
+        <h3 data-i18n="about.heading">Что это такое?</h3>
+        <p id="aboutLead">Мини-тренажёр минералогии: 152 минерала, шкала Мооса, справочник горных пород и семь режимов — от твёрдости до угадывания по описанию.</p>
       </div>
       <div class="about-card">
-        <h4>Шкала Мооса</h4>
-        <p>В 1812 году Фридрих Моос упорядочил минералы по способности царапать друг друга. Тальк — 1, алмаз — 10. Это не абсолютная твёрдость, а относительная: разница между соседними ступенями неодинакова.</p>
+        <h4 data-i18n="about.scale.title">Шкала Мооса</h4>
+        <p data-i18n="about.scale.text">В 1812 году Фридрих Моос упорядочил минералы по способности царапать друг друга. Тальк — 1, алмаз — 10. Это не абсолютная твёрдость, а относительная: разница между соседними ступенями неодинакова.</p>
       </div>
       <div class="about-card">
-        <h4>Ориентиры</h4>
-        <p>Ноготь ≈ 2,5 · медная монета ≈ 3,5 · стекло ≈ 5,5 · стальной нож ≈ 5,5 · напильник ≈ 6,5.</p>
+        <h4 data-i18n="about.marks.title">Ориентиры</h4>
+        <p data-i18n="about.marks.text">Ноготь ≈ 2,5 · медная монета ≈ 3,5 · стекло ≈ 5,5 · стальной нож ≈ 5,5 · напильник ≈ 6,5.</p>
       </div>
       <div class="about-card">
-        <h4>Расширение</h4>
-        <p>Темы, режимы и настройки регистрируются через <code>LineMoosa</code>. Добавьте свой JS-файл после <code>app.js</code> — и он появится в интерфейсе. Примеры — в <code>README.md</code> и <code>js/plugins/theme-pack.js</code>.</p>
+        <h4 data-i18n="about.ext.title">Расширение</h4>
+        <p data-i18n-html="about.ext.text">Темы, режимы и настройки регистрируются через <code>LineMoosa</code>. Добавьте свой JS-файл после <code>app.js</code> — и он появится в интерфейсе. Примеры — в <code>README.md</code> и <code>js/plugins/theme-pack.js</code>.</p>
       </div>
-      <p class="fineprint">LineMoosa v1.2 · 150 минералов, 37 горных пород · сделано с любовью к камням.</p>
+      <p class="fineprint" id="aboutFineprint">LineMoosa v1.3 · 152 минерала, 47 горных пород · сделано с любовью к камням.</p>
     </section>
   </div>
 </aside>
@@ -271,10 +314,18 @@
 <script src="js/data.js"></script>
 <script src="js/data-extra.js"></script>
 <script src="js/rocks.js"></script>
+<script src="js/i18n-en-minerals-1.js"></script>
+<script src="js/i18n-en-minerals-2.js"></script>
+<script src="js/i18n-en-minerals-3.js"></script>
+<script src="js/i18n-en-minerals-4.js"></script>
+<script src="js/i18n-en-rocks-1.js"></script>
+<script src="js/i18n-en-rocks-2.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/themes.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/modes.js"></script>
 <script src="js/plugins/theme-pack.js"></script>
 <script src="js/app.js"></script>
+<script src="js/profile.js"></script>
 </body>
 </html>

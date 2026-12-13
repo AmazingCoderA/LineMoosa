@@ -1,0 +1,13 @@
+{
+  "appId": "org.codeberg.burgerbird.linemoosa",
+  "appName": "LineMoosa",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#070b18"
+  }
+}

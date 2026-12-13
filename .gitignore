@@ -10,7 +10,20 @@ desktop.ini
 node_modules/
 temp/
 tmp/
+www/
+dist/
+resources/icon.png
+resources/splash.png
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks
 
 # Local secrets
 .env
 .env.*
+
+android/
+resources/splash-dark.png

@@ -1,0 +1,79 @@
+{
+  "name": "linemoosa",
+  "version": "1.3.0",
+  "private": true,
+  "description": "LineMoosa — bilingual mineralogy trainer: Mohs scale, 152 minerals, 47 rocks, 7 modes.",
+  "author": "AmazingCoderA",
+  "license": "MIT",
+  "homepage": "https://amazingcodera.github.io/LineMoosa/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AmazingCoderA/LineMoosa.git"
+  },
+  "main": "electron/main.js",
+  "scripts": {
+    "prepare:www": "node scripts/prepare-www.js",
+    "icons": "node scripts/make-icons.js",
+    "icons:android": "npm run icons && capacitor-assets generate --android",
+    "electron": "npm run prepare:www && electron .",
+    "android:add": "npx cap add android",
+    "android:sync": "npm run prepare:www && npx cap sync android",
+    "android:open": "npm run android:sync && npx cap open android",
+    "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug",
+    "android:apk:unix": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "dist": "npm run prepare:www && electron-builder --publish never",
+    "dist:win": "npm run prepare:www && electron-builder --win --publish never",
+    "dist:linux": "npm run prepare:www && electron-builder --linux --publish never",
+    "dist:mac": "npm run prepare:www && electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.12",
+    "sharp": "^0.35.6"
+  },
+  "build": {
+    "appId": "org.codeberg.burgerbird.linemoosa",
+    "productName": "LineMoosa",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "www/**/*",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.js"
+    },
+    "win": {
+      "icon": "resources/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "LineMoosa-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "resources/icon.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "artifactName": "LineMoosa-${version}-${arch}.${ext}"
+    },
+    "mac": {
+      "icon": "resources/icon.png",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.education",
+      "artifactName": "LineMoosa-${version}-${arch}.${ext}"
+    }
+  }
+}

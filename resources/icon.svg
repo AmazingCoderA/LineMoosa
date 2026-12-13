@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1024"/>
+      <stop offset="0.55" stop-color="#111a3a"/>
+      <stop offset="1" stop-color="#070b18"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0.15" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="0.45" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#2ee6a8"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="26" stdDeviation="30" flood-color="#020614" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <circle cx="512" cy="470" r="360" fill="url(#glow)"/>
+  <g filter="url(#shadow)">
+    <polygon points="512,176 756,322 842,602 676,844 348,844 182,602 268,322" fill="url(#gem)"/>
+    <polygon points="512,176 756,322 628,496 396,496 268,322" fill="url(#shine)" opacity="0.85"/>
+    <polygon points="676,844 628,496 512,496 512,844" fill="#05060b" opacity="0.18"/>
+    <polygon points="182,602 396,496 348,844" fill="#ffffff" opacity="0.08"/>
+    <polyline points="268,322 396,496 182,602" fill="none" stroke="#ffffff" stroke-opacity="0.42" stroke-width="8"/>
+    <polyline points="756,322 628,496 842,602" fill="none" stroke="#ffffff" stroke-opacity="0.34" stroke-width="8"/>
+    <line x1="396" y1="496" x2="628" y2="496" stroke="#ffffff" stroke-opacity="0.5" stroke-width="8"/>
+    <line x1="512" y1="176" x2="512" y2="496" stroke="#ffffff" stroke-opacity="0.3" stroke-width="6"/>
+    <circle cx="722" cy="356" r="18" fill="#ffffff" opacity="0.9"/>
+    <circle cx="330" cy="660" r="12" fill="#ffffff" opacity="0.62"/>
+  </g>
+</svg>
