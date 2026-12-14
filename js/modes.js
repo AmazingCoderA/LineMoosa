@@ -354,14 +354,20 @@
     desc: 'теория, геология, олимпиада',
     kind: 'quiz',
     generate: function (ctx) {
-      const pool = ['hardness', 'mineral', 'formula', 'compare', 'guess', 'rocks'].filter(function (id) {
-        const m = GameModes.get(id); return m && m.kind === 'quiz';
-      });
+      const topic = (ctx && ctx.testTopic) || 'mixed';
+      let pool;
+      if (topic === 'minerals') pool = ['mineral', 'compare', 'guess', 'formula'];
+      else if (topic === 'rocks') pool = ['rocks'];
+      else if (topic === 'hardness') pool = ['hardness', 'compare'];
+      else if (topic === 'formula') pool = ['formula', 'mineral'];
+      else if (topic === 'theory') pool = ['guess', 'rocks', 'mineral'];
+      else pool = ['hardness', 'mineral', 'formula', 'compare', 'guess', 'rocks'];
+      pool = pool.filter(function (id) { const m = GameModes.get(id); return m && m.kind === 'quiz'; });
       const pick = pool[Math.floor((ctx.rand ? ctx.rand() : Math.random()) * pool.length)] || 'hardness';
       const mode = GameModes.get(pick);
       const q = mode.generate(ctx);
       q.mode = 'test';
-      q.eyebrow = (q.eyebrow || 'Тест') + ' · Тест';
+      q.eyebrow = (I18n.t('test.eyebrow','Тест')) + ' · ' + (q.eyebrow || '');
       return q;
     }
   });

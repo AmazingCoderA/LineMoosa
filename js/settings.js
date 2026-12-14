@@ -80,6 +80,38 @@
         { value: 'input', label: 'Ввод руками' }
       ]
     },
+    {
+      key: 'testTopic', label: 'Тест: тема', type: 'select', default: 'mixed',
+      options: [
+        { value: 'mixed', label: 'Смешанный (всё)' },
+        { value: 'minerals', label: 'Минералы' },
+        { value: 'rocks', label: 'Горные породы' },
+        { value: 'hardness', label: 'Твёрдость / шкала Мооса' },
+        { value: 'formula', label: 'Формулы и состав' },
+        { value: 'theory', label: 'Теория (классы, происхождение)' }
+      ]
+    },
+    {
+      key: 'testClass', label: 'Тест: уровень', type: 'select', default: 'general',
+      options: [
+        { value: 'general', label: 'Общий' },
+        { value: 'school-5-7', label: 'Школа 5–7 класс' },
+        { value: 'school-8-9', label: 'Школа 8–9 класс' },
+        { value: 'school-10-11', label: 'Школа 10–11 класс' },
+        { value: 'olymp-school', label: 'Олимпиада (школьный этап)' },
+        { value: 'olymp-city', label: 'Олимпиада (муниципальный+)' }
+      ]
+    },
+    {
+      key: 'testCount', label: 'Тест: вопросов', type: 'select', default: 10,
+      options: [
+        { value: 5, label: '5' },
+        { value: 10, label: '10' },
+        { value: 15, label: '15' },
+        { value: 20, label: '20' },
+        { value: 30, label: '30' }
+      ]
+    },
 {
       key: 'guessPool', label: 'Пул «Угадая»', hint: 'сколько минералов участвует в раунде', type: 'select', default: 50,
       options: [

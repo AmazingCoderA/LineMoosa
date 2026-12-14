@@ -1252,7 +1252,7 @@
     stopTimer();
     clearAuto();
     state.index = 0;
-    state.total = Number(Settings.get('length')) || 0;
+    state.total = state.mode === 'test' ? (Number(Settings.get('testCount')) || 10) : (Number(Settings.get('length')) || 0);
     state.correct = 0;
     state.answered = 0;
     state.streak = 0;
@@ -1583,6 +1583,65 @@
       '<div class="guess-setup__actions"><button class="primary-btn" type="button" data-guess-start>' + esc(I18n.t('guess.start', 'Начать раунд →')) + '</button>' +
       '<span class="fineprint">' + esc(I18n.t('guess.fineprint', 'Таймер, звук и длина раунда берутся из общих настроек.')) + '</span></div>' +
       '</div>';
+  }
+
+  function testSetupHtml() {
+    const topic = Settings.get('testTopic') || 'mixed';
+    const cls = Settings.get('testClass') || 'general';
+    const count = Number(Settings.get('testCount')) || 10;
+    const topicOptions = [
+      ['mixed','Смешанный (всё)'],['minerals','Минералы'],['rocks','Горные породы'],
+      ['hardness','Твёрдость / шкала Мооса'],['formula','Формулы и состав'],['theory','Теория (классы, происхождение)']
+    ];
+    const classOptions = [
+      ['general','Общий'],['school-5-7','Школа 5–7 класс'],['school-8-9','Школа 8–9 класс'],
+      ['school-10-11','Школа 10–11 класс'],['olymp-school','Олимпиада (школьный этап)'],['olymp-city','Олимпиада (муниципальный+)']
+    ];
+    return '<div class="guess-setup">' +
+      '<span class="eyebrow">' + esc(I18n.t('test.eyebrow','Тест')) + '</span>' +
+      '<h2>' + esc(I18n.t('test.title','Тест: теория и практика')) + '</h2>' +
+      '<p class="guess-setup__lead">' + esc(I18n.t('test.lead','Выбери тему, уровень и количество вопросов. Подходит для быстрой проверки и подготовки к олимпиаде.')) + '</p>' +
+      '<div class="config-grid">' +
+      '<label class="config-field"><span>' + esc(I18n.t('test.topic','Тема')) + '</span><select class="select" data-test="testTopic">' +
+      topicOptions.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===topic?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('') +
+      '</select></label>' +
+      '<label class="config-field"><span>' + esc(I18n.t('test.class','Уровень / класс')) + '</span><select class="select" data-test="testClass">' +
+      classOptions.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===cls?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('') +
+      '</select></label>' +
+      '<label class="config-field"><span>' + esc(I18n.t('test.count','Количество вопросов')) + '</span><select class="select" data-test="testCount">' +
+      [5,10,15,20,30].map(function(n){ return '<option value="'+n+'"'+(n===count?' selected':'')+'>'+n+'</option>'; }).join('') +
+      '</select></label>' +
+      '</div>' +
+      '<div class="guess-setup__actions"><button class="primary-btn" type="button" data-test-start>' + esc(I18n.t('test.start','Начать тест')) + '</button>' +
+      '<span class="fineprint">' + esc(I18n.t('test.note','Вопросы берутся из базы минералов и пород. Для олимпиады лучше выбирать смешанный режим и сложность выше.')) + '</span></div>' +
+      '</div>';
+  }
+
+  function enterTestSetup() {
+    stopTimer();
+    clearAuto();
+    state.roundActive = false;
+    state.answeredFlag = true;
+    state.showingResults = false;
+    state.current = null;
+    document.body.classList.add('is-config');
+    document.body.classList.remove('is-study');
+    $('#options').innerHTML = '';
+    $('#options').hidden = true;
+    $('#feedback').hidden = true;
+    $('#feedback').className = 'feedback';
+    $('#timer').classList.add('is-off');
+    $('#btnHint').hidden = true;
+    $('#streakPill').hidden = true;
+    $('#qBadge').hidden = true;
+    $('#btnRestart').hidden = true;
+    $('#qEyebrow').textContent = I18n.t('test.eyebrow','Тест');
+    $('#roundCounter').textContent = I18n.t('round.setup','Настройка');
+    $('#progressFill').style.width = '0%';
+    $('#qBody').innerHTML = testSetupHtml();
+    updateModeChips();
+    updateRefLock();
+    renderStats();
   }
 
   function enterGuessSetup() {
@@ -2096,6 +2155,11 @@
         closeStudyDetail();
         return;
       }
+      if (event.target.closest('[data-test-start]')) {
+        Sound.click();
+        startRound(true);
+        return;
+      }
       if (event.target.closest('[data-guess-start]')) {
         Sound.click();
         startRound(true);
@@ -2107,7 +2171,7 @@
       if (!action) return;
       if (action.dataset.action === 'again') {
         Sound.click();
-        startRound(state.mode === 'guess' ? true : undefined);
+        startRound((state.mode === 'guess' || state.mode === 'test') ? true : undefined);
       } else if (action.dataset.action === 'copy') {
         copyResult();
       }
@@ -2259,7 +2323,7 @@
 
     $('#btnRestart').addEventListener('click', function () {
       Sound.click();
-      startRound(state.mode === 'guess' ? true : undefined);
+      startRound((state.mode === 'guess' || state.mode === 'test') ? true : undefined);
       toast(I18n.t('round.new', 'Новый раунд'));
     });
 
@@ -2382,7 +2446,7 @@
       } else if (key === 't') {
         cycleTheme();
       } else if (key === 'r') {
-        startRound(state.mode === 'guess' ? true : undefined);
+        startRound((state.mode === 'guess' || state.mode === 'test') ? true : undefined);
         toast(I18n.t('round.new', 'Новый раунд'));
       } else if (key === 's') {
         Settings.set('sound', Settings.get('sound') !== false ? false : true);
@@ -2476,6 +2540,8 @@
       renderStudy();
     } else if (modeKind(state.mode) === 'config' && !state.roundActive) {
       enterGuessSetup();
+    } else if (state.mode === 'test' && !state.roundActive) {
+      enterTestSetup();
     } else if (state.roundActive && !state.answeredFlag) {
       loadQuestion(true);
     }
