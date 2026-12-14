@@ -1,8 +1,8 @@
 {
   "name": "linemoosa",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
-  "description": "LineMoosa — bilingual mineralogy trainer: Mohs scale, 152 minerals, 47 rocks, 7 modes.",
+  "description": "LineMoosa — bilingual mineralogy trainer: Mohs scale, 174 minerals, 65 rocks, 8 modes, global search.",
   "author": "AmazingCoderA",
   "license": "MIT",
   "homepage": "https://amazingcodera.github.io/LineMoosa/",

@@ -143,9 +143,14 @@
     studyQuery: '',
     studyGroup: 'all',
     studyScope: 'all',
+    studySort: 'hardness',
     studyRockQuery: '',
     studyRockType: 'all',
+    studyRockSort: 'popularity',
     globalQuery: '',
+    olympMode: 'feed',
+    olympIndex: 0,
+    olympDeck: null,
     studyCompareA: 'talc',
     studyCompareB: 'diamond'
   };
@@ -553,6 +558,7 @@
 
   let refPeekTimeout = null;
   let referenceIndexCache = null;
+  let olympTouchY = null;
 
   function hideRefPeek() {
     state.refPeeking = false;
@@ -1328,6 +1334,7 @@
       lastId: state.lastId,
       testTopic: Settings.get('testTopic') || 'mixed',
       testClass: Settings.get('testClass') || 'general',
+      testDifficulty: Settings.get('testDifficulty') || 'normal',
       index: state.index,
       answered: state.answered,
       rand: Math.random
@@ -1379,7 +1386,7 @@
 
   function filteredMinerals() {
     const q = state.studyQuery.trim().toLowerCase();
-    return MineralDB.sorted().filter(function (m) {
+    const list = MineralDB.all.filter(function (m) {
       if (state.studyGroup !== 'all' && m.group !== state.studyGroup) return false;
       if (state.studyScope === 'mohs' && m.quiz === false) return false;
       if (state.studyScope === 'outside' && m.quiz !== false) return false;
@@ -1389,16 +1396,28 @@
       const haystack = [m.name, m.formula, m.group, m.description, m.where, m.use, m.fact, m.aliases, factText].join(' ').toLowerCase();
       return haystack.indexOf(q) !== -1;
     });
+    const sort = state.studySort || 'hardness';
+    if (sort === 'name') list.sort(function (a, b) { return a.name.localeCompare(b.name, I18n.lang === 'en' ? 'en' : 'ru'); });
+    else if (sort === 'popularity') list.sort(function (a, b) { return window.MineralRanks.popularity(b) - window.MineralRanks.popularity(a); });
+    else if (sort === 'abundance') list.sort(function (a, b) { return window.MineralRanks.abundance(b) - window.MineralRanks.abundance(a); });
+    else if (sort === 'group') list.sort(function (a, b) { return a.group.localeCompare(b.group, 'ru') || a.name.localeCompare(b.name, 'ru'); });
+    else list.sort(function (a, b) { return a.hardness - b.hardness || a.name.localeCompare(b.name, 'ru'); });
+    return list;
   }
 
   function filteredRocks() {
     const q = state.studyRockQuery.trim().toLowerCase();
-    return RockDB.all.filter(function (r) {
+    const list = RockDB.all.filter(function (r) {
       if (state.studyRockType !== 'all' && r.type !== state.studyRockType) return false;
       if (!q) return true;
       const haystack = [r.name, r.type, r.composition, r.texture, r.description, r.origin, r.use, r.fact].join(' ').toLowerCase();
       return haystack.indexOf(q) !== -1;
     });
+    const sort = state.studyRockSort || 'popularity';
+    if (sort === 'name') list.sort(function (a, b) { return a.name.localeCompare(b.name, I18n.lang === 'en' ? 'en' : 'ru'); });
+    else if (sort === 'type') list.sort(function (a, b) { return a.type.localeCompare(b.type, 'ru') || a.name.localeCompare(b.name, 'ru'); });
+    else list.sort(function (a, b) { return window.RockRanks.popularity(b) - window.RockRanks.popularity(a); });
+    return list;
   }
 
   function compareResultHtml() {
@@ -1441,6 +1460,7 @@
       ['library', I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })],
       ['rocks', I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })],
       ['categories', I18n.t('study.tab.categories', 'Категории')],
+      ['olymp', I18n.t('study.tab.olymp', 'Олимпиада')],
       ['search', I18n.t('study.tab.search', 'Поиск')]
     ];
     return '<div class="study-tabs" role="tablist">' + tabs.map(function (tab) {
@@ -1582,6 +1602,13 @@
       '<option value="all"' + (state.studyScope === 'all' ? ' selected' : '') + '>' + esc(I18n.t('study.scope.all', 'Вся база')) + '</option>' +
       '<option value="mohs"' + (state.studyScope === 'mohs' ? ' selected' : '') + '>' + esc(I18n.t('study.scope.mohs', 'Только шкала Мооса')) + '</option>' +
       '<option value="outside"' + (state.studyScope === 'outside' ? ' selected' : '') + '>' + esc(I18n.t('study.scope.outside', 'Вне шкалы')) + '</option>' +
+      '</select>' +
+      '<select class="select" data-study-sort>' +
+      '<option value="hardness"' + (state.studySort === 'hardness' ? ' selected' : '') + '>' + esc(I18n.t('study.sort.hardness', 'По твёрдости')) + '</option>' +
+      '<option value="name"' + (state.studySort === 'name' ? ' selected' : '') + '>' + esc(I18n.t('study.sort.name', 'По названию')) + '</option>' +
+      '<option value="popularity"' + (state.studySort === 'popularity' ? ' selected' : '') + '>' + esc(I18n.t('study.sort.popularity', 'По известности')) + '</option>' +
+      '<option value="abundance"' + (state.studySort === 'abundance' ? ' selected' : '') + '>' + esc(I18n.t('study.sort.abundance', 'По распространённости')) + '</option>' +
+      '<option value="group"' + (state.studySort === 'group' ? ' selected' : '') + '>' + esc(I18n.t('study.sort.group', 'По классу')) + '</option>' +
       '</select></div>' +
       '<p class="study-count" id="studyMineralCount">' + esc(I18n.t('study.found', 'Найдено: {n}', { n: list.length })) + '</p>' +
       '<div class="book-grid" id="studyMineralList">' + list.map(mineralBookCard).join('') + '</div>' +
@@ -1598,9 +1625,149 @@
       '<label class="study-search"><span aria-hidden="true">⌕</span><input type="search" data-study-rock-search placeholder="' + esc(I18n.t('study.search.rocks', 'Поиск породы, состава, текстуры…')) + '" value="' + esc(state.studyRockQuery) + '"></label>' +
       '<select class="select" data-study-rock-type><option value="all">' + esc(I18n.t('study.allTypes', 'Все типы')) + '</option>' + types.map(function (t) {
         return '<option value="' + esc(t) + '"' + (t === state.studyRockType ? ' selected' : '') + '>' + esc(t) + '</option>';
-      }).join('') + '</select></div>' +
+      }).join('') + '</select>' +
+      '<select class="select" data-study-rock-sort>' +
+      '<option value="popularity"' + (state.studyRockSort === 'popularity' ? ' selected' : '') + '>' + esc(I18n.t('study.sort.popularity', 'По известности')) + '</option>' +
+      '<option value="name"' + (state.studyRockSort === 'name' ? ' selected' : '') + '>' + esc(I18n.t('study.sort.name', 'По названию')) + '</option>' +
+      '<option value="type"' + (state.studyRockSort === 'type' ? ' selected' : '') + '>' + esc(I18n.t('study.sort.type', 'По типу')) + '</option>' +
+      '</select></div>' +
       '<p class="study-count" id="studyRockCount">' + esc(I18n.t('study.found', 'Найдено: {n}', { n: list.length })) + '</p>' +
       '<div class="book-grid" id="studyRockList">' + list.map(rockBookCard).join('') + '</div>' +
+      '</div>';
+  }
+
+  function olympFact(value) {
+    return Array.isArray(value) ? (I18n.lang === 'en' ? value[1] : value[0]) : value;
+  }
+
+  function olympDeck() {
+    if (state.olympDeck) return state.olympDeck;
+    const deck = [];
+    if (window.ReferenceData) {
+      ReferenceData.sections.forEach(function (section) {
+        section.items.forEach(function (item) {
+          deck.push({
+            kind: 'ref', id: item.id,
+            tag: refLang(section.title),
+            title: refLang(item.title),
+            body: refLang(item.body),
+            facts: (item.facts || []).map(refLang)
+          });
+        });
+      });
+    }
+    if (window.MineralDB && window.MineralRanks) {
+      MineralDB.all.slice().sort(function (a, b) { return MineralRanks.popularity(b) - MineralRanks.popularity(a); }).slice(0, 44).forEach(function (mineral) {
+        const facts = window.MineralFacts ? MineralFacts.get(mineral.id) : {};
+        deck.push({
+          kind: 'mineral', id: mineral.id,
+          tag: I18n.t('olymp.tag.mineral', 'Минерал'),
+          title: mineral.name,
+          body: mineral.description || mineral.fact || '',
+          facts: [
+            I18n.t('olymp.fact.hardness', 'Твёрдость: {v}', { v: fmt(mineral.hardness) }),
+            I18n.t('olymp.fact.lustre', 'Блеск: {v}', { v: olympFact(facts.luster) }),
+            I18n.t('olymp.fact.streak', 'Черта: {v}', { v: olympFact(facts.streak) }),
+            I18n.t('olymp.fact.paragenesis', 'Ассоциации: {v}', { v: olympFact(facts.paragenesis) })
+          ].filter(function (line) { return line && line.indexOf('undefined') === -1; })
+        });
+      });
+    }
+    if (window.RockDB && window.RockRanks) {
+      RockDB.all.slice().sort(function (a, b) { return RockRanks.popularity(b) - RockRanks.popularity(a); }).slice(0, 24).forEach(function (rock) {
+        deck.push({
+          kind: 'rock', id: rock.id,
+          tag: I18n.t('olymp.tag.rock', 'Горная порода'),
+          title: rock.name,
+          body: rock.description,
+          facts: [
+            I18n.t('olymp.fact.type', 'Тип: {v}', { v: rock.type }),
+            I18n.t('olymp.fact.texture', 'Текстура: {v}', { v: rock.texture }),
+            I18n.t('olymp.fact.origin', 'Происхождение: {v}', { v: rock.origin })
+          ]
+        });
+      });
+    }
+    if (window.TestBankMeta) {
+      TestBankMeta.bank.filter(function (item, index) { return index % 6 === 0; }).slice(0, 36).forEach(function (item) {
+        deck.push({
+          kind: 'test', id: item.id,
+          tag: I18n.t('olymp.tag.question', 'Вопрос теста'),
+          title: testPair(item.q),
+          body: testPair(item.e),
+          facts: []
+        });
+      });
+    }
+    for (let i = deck.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+    }
+    state.olympDeck = deck;
+    if (state.olympIndex >= deck.length) state.olympIndex = 0;
+    return deck;
+  }
+
+  function olympOpenButton(card) {
+    if (card.kind === 'ref') return '<button type="button" class="ghost-btn" data-ref="' + esc(card.id) + '">' + esc(I18n.t('olymp.open', 'Открыть карточку')) + '</button>';
+    if (card.kind === 'mineral') return '<button type="button" class="ghost-btn" data-study-mineral="' + esc(card.id) + '">' + esc(I18n.t('olymp.open', 'Открыть карточку')) + '</button>';
+    if (card.kind === 'rock') return '<button type="button" class="ghost-btn" data-study-rock="' + esc(card.id) + '">' + esc(I18n.t('olymp.open', 'Открыть карточку')) + '</button>';
+    if (card.kind === 'test') return '<button type="button" class="ghost-btn" data-olymp-test="' + esc(card.id) + '">' + esc(I18n.t('olymp.showAnswer', 'Показать ответ')) + '</button>';
+    return '';
+  }
+
+  function olympCardHtml(card, index, total) {
+    return '<article class="olymp-card">' +
+      '<div class="olymp-card__top"><span class="olymp-card__tag">' + esc(card.tag) + '</span>' +
+      (total ? '<span class="olymp-card__count">' + (index + 1) + ' / ' + total + '</span>' : '') + '</div>' +
+      '<h3>' + esc(card.title) + '</h3>' +
+      '<p>' + esc(card.body) + '</p>' +
+      (card.facts && card.facts.length ? '<ul class="olymp-facts">' + card.facts.map(function (fact) {
+        return '<li>' + esc(fact) + '</li>';
+      }).join('') + '</ul>' : '') +
+      '<div class="olymp-card__foot">' + olympOpenButton(card) + '</div></article>';
+  }
+
+  function olympFeedHtml() {
+    const deck = olympDeck();
+    if (!deck.length) return '<p class="study-count">' + esc(I18n.t('olymp.empty', 'Колода пока пуста.')) + '</p>';
+    if (state.olympIndex >= deck.length) state.olympIndex = 0;
+    const card = deck[state.olympIndex];
+    return '<div class="olymp-feed" id="olympFeed">' +
+      '<div class="olymp-progress"><i style="width:' + Math.round(((state.olympIndex + 1) / deck.length) * 100) + '%"></i></div>' +
+      olympCardHtml(card, state.olympIndex, deck.length) +
+      '<div class="olymp-controls">' +
+      '<button type="button" class="ghost-btn" data-olymp-prev aria-label="' + esc(I18n.t('olymp.prev', 'Назад')) + '">← ' + esc(I18n.t('olymp.prev', 'Назад')) + '</button>' +
+      '<button type="button" class="primary-btn" data-olymp-random>' + esc(I18n.t('olymp.random', 'Случайная')) + '</button>' +
+      '<button type="button" class="ghost-btn" data-olymp-next aria-label="' + esc(I18n.t('olymp.next', 'Дальше')) + '">' + esc(I18n.t('olymp.next', 'Дальше')) + ' →</button>' +
+      '</div>' +
+      '<p class="olymp-hint">' + esc(I18n.t('olymp.swipeHint', 'Листайте карточки кнопками, стрелками или свайпом.')) + '</p></div>';
+  }
+
+  function olympReadHtml() {
+    const deck = olympDeck().filter(function (card) { return card.kind === 'ref'; });
+    return '<div class="olymp-read">' + deck.map(function (card) {
+      return '<article class="olymp-read__item">' +
+        '<span class="olymp-card__tag">' + esc(card.tag) + '</span>' +
+        '<h3>' + esc(card.title) + '</h3>' +
+        '<p>' + esc(card.body) + '</p>' +
+        (card.facts && card.facts.length ? '<ul class="olymp-facts">' + card.facts.map(function (fact) { return '<li>' + esc(fact) + '</li>'; }).join('') + '</ul>' : '') +
+        '<button type="button" class="ghost-btn" data-ref="' + esc(card.id) + '">' + esc(I18n.t('olymp.open', 'Открыть карточку')) + '</button>' +
+        '</article>';
+    }).join('') + '</div>';
+  }
+
+  function studyOlympHtml() {
+    const deck = olympDeck();
+    return studyTabsHtml('olymp') +
+      '<div class="study-pane">' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('olymp.title', 'Подготовка к олимпиаде')) + '</h2>' +
+      '<p>' + esc(I18n.t('olymp.lead', 'Факты, определения и диагностика в формате ленты: листайте случайные карточки или читайте подряд.')) + '</p></div>' +
+      '<div class="olymp-switch">' +
+      '<button type="button" class="study-tab' + (state.olympMode === 'feed' ? ' is-active' : '') + '" data-olymp-mode="feed">' + esc(I18n.t('olymp.mode.feed', 'Лента')) + '</button>' +
+      '<button type="button" class="study-tab' + (state.olympMode === 'read' ? ' is-active' : '') + '" data-olymp-mode="read">' + esc(I18n.t('olymp.mode.read', 'Читать')) + '</button>' +
+      '<span class="olymp-total">' + esc(I18n.t('olymp.total', '{n} карточек', { n: deck.length })) + '</span></div>' +
+      (state.olympMode === 'read' ? olympReadHtml() : olympFeedHtml()) +
       '</div>';
   }
 
@@ -1755,10 +1922,11 @@
   function renderStudy() {
     const body = $('#qBody');
     if (!body) return;
-    if (['scale', 'library', 'rocks', 'categories', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
+    if (['scale', 'library', 'rocks', 'categories', 'olymp', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
     if (state.studyTab === 'library') body.innerHTML = studyLibraryHtml();
     else if (state.studyTab === 'rocks') body.innerHTML = studyRocksHtml();
     else if (state.studyTab === 'categories') body.innerHTML = studyCategoriesHtml();
+    else if (state.studyTab === 'olymp') body.innerHTML = studyOlympHtml();
     else if (state.studyTab === 'search') body.innerHTML = studySearchHtml();
     else body.innerHTML = studyScaleHtml();
     body.style.animation = 'none';
@@ -1800,6 +1968,10 @@
     const factorLabels = factorDef ? factorDef.options : [];
     const pool = Number(Settings.get('guessPool')) || 50;
     const diff = Settings.get('guessDifficulty') || 'normal';
+    const timerDef = Settings.schema().find(function (d) { return d.key === 'timer'; });
+    const answerDef = Settings.schema().find(function (d) { return d.key === 'answerMode'; });
+    const timerValue = String(Settings.get('timer'));
+    const answerValue = Settings.get('answerMode') || 'options';
 
     return '<div class="guess-setup">' +
       '<span class="eyebrow">' + esc(I18n.t('guess.eyebrow', 'настройка режима')) + '</span>' +
@@ -1814,7 +1986,15 @@
       '<option value="easy"' + (diff === 'easy' ? ' selected' : '') + '>' + esc(I18n.t('guess.easy', 'Лёгкая · 3 варианта')) + '</option>' +
       '<option value="normal"' + (diff === 'normal' ? ' selected' : '') + '>' + esc(I18n.t('guess.normal', 'Обычная · 4 варианта')) + '</option>' +
       '<option value="hard"' + (diff === 'hard' ? ' selected' : '') + '>' + esc(I18n.t('guess.hard', 'Сложная · 5 вариантов')) + '</option>' +
-      '</select></label></div>' +
+      '</select></label>' +
+      '<label class="config-field"><span>' + esc(I18n.t('test.time', 'Время на вопрос')) + '</span><select class="select" data-guess="timer">' +
+      (timerDef ? timerDef.options.map(function (o) {
+        return '<option value="' + o.value + '"' + (String(o.value) === timerValue ? ' selected' : '') + '>' + esc(I18n.settingOption(timerDef, o)) + '</option>';
+      }).join('') : '') + '</select></label>' +
+      '<label class="config-field"><span>' + esc(I18n.t('test.answer', 'Формат ответа')) + '</span><select class="select" data-guess="answerMode">' +
+      (answerDef ? answerDef.options.map(function (o) {
+        return '<option value="' + o.value + '"' + (o.value === answerValue ? ' selected' : '') + '>' + esc(I18n.settingOption(answerDef, o)) + '</option>';
+      }).join('') : '') + '</select></label></div>' +
       '<div class="config-block"><h3>' + esc(I18n.t('guess.factors', 'Факторы вопроса')) + '</h3><div class="factor-grid">' +
       factorLabels.map(function (o) {
         const on = selected.indexOf(o.value) !== -1;
@@ -1831,6 +2011,12 @@
     const cls = Settings.get('testClass') || 'general';
     const count = Number(Settings.get('testCount')) || 10;
     const bankSize = (GameModes.get('test') || {}).bankSize || 0;
+    const testDiff = Settings.get('testDifficulty') || 'normal';
+    const optionCount = Number(Settings.get('testOptionCount')) || 4;
+    const timerDef = Settings.schema().find(function (d) { return d.key === 'timer'; });
+    const answerDef = Settings.schema().find(function (d) { return d.key === 'answerMode'; });
+    const timerValue = String(Settings.get('timer'));
+    const answerValue = Settings.get('answerMode') || 'options';
     const topicOptions = [
       ['mixed', I18n.t('test.topic.mixed', 'Смешанный (всё)')],
       ['minerals', I18n.t('test.topic.minerals', 'Минералы')],
@@ -1843,12 +2029,13 @@
       ['olympiad', I18n.t('test.topic.olympiad', 'Олимпиадные задачи')]
     ];
     const classOptions = [
-      ['general', I18n.t('test.class.general', 'Общий')],
-      ['school-5-7', I18n.t('test.class.school57', 'Школа 5–7 класс')],
-      ['school-8-9', I18n.t('test.class.school89', 'Школа 8–9 класс')],
-      ['school-10-11', I18n.t('test.class.school1011', 'Школа 10–11 класс')],
-      ['olymp-school', I18n.t('test.class.olympSchool', 'Олимпиада (школьный этап)')],
-      ['olymp-city', I18n.t('test.class.olympCity', 'Олимпиада (муниципальный+)')]
+      ['general', I18n.t('test.class.general', 'Любой возраст')],
+      ['school-5-7', I18n.t('test.class.school57', '5–7 класс · 10–13 лет')],
+      ['school-8-9', I18n.t('test.class.school89', '8–9 класс · 13–16 лет')],
+      ['school-10-11', I18n.t('test.class.school1011', '10–11 класс · 16–18 лет')],
+      ['student', I18n.t('test.class.student', 'Студент / взрослый')],
+      ['olymp-school', I18n.t('test.class.olympSchool', 'Олимпиада · школьный этап')],
+      ['olymp-city', I18n.t('test.class.olympCity', 'Олимпиада · муниципальный+')]
     ];
     return '<div class="guess-setup">' +
       '<span class="eyebrow">' + esc(I18n.t('test.eyebrow','Тест')) + '</span>' +
@@ -1864,6 +2051,21 @@
       '<label class="config-field"><span>' + esc(I18n.t('test.count','Количество вопросов')) + '</span><select class="select" data-test="testCount">' +
       [5,10,15,20,30,50,100].map(function(n){ return '<option value="'+n+'"'+(n===count?' selected':'')+'>'+n+'</option>'; }).join('') +
       '</select></label>' +
+      '<label class="config-field"><span>' + esc(I18n.t('test.difficulty', 'Сложность')) + '</span><select class="select" data-test="testDifficulty">' +
+      [['easy', I18n.t('test.diff.easy', 'Лёгкая — база')], ['normal', I18n.t('test.diff.normal', 'Обычная — школа')], ['hard', I18n.t('test.diff.hard', 'Сложная — старшие классы')], ['olympiad', I18n.t('test.diff.olympiad', 'Олимпиадная')]].map(function (o) {
+        return '<option value="' + o[0] + '"' + (o[0] === testDiff ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+      }).join('') + '</select></label>' +
+      '<label class="config-field"><span>' + esc(I18n.t('test.options', 'Вариантов ответа')) + '</span><select class="select" data-test="testOptionCount">' +
+      [2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (n === optionCount ? ' selected' : '') + '>' + n + '</option>'; }).join('') +
+      '</select></label>' +
+      '<label class="config-field"><span>' + esc(I18n.t('test.time', 'Время на вопрос')) + '</span><select class="select" data-test="timer">' +
+      (timerDef ? timerDef.options.map(function (o) {
+        return '<option value="' + o.value + '"' + (String(o.value) === timerValue ? ' selected' : '') + '>' + esc(I18n.settingOption(timerDef, o)) + '</option>';
+      }).join('') : '') + '</select></label>' +
+      '<label class="config-field"><span>' + esc(I18n.t('test.answer', 'Формат ответа')) + '</span><select class="select" data-test="answerMode">' +
+      (answerDef ? answerDef.options.map(function (o) {
+        return '<option value="' + o.value + '"' + (o.value === answerValue ? ' selected' : '') + '>' + esc(I18n.settingOption(answerDef, o)) + '</option>';
+      }).join('') : '') + '</select></label>' +
       '</div>' +
       '<div class="guess-setup__actions"><button class="primary-btn" type="button" data-test-start>' + esc(I18n.t('test.start','Начать тест')) + '</button>' +
       '<span class="fineprint">' + esc(I18n.t('test.note2','В базе {n} вопросов с пояснениями. Вопросы идут без повторов, пока не закончится выбранная тема.', { n: bankSize })) + '</span></div>' +
@@ -2387,6 +2589,33 @@
       }
     });
 
+    /* быстрый выбор сложности кликом по бейджу */
+    $('#qBadge').addEventListener('click', function () {
+      const values = ['very-easy', 'easy', 'normal', 'hard', 'very-hard'];
+      const current = resolveDifficultyValue(Settings.get('difficulty') || 'normal');
+      let index = values.indexOf(current);
+      if (index === -1) index = 2;
+      const next = values[(index + 1) % values.length];
+      Settings.set('difficulty', next);
+      state.difficulty = next;
+      Sound.click();
+      toast(I18n.t('difficulty.quick', 'Сложность: {v}', { v: difficultyLabel(next) }));
+      $('#qBadge').textContent = difficultyLabel(next);
+      if (state.roundActive) loadQuestion(true);
+    });
+
+    $('#timer').addEventListener('click', function () {
+      const values = [0, 5, 10, 15, 20, 30, 45, 60, 90];
+      const current = Number(Settings.get('timer'));
+      let index = values.indexOf(current);
+      if (index === -1) index = values.indexOf(15);
+      const next = values[(index + 1) % values.length];
+      Settings.set('timer', next);
+      Sound.click();
+      toast(next ? I18n.t('timer.quick', 'Время: {n} с', { n: next }) : I18n.t('timer.none', 'Без лимита времени'));
+      if (state.roundActive && !state.answeredFlag) startTimer();
+    });
+
     /* ответы */
     $('#options').addEventListener('click', function (event) {
       const option = event.target.closest('.option');
@@ -2409,6 +2638,40 @@
         state.studyTab = studyTab.dataset.studyTab;
         Sound.click();
         renderStudy();
+        return;
+      }
+      const olympMode = event.target.closest('[data-olymp-mode]');
+      if (olympMode) {
+        state.olympMode = olympMode.dataset.olympMode;
+        Sound.click();
+        renderStudy();
+        return;
+      }
+      if (event.target.closest('[data-olymp-next]')) {
+        const deck = olympDeck();
+        state.olympIndex = (state.olympIndex + 1) % Math.max(1, deck.length);
+        Sound.click();
+        renderStudy();
+        return;
+      }
+      if (event.target.closest('[data-olymp-prev]')) {
+        const deck = olympDeck();
+        state.olympIndex = (state.olympIndex - 1 + deck.length) % Math.max(1, deck.length);
+        Sound.click();
+        renderStudy();
+        return;
+      }
+      if (event.target.closest('[data-olymp-random]')) {
+        const deck = olympDeck();
+        state.olympIndex = Math.floor(Math.random() * Math.max(1, deck.length));
+        Sound.click();
+        renderStudy();
+        return;
+      }
+      const olympTest = event.target.closest('[data-olymp-test]');
+      if (olympTest) {
+        Sound.click();
+        openTestDetail(olympTest.dataset.olympTest);
         return;
       }
       const searchChip = event.target.closest('[data-search-chip]');
@@ -2491,6 +2754,25 @@
       }
     });
 
+    /* свайп по ленте олимпиадных карточек */
+    $('#qBody').addEventListener('touchstart', function (event) {
+      if (!event.target.closest('#olympFeed')) return;
+      const touch = event.touches && event.touches[0];
+      olympTouchY = touch ? touch.clientY : null;
+    }, { passive: true });
+    $('#qBody').addEventListener('touchend', function (event) {
+      if (olympTouchY == null || !event.target.closest('#olympFeed')) return;
+      const touch = event.changedTouches && event.changedTouches[0];
+      const dy = touch ? touch.clientY - olympTouchY : 0;
+      olympTouchY = null;
+      if (Math.abs(dy) < 45) return;
+      const deck = olympDeck();
+      state.olympIndex = dy < 0
+        ? (state.olympIndex + 1) % Math.max(1, deck.length)
+        : (state.olympIndex - 1 + deck.length) % Math.max(1, deck.length);
+      renderStudy();
+    }, { passive: true });
+
     $('#qBody').addEventListener('change', function (event) {
       const el = event.target;
       if (el.matches('[data-study-group]')) {
@@ -2499,8 +2781,14 @@
       } else if (el.matches('[data-study-scope]')) {
         state.studyScope = el.value;
         updateStudyLists();
+      } else if (el.matches('[data-study-sort]')) {
+        state.studySort = el.value;
+        updateStudyLists();
       } else if (el.matches('[data-study-rock-type]')) {
         state.studyRockType = el.value;
+        updateStudyLists();
+      } else if (el.matches('[data-study-rock-sort]')) {
+        state.studyRockSort = el.value;
         updateStudyLists();
       } else if (el.matches('[data-compare]')) {
         if (el.dataset.compare === 'a') state.studyCompareA = el.value;
@@ -2723,6 +3011,23 @@
       const target = event.target;
       if (target && target.closest && target.closest('input, select, textarea, [contenteditable]')) return;
 
+      if (document.body.classList.contains('is-study') && state.studyTab === 'olymp' && state.olympMode === 'feed' && !$('.study-modal')) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          const deck = olympDeck();
+          state.olympIndex = (state.olympIndex + 1) % Math.max(1, deck.length);
+          renderStudy();
+          return;
+        }
+        if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          const deck = olympDeck();
+          state.olympIndex = (state.olympIndex - 1 + deck.length) % Math.max(1, deck.length);
+          renderStudy();
+          return;
+        }
+      }
+
       if (event.key === '/' && document.body.classList.contains('is-study')) {
         event.preventDefault();
         if (state.studyTab !== 'search') {
@@ -2844,6 +3149,8 @@
 
   /* ---------------- смена языка ---------------- */
   function refreshLanguage() {
+    state.olympDeck = null;
+    state.olympIndex = 0;
     buildThemeGrid();
     buildModeChips();
     buildScale();
@@ -2896,7 +3203,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.4.0',
+    version: '1.5.0',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,

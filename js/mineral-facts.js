@@ -617,6 +617,69 @@
       magnetism: ['слабомагнитный', 'weakly magnetic'],
       paragenesis: ['пегматиты, россыпи', 'pegmatites, placers'],
       weathering: ['устойчив', 'stable']
+    },
+    cerussite: {
+      luster: ['алмазный, стеклянный', 'adamantine, vitreous'],
+      transparency: ['прозрачный или просвечивающий', 'transparent or translucent'],
+      cleavage: ['совершенная', 'perfect'],
+      streak: ['белая', 'white'],
+      density: ['6,5 г/см³', '6.5 g/cm³'],
+      crystal: ['ромбическая', 'orthorhombic'],
+      acid: ['вскипает с HCl', 'fizzes with HCl'],
+      paragenesis: ['зона окисления свинцовых руд', 'oxidation zone of lead ores'],
+      weathering: ['вторичный минерал', 'a secondary mineral']
+    },
+    anglesite: {
+      luster: ['алмазный, стеклянный', 'adamantine, vitreous'],
+      transparency: ['прозрачный или просвечивающий', 'transparent or translucent'],
+      cleavage: ['совершенная', 'perfect'],
+      streak: ['белая', 'white'],
+      density: ['6,3 г/см³', '6.3 g/cm³'],
+      crystal: ['ромбическая', 'orthorhombic'],
+      paragenesis: ['зона окисления галенита', 'oxidation zone of galena'],
+      weathering: ['вторичный минерал', 'a secondary mineral']
+    },
+    wulfenite: {
+      luster: ['алмазный, смолистый', 'adamantine, resinous'],
+      transparency: ['прозрачный или просвечивающий', 'transparent or translucent'],
+      cleavage: ['несовершенная', 'poor'],
+      streak: ['белая', 'white'],
+      density: ['6,8 г/см³', '6.8 g/cm³'],
+      crystal: ['тетрагональная', 'tetragonal'],
+      paragenesis: ['зона окисления свинцовых руд', 'oxidation zone of lead ores'],
+      weathering: ['вторичный минерал', 'a secondary mineral']
+    },
+    crocoite: {
+      luster: ['алмазный, стеклянный', 'adamantine, vitreous'],
+      transparency: ['просвечивающий', 'translucent'],
+      cleavage: ['несовершенная', 'poor'],
+      streak: ['оранжево-жёлтая', 'orange-yellow'],
+      density: ['6,0 г/см³', '6.0 g/cm³'],
+      crystal: ['моноклинная', 'monoclinic'],
+      paragenesis: ['зона окисления хромитовых руд', 'oxidation zone of chromium ores'],
+      weathering: ['вторичный минерал', 'a secondary mineral']
+    },
+    limonite: {
+      luster: ['матовый, землистый', 'dull, earthy'],
+      transparency: ['непрозрачный', 'opaque'],
+      cleavage: ['отсутствует', 'none'],
+      streak: ['жёлто-бурая', 'yellow-brown'],
+      density: ['3,0–4,0 г/см³', '3.0–4.0 g/cm³'],
+      crystal: ['аморфный или скрытокристаллический', 'amorphous or cryptocrystalline'],
+      tenacity: ['мягкий, землистый', 'soft, earthy'],
+      paragenesis: ['зона окисления, болотные руды', 'oxidation zone, bog ores'],
+      weathering: ['продукт выветривания', 'a weathering product']
+    },
+    antigorite: {
+      luster: ['восковой, жирный', 'waxy, greasy'],
+      transparency: ['просвечивающий', 'translucent'],
+      cleavage: ['совершенная', 'perfect'],
+      streak: ['белая', 'white'],
+      density: ['2,6 г/см³', '2.6 g/cm³'],
+      crystal: ['моноклинная', 'monoclinic'],
+      tenacity: ['хрупкий, иногда волокнистый', 'brittle, sometimes fibrous'],
+      paragenesis: ['серпентиниты, альпийские жилы', 'serpentinites, alpine veins'],
+      weathering: ['устойчив в сухих условиях', 'stable in dry conditions']
     }
   };
 

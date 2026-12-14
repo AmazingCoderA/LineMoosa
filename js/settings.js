@@ -95,14 +95,15 @@
       ]
     },
     {
-      key: 'testClass', label: 'Тест: уровень', type: 'select', default: 'general',
+      key: 'testClass', label: 'Тест: возраст / класс', type: 'select', default: 'general',
       options: [
-        { value: 'general', label: 'Общий' },
-        { value: 'school-5-7', label: 'Школа 5–7 класс' },
-        { value: 'school-8-9', label: 'Школа 8–9 класс' },
-        { value: 'school-10-11', label: 'Школа 10–11 класс' },
-        { value: 'olymp-school', label: 'Олимпиада (школьный этап)' },
-        { value: 'olymp-city', label: 'Олимпиада (муниципальный+)' }
+        { value: 'general', label: 'Любой возраст' },
+        { value: 'school-5-7', label: '5–7 класс · 10–13 лет' },
+        { value: 'school-8-9', label: '8–9 класс · 13–16 лет' },
+        { value: 'school-10-11', label: '10–11 класс · 16–18 лет' },
+        { value: 'student', label: 'Студент / взрослый' },
+        { value: 'olymp-school', label: 'Олимпиада · школьный этап' },
+        { value: 'olymp-city', label: 'Олимпиада · муниципальный+' }
       ]
     },
     {
@@ -115,6 +116,23 @@
         { value: 30, label: '30' },
         { value: 50, label: '50' },
         { value: 100, label: '100' }
+      ]
+    },
+    {
+      key: 'testDifficulty', label: 'Тест: сложность', type: 'select', default: 'normal',
+      options: [
+        { value: 'easy', label: 'Лёгкая — база' },
+        { value: 'normal', label: 'Обычная — школа' },
+        { value: 'hard', label: 'Сложная — старшие классы' },
+        { value: 'olympiad', label: 'Олимпиадная' }
+      ]
+    },
+    {
+      key: 'testOptionCount', label: 'Тест: вариантов ответа', type: 'select', default: 4,
+      options: [
+        { value: 2, label: '2' },
+        { value: 3, label: '3' },
+        { value: 4, label: '4' }
       ]
     },
 {

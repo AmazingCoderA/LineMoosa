@@ -542,7 +542,7 @@
       c: 0,
       e: ['Кварц (7) твёрже стекла (5,5), но мягче топаза (8).', 'Quartz (7) is harder than glass (5.5) but softer than topaz (8).']
     }
-  ].concat(window.TestBankExtra || []).concat(window.TestBankExtra2 || []);
+  ].concat(window.TestBankExtra || []).concat(window.TestBankExtra2 || []).concat(window.TestBankExtra3 || []);
 
   const TOPIC_LABELS = {
     theory: ['Теория', 'Theory'],
@@ -594,11 +594,19 @@
     return arr;
   }
 
-  function buildQueue(topic, cls, rand) {
+  function buildQueue(topic, cls, difficulty, rand) {
     const max = levelMax(cls);
+    const byDifficulty = {
+      easy: [1],
+      normal: [1, 2],
+      hard: [2, 3],
+      olympiad: [3]
+    };
+    const levels = byDifficulty[difficulty] || [1, 2, 3];
     let pool = BANK.filter(function (item) {
-      return item.level <= max && matchesTopic(item, topic);
+      return item.level <= max && levels.indexOf(item.level) !== -1 && matchesTopic(item, topic);
     });
+    if (!pool.length) pool = BANK.filter(function (item) { return item.level <= max && matchesTopic(item, topic); });
     if (!pool.length) pool = BANK.filter(function (item) { return item.level <= max; });
     return shuffle(pool.slice(), rand);
   }
@@ -609,10 +617,17 @@
 
   function bankQuestion(item, rand) {
     const l = lang();
-    const opts = item.o.map(function (opt, index) {
+    let opts = item.o.map(function (opt, index) {
       return { label: opt[l], correct: index === item.c, base: index };
     });
-    shuffle(opts, rand);
+    const requested = window.Settings ? Number(Settings.get('testOptionCount')) || 4 : 4;
+    if (requested >= 2 && requested < opts.length) {
+      const correct = opts[item.c];
+      const wrong = shuffle(opts.filter(function (opt, index) { return index !== item.c; }), rand).slice(0, requested - 1);
+      opts = shuffle([correct].concat(wrong), rand);
+    } else {
+      shuffle(opts, rand);
+    }
     return {
       mode: 'test',
       eyebrow: testWord() + ' · ' + (TOPIC_LABELS[item.topic] || ['', ''])[l],
@@ -646,11 +661,12 @@
     generate: function (ctx) {
       const topic = ctx.testTopic || 'mixed';
       const cls = ctx.testClass || 'general';
+      const difficulty = ctx.testDifficulty || 'normal';
       const index = Number(ctx.index) || 1;
-      const key = topic + '|' + cls;
+      const key = topic + '|' + cls + '|' + difficulty;
       if (roundKey !== key || index <= 1) {
         roundKey = key;
-        queue = buildQueue(topic, cls, ctx.rand);
+        queue = buildQueue(topic, cls, difficulty, ctx.rand);
         cursor = 0;
       }
       if (queue.length && cursor < queue.length) {

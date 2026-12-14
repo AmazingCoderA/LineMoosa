@@ -318,14 +318,15 @@
           {
             id: 'lustre',
             title: ['Блеск', 'Lustre'],
-            short: ['Металлический, стеклянный, перламутровый, жирный.', 'Metallic, vitreous, pearly, greasy.'],
-            body: ['Блеск описывает отражение света. Металлический блеск типичен для сульфидов и самородных металлов; стеклянный — для кварца и кальцита; перламутровый — для слюды; жирный — для талька.', 'Lustre describes light reflection. Metallic lustre is typical of sulfides and native metals; vitreous of quartz and calcite; pearly of mica; greasy of talc.'],
+            short: ['Металлический, алмазный, стеклянный, матовый и другие.', 'Metallic, adamantine, vitreous, dull and more.'],
+            body: ['Блеск описывает отражение света. Различают металлический (пирит, галенит), алмазный (алмаз, церуссит, сфалерит), стеклянный (кварц, кальцит), перламутровый (слюда), жирный (тальк), восковой (опал, серпентин), шелковистый (гипс, малахит), смолистый (сера, сфалерит) и матовый/землистый (каолинит, лимонит).', 'Lustre describes light reflection. Types include metallic (pyrite, galena), adamantine (diamond, cerussite, sphalerite), vitreous (quartz, calcite), pearly (mica), greasy (talc), waxy (opal, serpentine), silky (gypsum, malachite), resinous (sulfur, sphalerite) and dull/earthy (kaolinite, limonite).'],
             facts: [
-              ['Пирит и галенит — металлический блеск.', 'Pyrite and galena have metallic lustre.'],
-              ['Кварц — стеклянный блеск.', 'Quartz has vitreous lustre.'],
-              ['Тальк — жирный блеск.', 'Talc has greasy lustre.']
+              ['Алмазный блеск дают алмаз, церуссит и сфалерит.', 'Diamond, cerussite and sphalerite show adamantine lustre.'],
+              ['Матовый и землистый блеск типичен для каолинита и лимонита.', 'Dull and earthy lustre is typical of kaolinite and limonite.'],
+              ['Шелковистый блеск бывает у гипса и малахита.', 'Gypsum and malachite may show silky lustre.'],
+              ['Смолистый блеск характерен для серы и опала.', 'Sulfur and opal often show resinous lustre.']
             ],
-            minerals: ['pyrite', 'galena', 'quartz', 'calcite', 'muscovite', 'talc', 'diamond'],
+            minerals: ['diamond', 'cerussite', 'sphalerite', 'pyrite', 'galena', 'quartz', 'calcite', 'muscovite', 'talc', 'gypsum', 'malachite', 'kaolinite', 'limonite', 'sulfur', 'opal'],
             testTopic: 'minerals'
           },
           {

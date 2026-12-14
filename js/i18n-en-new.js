@@ -90,6 +90,76 @@
       where: 'manganese deposits, skarns',
       use: 'ornamental stone, manganese ore',
       fact: 'Rhodonite is easily recognised by its pink colour with black veins; its name comes from the Greek word for rose.'
+    },
+    diopside: {
+      name: 'Diopside',
+      description: 'Green short-prismatic pyroxene crystals, often in skarns and ultramafic rocks.',
+      where: 'skarns, peridotites, meteorites',
+      use: 'petrography, gem chrome diopside',
+      fact: 'Diopside is a key pyroxene of skarns and mantle rocks; its green variety is coloured by chromium.'
+    },
+    tremolite: {
+      name: 'Tremolite',
+      description: 'White or grey needle-like and fibrous amphibole aggregates.',
+      where: 'metamorphosed limestones, schists',
+      use: 'asbestos, collections',
+      fact: 'Tremolite is an iron-free amphibole; its fibrous variety is an asbestos mineral.'
+    },
+    actinolite: {
+      name: 'Actinolite',
+      description: 'Green needle-like crystals and radiating amphibole aggregates.',
+      where: 'greenschists, skarns, veins',
+      use: 'ornamental stone, collections',
+      fact: 'Actinolite is named for its radiating aggregates and is typical of low-temperature metamorphism.'
+    },
+    phlogopite: {
+      name: 'Phlogopite',
+      description: 'Golden-brown elastic mica sheets with a pearly lustre.',
+      where: 'carbonatites, magnesian skarns, metamorphic rocks',
+      use: 'electrical insulation, collections',
+      fact: 'Phlogopite is a magnesian mica; in carbonatites it often accompanies apatite and rare earths.'
+    },
+    lepidolite: {
+      name: 'Lepidolite',
+      description: 'Pink-violet mica flakes, often in pegmatites.',
+      where: 'lithium pegmatites, granites',
+      use: 'lithium ore, collections',
+      fact: 'Lepidolite is an important lithium mineral; its name refers to its scaly aggregates.'
+    },
+    nepheline: {
+      name: 'Nepheline',
+      description: 'Greyish or greenish feldspathoid grains, common in alkaline rocks.',
+      where: 'nepheline syenites, phonolites',
+      use: 'glass, ceramics, aluminium',
+      fact: 'Nepheline is the main feldspathoid; in alkaline rocks it replaces feldspars.'
+    },
+    leucite: {
+      name: 'Leucite',
+      description: 'White rounded crystals resembling grains in volcanic rocks.',
+      where: 'leucite basalts, phonolites',
+      use: 'collections, petrography',
+      fact: 'Leucite is stable only at low pressure and alters quickly at the surface.'
+    },
+    jadeite: {
+      name: 'Jadeite',
+      description: 'Dense green or white pyroxene aggregates with a silky lustre.',
+      where: 'blueschists, subduction zones',
+      use: 'gemstone, ornamental stone',
+      fact: 'Jadeite is a high-pressure sodium pyroxene; nephrite is an amphibole, not jadeite.'
+    },
+    bismuth: {
+      name: 'Bismuth',
+      description: 'Silvery-white crystals with iridescent tarnish and stepped fracture.',
+      where: 'hydrothermal veins, pegmatites',
+      use: 'low-melting alloys, collections',
+      fact: 'Bismuth forms spectacular stepped crystals with an iridescent film.'
+    },
+    antimony: {
+      name: 'Antimony',
+      description: 'Silvery-grey brittle masses with metallic lustre.',
+      where: 'hydrothermal veins, placers',
+      use: 'alloys, collections',
+      fact: 'Antimony is a native semimetal; its main ore mineral is stibnite.'
     }
   });
 
@@ -201,6 +271,60 @@
       origin: 'shock metamorphism during an impact event',
       use: 'crater research, collections',
       fact: 'Impactites contain coesite and stishovite, high-pressure polymorphs of silica.'
+    },
+    diabase: {
+      name: 'Diabase',
+      composition: 'plagioclase, augite, magnetite',
+      texture: 'fine-grained, ophitic',
+      description: 'A dark grey fine-grained rock with a characteristic ophitic texture.',
+      origin: 'crystallisation of basic magma in dykes and sills',
+      use: 'crushed stone, setts, building stone',
+      fact: 'Diabase is often called dolerite; it is strong and takes a good polish.'
+    },
+    dacite: {
+      name: 'Dacite',
+      composition: 'quartz, plagioclase, hornblende, biotite',
+      texture: 'fine-grained, porphyritic',
+      description: 'A pale grey volcanic rock with phenocrysts of quartz and plagioclase.',
+      origin: 'eruption of viscous acidic lava',
+      use: 'building stone, crushed stone',
+      fact: 'Dacite is named after Dacia; it is intermediate between andesite and rhyolite.'
+    },
+    phonolite: {
+      name: 'Phonolite',
+      composition: 'nepheline, alkali feldspar, aegirine',
+      texture: 'fine-grained, snowy',
+      description: 'A pale grey or greenish alkaline volcanic rock.',
+      origin: 'crystallisation of silica-poor alkaline magma',
+      use: 'building stone, collections',
+      fact: 'Phonolite rings when struck, hence the name “sounding stone”.'
+    },
+    pyroxenite: {
+      name: 'Pyroxenite',
+      composition: 'pyroxene, olivine, ore minerals',
+      texture: 'coarse-grained',
+      description: 'A dark green or black ultramafic rock composed mainly of pyroxenes.',
+      origin: 'accumulation of pyroxenes during basic magma differentiation',
+      use: 'source of nickel, chromium and platinum, collections',
+      fact: 'Pyroxenites often carry sulfide ores of nickel and platinum-group metals.'
+    },
+    diamictite: {
+      name: 'Diamictite',
+      composition: 'fragments of various rocks, sand, clay',
+      texture: 'unsorted, coarse-clastic',
+      description: 'A poorly sorted clastic rock with large grains in a finer matrix.',
+      origin: 'glacial, landslide and turbidity deposits',
+      use: 'indicator of ancient glaciations, building material',
+      fact: 'Diamictite is a general term for unsorted rocks, including tillite.'
+    },
+    anthracite: {
+      name: 'Anthracite',
+      composition: 'carbon, mineral impurities',
+      texture: 'dense, lustrous',
+      description: 'A black lustrous hard coal with a conchoidal fracture.',
+      origin: 'deep metamorphism of bituminous coal',
+      use: 'fuel, filters, collections',
+      fact: 'Anthracite is the most metamorphosed coal, containing nearly 95% carbon.'
     }
   });
 })();
