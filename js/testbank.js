@@ -542,7 +542,7 @@
       c: 0,
       e: ['Кварц (7) твёрже стекла (5,5), но мягче топаза (8).', 'Quartz (7) is harder than glass (5.5) but softer than topaz (8).']
     }
-  ];
+  ].concat(window.TestBankExtra || []);
 
   const TOPIC_LABELS = {
     theory: ['Теория', 'Theory'],
@@ -668,4 +668,7 @@
       return dynamicQuestion('hardness', ctx) || bankQuestion(BANK[0], ctx.rand);
     }
   });
+
+  const registered = window.GameModes.get('test');
+  if (registered) registered.bankSize = BANK.length;
 })();

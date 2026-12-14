@@ -551,6 +551,7 @@
   }
 
   let refPeekTimeout = null;
+  let referenceIndexCache = null;
 
   function hideRefPeek() {
     state.refPeeking = false;
@@ -1413,23 +1414,42 @@
   }
 
 
+  function refLang(pair) {
+    return I18n.lang === 'en' ? pair[1] : pair[0];
+  }
+
+  function referenceIndex() {
+    const data = window.ReferenceData;
+    if (!data) return null;
+    if (!referenceIndexCache) {
+      referenceIndexCache = {};
+      data.sections.forEach(function (section) {
+        section.items.forEach(function (item) {
+          referenceIndexCache[item.id] = { item: item, section: section };
+        });
+      });
+    }
+    return referenceIndexCache;
+  }
+
   function studyCategoriesHtml() {
-    const mineralGroups = Array.from(new Set(MineralDB.all.map(function (m) { return m.group; }))).sort(function (a,b){ return a.localeCompare(b,'ru'); });
-    const rockTypeMap = {
-      'магматическая': { ru: 'Магматические', en: 'Igneous', descRu: 'Образуются из расплавленной магмы или лавы.', descEn: 'Formed from molten magma or lava.' },
-      'осадочная': { ru: 'Осадочные', en: 'Sedimentary', descRu: 'Образуются из осадков, обломков или химических остатков.', descEn: 'Formed from sediments, fragments, or chemical residues.' },
-      'метаморфическая': { ru: 'Метаморфические', en: 'Metamorphic', descRu: 'Образуются при изменении пород под давлением и температурой.', descEn: 'Formed when rocks change under pressure and temperature.' }
-    };
-    const mineralItems = mineralGroups.map(function (g) {
-      const count = MineralDB.all.filter(function (m) { return m.group === g; }).length;
-      return '<div class="cat-card"><span class="cat-card__name">' + esc(g) + '</span><span class="cat-card__count">' + count + '</span></div>';
-    }).join('');
-    const rockItems = RockDB.types().map(function (t) {
-      const info = rockTypeMap[t];
-      const name = info ? (I18n.lang === 'en' ? info.en : info.ru) : t;
-      const desc = info ? (I18n.lang === 'en' ? info.descEn : info.descRu) : '';
-      const count = RockDB.all.filter(function (r) { return r.type === t; }).length;
-      return '<div class="cat-card cat-card--wide"><div><span class="cat-card__name">' + esc(name) + '</span>' + (desc ? '<p class="cat-card__desc">' + esc(desc) + '</p>' : '') + '</div><span class="cat-card__count">' + count + '</span></div>';
+    const data = window.ReferenceData;
+    if (!data) {
+      return '<div class="study-pane"><p class="study-count">' + esc(I18n.t('study.cats.empty', 'Справочник временно недоступен.')) + '</p></div>';
+    }
+    const total = data.sections.reduce(function (n, s) { return n + s.items.length; }, 0);
+    const sectionsHtml = data.sections.map(function (section) {
+      const cards = section.items.map(function (item) {
+        return '<button type="button" class="ref-card" data-ref="' + esc(item.id) + '">' +
+          '<span class="ref-card__title">' + esc(refLang(item.title)) + '</span>' +
+          '<span class="ref-card__desc">' + esc(refLang(item.short)) + '</span>' +
+          '<span class="ref-card__arrow" aria-hidden="true">→</span>' +
+          '</button>';
+      }).join('');
+      return '<details class="study-subdetails ref-section" open>' +
+        '<summary>' + esc(refLang(section.title)) + '<span class="ref-section__count">' + section.items.length + '</span></summary>' +
+        '<p class="ref-section__lead">' + esc(refLang(section.lead)) + '</p>' +
+        '<div class="cat-grid cat-grid--ref">' + cards + '</div></details>';
     }).join('');
 
     return '<div class="study-tabs" role="tablist">' +
@@ -1439,18 +1459,69 @@
       '<button type="button" class="study-tab is-active" data-study-tab="categories">' + esc(I18n.t('study.tab.categories', 'Категории')) + '</button>' +
       '</div>' +
       '<div class="study-pane">' +
-      '<div class="study-intro"><h2>' + esc(I18n.t('study.cats.title', 'Категории и определения')) + '</h2><p>' + esc(I18n.t('study.cats.lead', 'Быстрая классификация: что есть что, по каким классам и происхождению.')) + '</p></div>' +
-      '<div class="cat-sections">' +
-      '<details class="study-subdetails" open><summary>' + esc(I18n.t('study.cats.type', 'Тип объекта')) + '</summary>' +
-      '<div class="cat-grid">' +
-      '<div class="cat-card cat-card--wide"><div><span class="cat-card__name">' + esc(I18n.t('study.cats.mineral', 'Минерал')) + '</span><p class="cat-card__desc">' + esc(I18n.t('study.cats.mineralDesc', 'Природное вещество с определённым составом и строением.')) + '</p></div><span class="cat-card__count">' + MineralDB.all.length + '</span></div>' +
-      '<div class="cat-card cat-card--wide"><div><span class="cat-card__name">' + esc(I18n.t('study.cats.rock', 'Горная порода')) + '</span><p class="cat-card__desc">' + esc(I18n.t('study.cats.rockDesc', 'Природный агрегат минералов или породных тел.')) + '</p></div><span class="cat-card__count">' + RockDB.all.length + '</span></div>' +
-      '</div></details>' +
-      '<details class="study-subdetails" open><summary>' + esc(I18n.t('study.cats.minClasses', 'Классы минералов')) + '</summary>' +
-      '<div class="cat-grid">' + mineralItems + '</div></details>' +
-      '<details class="study-subdetails" open><summary>' + esc(I18n.t('study.cats.rockOrigin', 'Происхождение горных пород')) + '</summary>' +
-      '<div class="cat-grid">' + rockItems + '</div></details>' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('study.cats.title', 'Категории и определения')) + '</h2><p>' + esc(I18n.t('study.cats.lead2', '{n} карточек по {s} разделам: определения, классы минералов, происхождение пород, диагностика и олимпиадные термины. Нажмите на карточку, чтобы открыть объяснение.', { n: total, s: data.sections.length })) + '</p></div>' +
+      '<div class="cat-sections">' + sectionsHtml + '</div></div>';
+  }
+
+  function openReferenceDetail(id) {
+    const index = referenceIndex();
+    const entry = index && index[id];
+    if (!entry) return;
+    const item = entry.item;
+    const modal = document.createElement('div');
+    modal.className = 'study-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+
+    let facts = '';
+    if (item.facts && item.facts.length) {
+      facts = '<div class="detail-block ref-facts"><h3>' + esc(I18n.t('study.cats.facts', 'Ключевое')) + '</h3><ul>' +
+        item.facts.map(function (f) { return '<li>' + esc(refLang(f)) + '</li>'; }).join('') + '</ul></div>';
+    }
+    let links = '';
+    const mineralIds = (item.minerals || []).filter(function (mid) { return MineralDB.get(mid); });
+    const rockIds = (item.rocks || []).filter(function (rid) { return RockDB.get(rid); });
+    if (mineralIds.length || rockIds.length) {
+      links = '<div class="detail-block"><h3>' + esc(I18n.t('study.cats.examples', 'Примеры в справочнике')) + '</h3><div class="ref-links">' +
+        mineralIds.map(function (mid) {
+          return '<button type="button" class="ref-chip" data-ref-mineral="' + esc(mid) + '">' + esc(MineralDB.get(mid).name) + '</button>';
+        }).join('') +
+        rockIds.map(function (rid) {
+          return '<button type="button" class="ref-chip ref-chip--rock" data-ref-rock="' + esc(rid) + '">' + esc(RockDB.get(rid).name) + '</button>';
+        }).join('') + '</div></div>';
+    }
+
+    modal.innerHTML = '<div class="study-modal__scrim" data-study-close></div>' +
+      '<div class="study-modal__card"><div class="study-modal__head"><div>' +
+      '<span class="eyebrow">' + esc(refLang(entry.section.title)) + '</span><h2>' + esc(refLang(item.title)) + '</h2></div>' +
+      '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
+      '<div class="study-modal__body">' +
+      '<p class="detail-text">' + esc(refLang(item.body)) + '</p>' + facts + links +
+      '<p class="fineprint">' + esc(I18n.t('study.cats.tip', 'Связанные карточки открываются поверх этой; закройте окно, чтобы вернуться к списку.')) + '</p>' +
       '</div></div>';
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+    modal.addEventListener('click', function (event) {
+      if (event.target.closest('[data-study-close]')) {
+        closeStudyDetail();
+        return;
+      }
+      const mineral = event.target.closest('[data-ref-mineral]');
+      if (mineral) {
+        Sound.click();
+        closeStudyDetail();
+        openStudyDetail('mineral', mineral.dataset.refMineral);
+        return;
+      }
+      const rock = event.target.closest('[data-ref-rock]');
+      if (rock) {
+        Sound.click();
+        closeStudyDetail();
+        openStudyDetail('rock', rock.dataset.refRock);
+      }
+    });
+    const close = modal.querySelector('[data-study-close]');
+    if (close) close.focus({ preventScroll: true });
   }
 
   function studyScaleHtml() {
@@ -1614,6 +1685,7 @@
     const topic = Settings.get('testTopic') || 'mixed';
     const cls = Settings.get('testClass') || 'general';
     const count = Number(Settings.get('testCount')) || 10;
+    const bankSize = (GameModes.get('test') || {}).bankSize || 0;
     const topicOptions = [
       ['mixed', I18n.t('test.topic.mixed', 'Смешанный (всё)')],
       ['minerals', I18n.t('test.topic.minerals', 'Минералы')],
@@ -1645,11 +1717,11 @@
       classOptions.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===cls?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('') +
       '</select></label>' +
       '<label class="config-field"><span>' + esc(I18n.t('test.count','Количество вопросов')) + '</span><select class="select" data-test="testCount">' +
-      [5,10,15,20,30].map(function(n){ return '<option value="'+n+'"'+(n===count?' selected':'')+'>'+n+'</option>'; }).join('') +
+      [5,10,15,20,30,50,100].map(function(n){ return '<option value="'+n+'"'+(n===count?' selected':'')+'>'+n+'</option>'; }).join('') +
       '</select></label>' +
       '</div>' +
       '<div class="guess-setup__actions"><button class="primary-btn" type="button" data-test-start>' + esc(I18n.t('test.start','Начать тест')) + '</button>' +
-      '<span class="fineprint">' + esc(I18n.t('test.note','Вопросы берутся из базы минералов и пород. Для олимпиады лучше выбирать смешанный режим и сложность выше.')) + '</span></div>' +
+      '<span class="fineprint">' + esc(I18n.t('test.note2','В базе {n} вопросов с пояснениями. Вопросы идут без повторов, пока не закончится выбранная тема.', { n: bankSize })) + '</span></div>' +
       '</div>';
   }
 
@@ -2185,6 +2257,12 @@
         openStudyDetail('mineral', mineral.dataset.studyMineral);
         return;
       }
+      const refCard = event.target.closest('[data-ref]');
+      if (refCard) {
+        Sound.click();
+        openReferenceDetail(refCard.dataset.ref);
+        return;
+      }
       const rock = event.target.closest('[data-study-rock]');
       if (rock) {
         Sound.click();
@@ -2623,7 +2701,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.3.0',
+    version: '1.3.1',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,
