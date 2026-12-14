@@ -145,6 +145,7 @@
     studyScope: 'all',
     studyRockQuery: '',
     studyRockType: 'all',
+    globalQuery: '',
     studyCompareA: 'talc',
     studyCompareB: 'diamond'
   };
@@ -1383,7 +1384,9 @@
       if (state.studyScope === 'mohs' && m.quiz === false) return false;
       if (state.studyScope === 'outside' && m.quiz !== false) return false;
       if (!q) return true;
-      const haystack = [m.name, m.formula, m.group, m.description, m.where, m.use, m.fact].join(' ').toLowerCase();
+      const facts = window.MineralFacts ? MineralFacts.get(m.id) : null;
+      const factText = facts ? Object.keys(facts).map(function (key) { return I18n.lang === 'en' ? facts[key][1] : facts[key][0]; }).join(' ') : '';
+      const haystack = [m.name, m.formula, m.group, m.description, m.where, m.use, m.fact, m.aliases, factText].join(' ').toLowerCase();
       return haystack.indexOf(q) !== -1;
     });
   }
@@ -1432,6 +1435,19 @@
     return referenceIndexCache;
   }
 
+  function studyTabsHtml(active) {
+    const tabs = [
+      ['scale', I18n.t('study.tab.scale', 'Шкала')],
+      ['library', I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })],
+      ['rocks', I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })],
+      ['categories', I18n.t('study.tab.categories', 'Категории')],
+      ['search', I18n.t('study.tab.search', 'Поиск')]
+    ];
+    return '<div class="study-tabs" role="tablist">' + tabs.map(function (tab) {
+      return '<button type="button" class="study-tab' + (tab[0] === active ? ' is-active' : '') + '" data-study-tab="' + tab[0] + '">' + esc(tab[1]) + '</button>';
+    }).join('') + '</div>';
+  }
+
   function studyCategoriesHtml() {
     const data = window.ReferenceData;
     if (!data) {
@@ -1452,12 +1468,7 @@
         '<div class="cat-grid cat-grid--ref">' + cards + '</div></details>';
     }).join('');
 
-    return '<div class="study-tabs" role="tablist">' +
-      '<button type="button" class="study-tab" data-study-tab="scale">' + esc(I18n.t('study.tab.scale', 'Шкала')) + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="library">' + esc(I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })) + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="rocks">' + esc(I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })) + '</button>' +
-      '<button type="button" class="study-tab is-active" data-study-tab="categories">' + esc(I18n.t('study.tab.categories', 'Категории')) + '</button>' +
-      '</div>' +
+    return studyTabsHtml('categories') +
       '<div class="study-pane">' +
       '<div class="study-intro"><h2>' + esc(I18n.t('study.cats.title', 'Категории и определения')) + '</h2><p>' + esc(I18n.t('study.cats.lead2', '{n} карточек по {s} разделам: определения, классы минералов, происхождение пород, диагностика и олимпиадные термины. Нажмите на карточку, чтобы открыть объяснение.', { n: total, s: data.sections.length })) + '</p></div>' +
       '<div class="cat-sections">' + sectionsHtml + '</div></div>';
@@ -1534,12 +1545,7 @@
       }).join('');
     };
 
-    return '<div class="study-tabs" role="tablist">' +
-      '<button type="button" class="study-tab is-active" data-study-tab="scale">' + esc(I18n.t('study.tab.scale', 'Шкала')) + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="library">' + esc(I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })) + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="rocks">' + esc(I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })) + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="categories">' + esc(I18n.t('study.tab.categories', 'Категории')) + '</button>' +
-      '</div>' +
+    return studyTabsHtml('scale') +
       '<div class="study-pane">' +
       '<div class="study-intro"><h2>' + esc(I18n.t('study.scale.title', 'Шкала Мооса')) + '</h2><p>' + esc(I18n.t('study.scale.lead', 'Нажмите на минерал, чтобы открыть карточку: что он царапает, где встречается и как его узнать.')) + '</p></div>' +
       '<div class="scale-study">' +
@@ -1564,12 +1570,7 @@
   function studyLibraryHtml() {
     const groups = Array.from(new Set(MineralDB.all.map(function (m) { return m.group; }))).sort(function (a, b) { return a.localeCompare(b, 'ru'); });
     const list = filteredMinerals();
-    return '<div class="study-tabs" role="tablist">' +
-      '<button type="button" class="study-tab" data-study-tab="scale">' + esc(I18n.t('study.tab.scale', 'Шкала')) + '</button>' +
-      '<button type="button" class="study-tab is-active" data-study-tab="library">' + esc(I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })) + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="rocks">' + esc(I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })) + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="categories">' + esc(I18n.t('study.tab.categories', 'Категории')) + '</button>' +
-      '</div>' +
+    return studyTabsHtml('library') +
       '<div class="study-pane">' +
       '<div class="study-intro"><h2>' + esc(I18n.t('study.library.title', 'Книга минералов')) + '</h2><p>' + esc(I18n.t('study.library.lead', 'Все {n} минералов базы: свойства, формулы, описания и применение.', { n: MineralDB.all.length })) + '</p></div>' +
       '<div class="study-toolbar">' +
@@ -1590,12 +1591,7 @@
   function studyRocksHtml() {
     const types = RockDB.types();
     const list = filteredRocks();
-    return '<div class="study-tabs" role="tablist">' +
-      '<button type="button" class="study-tab" data-study-tab="scale">' + esc(I18n.t('study.tab.scale', 'Шкала')) + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="library">' + esc(I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })) + '</button>' +
-      '<button type="button" class="study-tab is-active" data-study-tab="rocks">' + esc(I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })) + '</button>' +
-      '<button type="button" class="study-tab" data-study-tab="categories">' + esc(I18n.t('study.tab.categories', 'Категории')) + '</button>' +
-      '</div>' +
+    return studyTabsHtml('rocks') +
       '<div class="study-pane">' +
       '<div class="study-intro"><h2>' + esc(I18n.t('study.rocks.title', 'Горные породы')) + '</h2><p>' + esc(I18n.t('study.rocks.lead', 'Справочник пород: тип, состав, текстура, происхождение и применение.')) + '</p></div>' +
       '<div class="study-toolbar">' +
@@ -1608,13 +1604,162 @@
       '</div>';
   }
 
+  function testPair(value) {
+    if (!value) return '';
+    return I18n.lang === 'en' ? value[1] : value[0];
+  }
+
+  function searchStats() {
+    let refCount = 0;
+    if (window.ReferenceData) {
+      window.ReferenceData.sections.forEach(function (section) { refCount += section.items.length; });
+    }
+    const bankCount = window.TestBankMeta && Array.isArray(window.TestBankMeta.bank) ? window.TestBankMeta.bank.length : 0;
+    return { minerals: MineralDB.all.length, rocks: RockDB.all.length, refs: refCount, tests: bankCount };
+  }
+
+  function searchIntroHtml() {
+    const stats = searchStats();
+    const suggestions = [
+      ['блеск', 'lustre'],
+      ['выветривание', 'weathering'],
+      ['спрединг', 'spreading'],
+      ['эффузивные', 'extrusive'],
+      ['оливин', 'olivine'],
+      ['кимберлит', 'kimberlite'],
+      ['пьезоэлектричество', 'piezoelectricity'],
+      ['зона окисления', 'oxidation zone']
+    ];
+    return '<div class="search-hint">' +
+      '<p>' + esc(I18n.t('search.hint', 'Ищите по названиям, формулам, классам, свойствам, фактам, ассоциациям и вопросам теста. Можно вводить несколько слов.')) + '</p>' +
+      '<div class="search-stats">' +
+      '<span><strong>' + stats.minerals + '</strong> ' + esc(I18n.t('search.stat.minerals', 'минералов')) + '</span>' +
+      '<span><strong>' + stats.rocks + '</strong> ' + esc(I18n.t('search.stat.rocks', 'пород')) + '</span>' +
+      '<span><strong>' + stats.refs + '</strong> ' + esc(I18n.t('search.stat.refs', 'карточек справочника')) + '</span>' +
+      '<span><strong>' + stats.tests + '</strong> ' + esc(I18n.t('search.stat.tests', 'вопросов теста')) + '</span>' +
+      '</div>' +
+      '<div class="search-chips">' + suggestions.map(function (pair) {
+        const word = I18n.lang === 'en' ? pair[1] : pair[0];
+        return '<button type="button" class="search-chip" data-search-chip="' + esc(word) + '">' + esc(word) + '</button>';
+      }).join('') + '</div></div>';
+  }
+
+  function searchGroupHtml(title, subtitle, items) {
+    if (!items.length) return '';
+    return '<section class="search-group"><header class="search-group__head"><h3>' + esc(title) + '</h3><span>' + items.length + '</span></header>' +
+      (subtitle ? '<p class="search-group__lead">' + esc(subtitle) + '</p>' : '') +
+      '<div class="search-group__body">' + items.join('') + '</div></section>';
+  }
+
+  function searchResultsHtml(query) {
+    const q = String(query || '').trim();
+    if (q.length < 2) return searchIntroHtml();
+    if (!window.GlobalSearch) return '<p class="study-count">' + esc(I18n.t('search.unavailable', 'Поиск временно недоступен.')) + '</p>';
+    const found = GlobalSearch.query(q, 10);
+    const total = found.mineral.length + found.rock.length + found.ref.length + found.test.length;
+    if (!total) {
+      return '<div class="search-empty"><strong>' + esc(I18n.t('search.empty', 'Ничего не найдено по запросу «{q}».', { q: q })) + '</strong>' +
+        '<p>' + esc(I18n.t('search.emptyHint', 'Попробуйте одно слово, формулу или более общий термин.')) + '</p>' +
+        '<button type="button" class="ghost-btn" data-search-clear>' + esc(I18n.t('search.clear', 'Очистить')) + '</button></div>';
+    }
+
+    const mineralCards = found.mineral.map(function (hit) {
+      const m = MineralDB.get(hit.id);
+      if (!m) return '';
+      return '<button class="book-card search-hit" type="button" data-study-mineral="' + esc(m.id) + '">' +
+        '<span class="book-card__top"><strong>' + GlobalSearch.highlight(m.name, q) + '</strong>' +
+        '<span class="hardness-chip" style="--min-color:' + esc(m.color) + '">' + fmt(m.hardness) + '</span></span>' +
+        '<span class="book-card__meta">' + esc(m.group) + ' · ' + esc(m.formula) + '</span>' +
+        '<span class="book-card__desc">' + GlobalSearch.highlight(m.description || m.fact || '', q) + '</span></button>';
+    });
+
+    const rockCards = found.rock.map(function (hit) {
+      const r = RockDB.get(hit.id);
+      if (!r) return '';
+      return '<button class="book-card book-card--rock search-hit" type="button" data-study-rock="' + esc(r.id) + '">' +
+        '<span class="book-card__top"><strong>' + GlobalSearch.highlight(r.name, q) + '</strong>' +
+        '<span class="rock-type rock-type--' + esc(r.type) + '">' + esc(r.type) + '</span></span>' +
+        '<span class="book-card__meta">' + esc(r.texture) + ' · ' + esc(r.composition) + '</span>' +
+        '<span class="book-card__desc">' + GlobalSearch.highlight(r.description, q) + '</span></button>';
+    });
+
+    const refCards = found.ref.map(function (item) {
+      return '<button type="button" class="ref-card search-hit" data-ref="' + esc(item.id) + '">' +
+        '<span class="ref-card__tag">' + esc(item.subtitle) + '</span>' +
+        '<span class="ref-card__title">' + GlobalSearch.highlight(item.title, q) + '</span>' +
+        '<span class="ref-card__desc">' + GlobalSearch.highlight(item.body, q) + '</span>' +
+        '<span class="ref-card__arrow" aria-hidden="true">→</span></button>';
+    });
+
+    const testCards = found.test.map(function (item) {
+      return '<button type="button" class="search-test" data-search-test="' + esc(item.id) + '">' +
+        '<span class="search-test__meta">' + esc(item.subtitle) + '</span>' +
+        '<span class="search-test__q">' + GlobalSearch.highlight(item.title, q) + '</span>' +
+        '<span class="search-test__a">' + GlobalSearch.highlight(item.body, q) + '</span></button>';
+    });
+
+    return '<p class="study-count">' + esc(I18n.t('search.found', 'Найдено: {n}. Показаны лучшие совпадения по разделам.', { n: total })) + '</p>' +
+      searchGroupHtml(I18n.t('search.group.minerals', 'Минералы'), I18n.t('search.group.mineralsLead', 'Название, формула, свойства и факты.'), mineralCards) +
+      searchGroupHtml(I18n.t('search.group.rocks', 'Горные породы'), I18n.t('search.group.rocksLead', 'Тип, состав, текстура и происхождение.'), rockCards) +
+      searchGroupHtml(I18n.t('search.group.refs', 'Справочник'), I18n.t('search.group.refsLead', 'Определения, процессы и олимпиадные термины.'), refCards) +
+      searchGroupHtml(I18n.t('search.group.tests', 'Вопросы теста'), I18n.t('search.group.testsLead', 'Нажмите, чтобы увидеть ответ и пояснение.'), testCards);
+  }
+
+  function studySearchHtml() {
+    return studyTabsHtml('search') +
+      '<div class="study-pane">' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('search.title', 'Поиск по всей базе')) + '</h2><p>' + esc(I18n.t('search.lead', 'Один запрос — минералы, породы, справочник и тесты. Работает по формулам, свойствам, фактам и объяснениям.')) + '</p></div>' +
+      '<div class="search-hero"><label class="study-search search-hero__input"><span aria-hidden="true">⌕</span>' +
+      '<input type="search" data-global-search autocomplete="off" placeholder="' + esc(I18n.t('search.placeholder', 'Например: блеск, SiO₂, выветривание, кимберлит…')) + '" value="' + esc(state.globalQuery) + '">' +
+      '<kbd>/</kbd></label></div>' +
+      '<div id="searchResults">' + searchResultsHtml(state.globalQuery) + '</div></div>';
+  }
+
+  function updateSearchResults() {
+    const box = $('#searchResults');
+    if (!box) return;
+    box.innerHTML = searchResultsHtml(state.globalQuery);
+  }
+
+  function openTestDetail(id) {
+    const bank = window.TestBankMeta && window.TestBankMeta.bank;
+    if (!bank) return;
+    const item = bank.filter(function (entry) { return entry.id === id; })[0];
+    if (!item) return;
+    const labels = window.TestBankMeta.labels[item.topic] || ['', ''];
+    const modal = document.createElement('div');
+    modal.className = 'study-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    const options = item.o.map(function (option, index) {
+      const correct = index === item.c;
+      return '<li class="test-option' + (correct ? ' is-correct' : '') + '"><span class="test-option__mark">' +
+        (correct ? '✓' : String.fromCharCode(65 + index)) + '</span><span>' + esc(testPair(option)) + '</span></li>';
+    }).join('');
+    modal.innerHTML = '<div class="study-modal__scrim" data-study-close></div>' +
+      '<div class="study-modal__card"><div class="study-modal__head"><div>' +
+      '<span class="eyebrow">' + esc(I18n.t('search.testEyebrow', 'Тест · {topic} · уровень {level}', { topic: testPair(labels), level: item.level })) + '</span>' +
+      '<h2 class="test-modal__title">' + esc(testPair(item.q)) + '</h2></div>' +
+      '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
+      '<div class="study-modal__body"><ol class="test-options">' + options + '</ol>' +
+      '<div class="detail-block"><h3>' + esc(I18n.t('search.explanation', 'Пояснение')) + '</h3><p>' + esc(testPair(item.e)) + '</p></div></div></div>';
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+    modal.addEventListener('click', function (event) {
+      if (event.target.closest('[data-study-close]')) closeStudyDetail();
+    });
+    const close = modal.querySelector('[data-study-close]');
+    if (close) close.focus({ preventScroll: true });
+  }
+
   function renderStudy() {
     const body = $('#qBody');
     if (!body) return;
-    if (['scale', 'library', 'rocks', 'categories'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
+    if (['scale', 'library', 'rocks', 'categories', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
     if (state.studyTab === 'library') body.innerHTML = studyLibraryHtml();
     else if (state.studyTab === 'rocks') body.innerHTML = studyRocksHtml();
     else if (state.studyTab === 'categories') body.innerHTML = studyCategoriesHtml();
+    else if (state.studyTab === 'search') body.innerHTML = studySearchHtml();
     else body.innerHTML = studyScaleHtml();
     body.style.animation = 'none';
     void body.offsetWidth;
@@ -1781,6 +1926,19 @@
     renderStats();
   }
 
+  function mineralFactsHtml(item) {
+    if (!window.MineralFacts) return '';
+    const facts = MineralFacts.get(item.id);
+    const rows = MineralFacts.fields.map(function (field) {
+      const value = facts[field[0]];
+      if (!value) return '';
+      const text = I18n.lang === 'en' ? value[1] : value[0];
+      return '<div><span>' + esc(I18n.lang === 'en' ? field[2] : field[1]) + '</span><strong>' + esc(text) + '</strong></div>';
+    }).join('');
+    return '<div class="detail-block"><h3>' + esc(I18n.t('study.facts.title', 'Диагностические свойства')) + '</h3>' +
+      '<div class="detail-grid detail-grid--facts">' + rows + '</div></div>';
+  }
+
   function openStudyDetail(kind, id) {
     const item = kind === 'rock' ? RockDB.get(id) : MineralDB.get(id);
     if (!item) return;
@@ -1824,6 +1982,8 @@
         '<div><span>' + esc(I18n.t('study.where', 'Где встречается')) + '</span><strong>' + esc(item.where) + '</strong></div>' +
         '<div><span>' + esc(I18n.t('study.scratches', 'Царапает')) + '</span><strong>' + (softer ? esc(softer.name) + ' (' + fmt(softer.hardness) + ')' : esc(I18n.t('study.nothingSofter', 'ничего мягче в базе'))) + '</strong></div>' +
         '<div><span>' + esc(I18n.t('study.scratchedBy', 'Царапается')) + '</span><strong>' + (harder ? esc(harder.name) + ' (' + fmt(harder.hardness) + ')' : esc(I18n.t('study.nothingHarder', 'только твёрже нет'))) + '</strong></div></div>' +
+        mineralFactsHtml(item) +
+        (item.aliases ? '<p class="fineprint">' + esc(I18n.t('study.aliases', 'Синонимы: {list}', { list: item.aliases })) + '</p>' : '') +
         '<p class="detail-text">' + esc(item.description) + '</p>' +
         '<div class="detail-block"><h3>' + esc(I18n.t('study.use', 'Применение')) + '</h3><p>' + esc(item.use) + '</p></div>' +
         '<div class="detail-block"><h3>' + esc(I18n.t('study.fact', 'Факт')) + '</h3><p>' + esc(item.fact) + '</p></div>' +
@@ -2251,6 +2411,27 @@
         renderStudy();
         return;
       }
+      const searchChip = event.target.closest('[data-search-chip]');
+      if (searchChip) {
+        state.globalQuery = searchChip.dataset.searchChip;
+        Sound.click();
+        renderStudy();
+        const input = $('[data-global-search]');
+        if (input) input.focus();
+        return;
+      }
+      if (event.target.closest('[data-search-clear]')) {
+        state.globalQuery = '';
+        Sound.click();
+        renderStudy();
+        return;
+      }
+      const testHit = event.target.closest('[data-search-test]');
+      if (testHit) {
+        Sound.click();
+        openTestDetail(testHit.dataset.searchTest);
+        return;
+      }
       const mineral = event.target.closest('[data-study-mineral]');
       if (mineral) {
         Sound.click();
@@ -2304,6 +2485,9 @@
       } else if (el.matches('[data-study-rock-search]')) {
         state.studyRockQuery = el.value;
         updateStudyLists();
+      } else if (el.matches('[data-global-search]')) {
+        state.globalQuery = el.value;
+        updateSearchResults();
       }
     });
 
@@ -2539,6 +2723,17 @@
       const target = event.target;
       if (target && target.closest && target.closest('input, select, textarea, [contenteditable]')) return;
 
+      if (event.key === '/' && document.body.classList.contains('is-study')) {
+        event.preventDefault();
+        if (state.studyTab !== 'search') {
+          state.studyTab = 'search';
+          renderStudy();
+        }
+        const searchInput = $('[data-global-search]');
+        if (searchInput) searchInput.focus();
+        return;
+      }
+
       if (/^[1-9]$/.test(event.key) && state.roundActive && !state.answeredFlag) {
         if (Settings.get('answerMode') === 'input') return;
         event.preventDefault();
@@ -2701,7 +2896,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.3.1',
+    version: '1.4.0',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,

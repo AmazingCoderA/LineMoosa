@@ -819,6 +819,577 @@
             testTopic: 'geology'
           }
         ]
+      },
+      {
+        id: 'properties',
+        title: ['Свойства и диагностика', 'Properties and diagnostics'],
+        lead: ['Признаки, которые проверяют в поле и под микроскопом.', 'Properties checked in the field and under the microscope.'],
+        items: [
+          {
+            id: 'transparency',
+            title: ['Прозрачность', 'Transparency'],
+            short: ['Способность пропускать свет.', 'The ability to transmit light.'],
+            body: ['Прозрачные минералы пропускают свет без рассеяния, просвечивающие рассеивают его, непрозрачные не пропускают. Прозрачность зависит от толщины образца и дефектов.', 'Transparent minerals transmit light clearly, translucent ones scatter it, opaque ones block it. Transparency depends on sample thickness and defects.'],
+            facts: [
+              ['Кварц, гипс и галит бывают прозрачными.', 'Quartz, gypsum and halite may be transparent.'],
+              ['Пирит и галенит непрозрачны даже в тонких сколах.', 'Pyrite and galena are opaque even in thin chips.']
+            ],
+            minerals: ['quartz', 'gypsum', 'halite', 'pyrite'],
+            testTopic: 'minerals'
+          },
+          {
+            id: 'tenacity',
+            title: ['Хрупкость, ковкость, упругость', 'Tenacity'],
+            short: ['Как минерал ведёт себя при ударе и изгибе.', 'How a mineral behaves when struck or bent.'],
+            body: ['Хрупкие минералы раскалываются, ковкие деформируются без раскола, упругие восстанавливают форму после изгиба. Эти свойства важны для диагностики.', 'Brittle minerals break, malleable ones deform without breaking, elastic ones recover after bending. These properties aid identification.'],
+            facts: [
+              ['Золото и медь ковки.', 'Gold and copper are malleable.'],
+              ['Мусковит даёт упругие листы.', 'Muscovite gives elastic sheets.'],
+              ['Пирит хрупок, хотя и похож на золото.', 'Pyrite is brittle even though it resembles gold.']
+            ],
+            minerals: ['gold', 'copper', 'muscovite', 'pyrite'],
+            testTopic: 'minerals'
+          },
+          {
+            id: 'piezo',
+            title: ['Пьезоэлектричество', 'Piezoelectricity'],
+            short: ['Электрический заряд при сжатии кристалла.', 'An electric charge under crystal compression.'],
+            body: ['У некоторых кристаллов без центра симметрии при сжатии возникает электрический заряд. Кварц используют в пьезодатчиках и кварцевых часах.', 'Some crystals without a centre of symmetry develop an electric charge when compressed. Quartz is used in sensors and watches.'],
+            facts: [
+              ['Кварц — главный пьезоэлектрический минерал.', 'Quartz is the main piezoelectric mineral.'],
+              ['Турмалин тоже проявляет пьезоэффект.', 'Tourmaline also shows the piezoelectric effect.']
+            ],
+            minerals: ['quartz', 'tourmaline'],
+            testTopic: 'olympiad'
+          },
+          {
+            id: 'radioactivity',
+            title: ['Радиоактивность', 'Radioactivity'],
+            short: ['Самопроизвольный распад ядер.', 'Spontaneous decay of atomic nuclei.'],
+            body: ['Радиоактивные минералы содержат уран, торий или продукты их распада. Их нельзя хранить рядом с продуктами и детьми; работают с ними в перчатках и с дозиметром.', 'Radioactive minerals contain uranium, thorium or decay products. They must be stored away from food and children and handled with gloves and a dosimeter.'],
+            facts: [
+              ['Уранинит и монацит радиоактивны.', 'Uraninite and monazite are radioactive.'],
+              ['Циркон может накапливать радиогенный свинец.', 'Zircon can accumulate radiogenic lead.']
+            ],
+            minerals: ['uraninite', 'monazite', 'zircon'],
+            testTopic: 'olympiad'
+          },
+          {
+            id: 'pleochroism',
+            title: ['Плеохроизм', 'Pleochroism'],
+            short: ['Изменение цвета при повороте кристалла.', 'Colour change when a crystal is rotated.'],
+            body: ['В анизотропных окрашенных кристаллах свет разных направлений поглощается по-разному, поэтому цвет меняется при повороте. Плеохроизм хорошо виден у турмалина и кордиерита.', 'In anisotropic coloured crystals, light in different directions is absorbed differently, so colour changes on rotation. It is visible in tourmaline and cordierite.'],
+            facts: [
+              ['Кордиерит меняет цвет от синего к фиолетовому.', 'Cordierite shifts from blue to violet.'],
+              ['Плеохроизм изучают в поляризационном микроскопе.', 'Pleochroism is studied in a polarising microscope.']
+            ],
+            minerals: ['tourmaline', 'cordierite', 'glaucophane'],
+            testTopic: 'olympiad'
+          },
+          {
+            id: 'taste',
+            title: ['Вкус и запах', 'Taste and odour'],
+            short: ['Старые полевые признаки, требующие осторожности.', 'Old field tests that require caution.'],
+            body: ['Галит солёный, сильвин горько-солёный, некоторые глины дают «землистый» запах. Пробовать минералы на вкус опасно: среди них есть токсичные соединения.', 'Halite is salty, sylvite bitter-salty, and some clays have an earthy smell. Tasting minerals is dangerous because some are toxic.'],
+            facts: [
+              ['Сильвин токсичен — не пробовать!', 'Sylvite is toxic — do not taste it!'],
+              ['Запах «тухлых яиц» даёт сероводород.', 'Hydrogen sulfide gives a rotten-egg smell.']
+            ],
+            minerals: ['halite', 'sylvite', 'sulfur'],
+            testTopic: 'minerals'
+          },
+          {
+            id: 'solubility',
+            title: ['Растворимость', 'Solubility'],
+            short: ['Способность растворяться в воде или кислоте.', 'The ability to dissolve in water or acid.'],
+            body: ['Галит и сильвин хорошо растворимы в воде, гипс — ограниченно, кальцит растворяется в кислотах. Растворимость определяет образование эвапоритов и карста.', 'Halite and sylvite dissolve readily in water, gypsum partly, calcite in acids. Solubility controls evaporite and karst formation.'],
+            facts: [
+              ['Галит растворяется быстрее гипса.', 'Halite dissolves faster than gypsum.'],
+              ['Карбонаты растворяются в кислых водах.', 'Carbonates dissolve in acidic waters.']
+            ],
+            minerals: ['halite', 'gypsum', 'calcite'],
+            testTopic: 'minerals'
+          },
+          {
+            id: 'conductivity',
+            title: ['Электропроводность', 'Electrical conductivity'],
+            short: ['Металлы и графит проводят ток.', 'Metals and graphite conduct current.'],
+            body: ['Металлические самородные элементы, сульфиды и графит проводят электричество, большинство силикатов — нет. Это используют в электронике и при поиске руд.', 'Native metals, sulfides and graphite conduct electricity; most silicates do not. This is used in electronics and exploration.'],
+            facts: [
+              ['Графит — проводник среди минералов.', 'Graphite is a mineral conductor.'],
+              ['Медь и серебро — лучшие проводники.', 'Copper and silver are excellent conductors.']
+            ],
+            minerals: ['graphite', 'copper', 'pyrite'],
+            testTopic: 'minerals'
+          }
+        ]
+      },
+      {
+        id: 'rock-class',
+        title: ['Классификация пород', 'Rock classification'],
+        lead: ['Как породы делят по составу, происхождению и текстуре.', 'How rocks are divided by composition, origin and texture.'],
+        items: [
+          {
+            id: 'rock-acidity',
+            title: ['Кислые, средние, основные, ультраосновные', 'Acidic, intermediate, basic, ultrabasic'],
+            short: ['Классификация магматических пород по SiO₂.', 'Igneous classification by SiO₂.'],
+            body: ['Кислые породы содержат более 65% SiO₂, средние — 52–65%, основные — 45–52%, ультраосновные — менее 45%. С ростом основности растёт доля железа и магния.', 'Acidic rocks contain over 65% SiO₂, intermediate 52–65%, basic 45–52%, ultrabasic below 45%. Iron and magnesium increase with basicity.'],
+            facts: [
+              ['Гранит — кислая порода, базальт — основная.', 'Granite is acidic; basalt is basic.'],
+              ['Перидотит — ультраосновная порода.', 'Peridotite is ultrabasic.']
+            ],
+            rocks: ['granite', 'rhyolite', 'basalt', 'peridotite'],
+            testTopic: 'rocks'
+          },
+          {
+            id: 'effusive-intrusive',
+            title: ['Эффузивные и интрузивные', 'Extrusive and intrusive'],
+            short: ['Глубинные и поверхностные магматические породы.', 'Deep-seated and surface igneous rocks.'],
+            body: ['Интрузивные породы застывают на глубине и обычно крупнозернистые. Эффузивные изливаются на поверхность, остывают быстро и часто мелкозернистые или стекловатые.', 'Intrusive rocks solidify at depth and are usually coarse-grained. Extrusive rocks erupt at the surface, cool quickly and are often fine-grained or glassy.'],
+            facts: [
+              ['Гранит — интрузивный аналог риолита.', 'Granite is the intrusive equivalent of rhyolite.'],
+              ['Базальт — эффузивная порода.', 'Basalt is extrusive.']
+            ],
+            rocks: ['granite', 'rhyolite', 'basalt', 'obsidian', 'gabbro'],
+            testTopic: 'rocks'
+          },
+          {
+            id: 'pyroclastic',
+            title: ['Пирокластические породы', 'Pyroclastic rocks'],
+            short: ['Из обломков и пепла вулканов.', 'From volcanic fragments and ash.'],
+            body: ['При взрывных извержениях образуются пепел, лапилли и вулканические бомбы. После уплотнения они дают туфы, туфобрекчии и игнимбриты.', 'Explosive eruptions produce ash, lapilli and volcanic bombs. After compaction they form tuffs, tuff breccias and ignimbrites.'],
+            facts: [
+              ['Вулканический туф — сцементированный пепел.', 'Volcanic tuff is cemented ash.'],
+              ['Пемза — вспененное вулканическое стекло.', 'Pumice is foamed volcanic glass.']
+            ],
+            rocks: ['tuff', 'pumice', 'obsidian', 'andesite'],
+            testTopic: 'rocks'
+          },
+          {
+            id: 'clastic-size',
+            title: ['Обломочные породы по размеру зёрен', 'Clastic rocks by grain size'],
+            short: ['Галька, песок, ил, глина.', 'Pebbles, sand, silt, clay.'],
+            body: ['Конгломераты и брекчии сложены галькой и обломками, песчаники — зёрнами 0,1–2 мм, алевролиты — 0,01–0,1 мм, аргиллиты и mudstone — ещё более тонким материалом.', 'Conglomerates and breccias consist of pebbles and fragments, sandstones of 0.1–2 mm grains, siltstones of 0.01–0.1 mm, and mudstones of still finer material.'],
+            facts: [
+              ['Окатанная галька — конгломерат, угловатая — брекчия.', 'Rounded pebbles form conglomerate; angular ones form breccia.'],
+              ['Песчаник можно узнать по видимым зёрнам.', 'Sandstone is recognised by visible grains.']
+            ],
+            rocks: ['conglomerate', 'breccia', 'sandstone', 'siltstone', 'mudstone'],
+            testTopic: 'rocks'
+          },
+          {
+            id: 'carbonate-rocks',
+            title: ['Карбонатные породы', 'Carbonate rocks'],
+            short: ['Известняк, доломит, мел, мрамор.', 'Limestone, dolostone, chalk, marble.'],
+            body: ['Карбонатные породы сложены кальцитом и доломитом. Известняк вскипает с HCl, доломит — слабее; мрамор — метаморфизованный известняк.', 'Carbonate rocks consist of calcite and dolomite. Limestone fizzes with HCl, dolomite less so; marble is metamorphosed limestone.'],
+            facts: [
+              ['Мел — мягкий биогенный известняк.', 'Chalk is a soft biogenic limestone.'],
+              ['Доломит менее растворим, чем кальцит.', 'Dolomite is less soluble than calcite.']
+            ],
+            rocks: ['limestone', 'dolostone', 'chalk', 'marble'],
+            testTopic: 'rocks'
+          },
+          {
+            id: 'siliceous-rocks',
+            title: ['Кремнистые породы', 'Siliceous rocks'],
+            short: ['Кремень, кварцит, диатомит.', 'Chert, quartzite, diatomite.'],
+            body: ['Кремнистые породы богаты SiO₂. Кремень и диатомит образуются из кремнёвых скелетов и растворов, кварцит — при метаморфизме песчаника.', 'Siliceous rocks are rich in SiO₂. Chert and diatomite form from silica skeletons and solutions; quartzite forms by metamorphism of sandstone.'],
+            facts: [
+              ['Диатомит сложен панцирями диатомей.', 'Diatomite consists of diatom frustules.'],
+              ['Кварцит твёрже стекла.', 'Quartzite is harder than glass.']
+            ],
+            rocks: ['chert', 'quartzite', 'diatomite'],
+            testTopic: 'rocks'
+          },
+          {
+            id: 'clay-rocks',
+            title: ['Глинистые породы', 'Clay rocks'],
+            short: ['Аргиллит, mudstone, каолин.', 'Mudstone, shale, kaolin.'],
+            body: ['Глинистые породы сложены частицами меньше 0,01 мм. Они пластичны во влажном состоянии, а при уплотнении превращаются в аргиллиты и сланцы.', 'Clay rocks consist of particles finer than 0.01 mm. They are plastic when wet and become mudstones and shales when compacted.'],
+            facts: [
+              ['Каолин — продукт выветривания полевых шпатов.', 'Kaolin is a weathering product of feldspars.'],
+              ['Сланец — метаморфизованная глинистая порода.', 'Slate is metamorphosed clay rock.']
+            ],
+            rocks: ['shale', 'mudstone', 'kaolin', 'slate'],
+            testTopic: 'rocks'
+          },
+          {
+            id: 'evaporite-rocks',
+            title: ['Эвапориты', 'Evaporites'],
+            short: ['Соли, выпавшие при испарении воды.', 'Salts precipitated by evaporation.'],
+            body: ['При испарении морской воды сначала осаждаются карбонаты, затем гипс, потом галит и калийные соли. Так возникают каменная соль, гипс и сильвинит.', 'Evaporating seawater precipitates carbonates first, then gypsum, then halite and potassium salts. This forms rock salt, gypsum and sylvinite.'],
+            facts: [
+              ['Галит и гипс — типичные эвапориты.', 'Halite and gypsum are typical evaporites.'],
+              ['Калийные соли используют как удобрения.', 'Potassium salts are used as fertilisers.']
+            ],
+            rocks: ['rock-salt', 'gypsum-rock'],
+            minerals: ['halite', 'gypsum', 'sylvite'],
+            testTopic: 'rocks'
+          }
+        ]
+      },
+      {
+        id: 'weathering-2',
+        title: ['Выветривание и осадки', 'Weathering and sediments'],
+        lead: ['Как порода разрушается, переносится и превращается в осадок.', 'How rock breaks down, moves and becomes sediment.'],
+        items: [
+          {
+            id: 'frost',
+            title: ['Морозное выветривание', 'Frost weathering'],
+            short: ['Вода в трещинах расширяется при замерзании.', 'Water expands in cracks when it freezes.'],
+            body: ['Вода проникает в трещины, замерзает и увеличивается в объёме примерно на 9%. Повторяющиеся циклы расклинивают породу и дают обломки.', 'Water enters cracks, freezes and expands by about 9%. Repeated cycles wedge the rock apart.'],
+            facts: [
+              ['Особенно активно в горах и полярных районах.', 'Most active in mountains and polar regions.'],
+              ['Продукт — угловатый щебень и глыбы.', 'The product is angular rubble and blocks.']
+            ],
+            testTopic: 'geology'
+          },
+          {
+            id: 'insolation',
+            title: ['Температурное выветривание', 'Thermal weathering'],
+            short: ['Расширение и сжатие при нагреве и охлаждении.', 'Expansion and contraction during heating and cooling.'],
+            body: ['Резкие суточные перепады температуры вызывают неравномерное расширение минералов. В пустынях так образуются шелушение и отдельность.', 'Sharp daily temperature changes cause uneven mineral expansion. In deserts this produces exfoliation and jointing.'],
+            facts: [
+              ['В пустынях велики суточные перепады.', 'Deserts have large daily temperature swings.'],
+              ['Шелушение отслаивает корку породы.', 'Exfoliation peels off rock crusts.']
+            ],
+            testTopic: 'geology'
+          },
+          {
+            id: 'salt-weathering',
+            title: ['Солевое выветривание', 'Salt weathering'],
+            short: ['Кристаллы соли разрывают поры.', 'Salt crystals burst pores.'],
+            body: ['В прибрежных и аридных районах соли кристаллизуются в порах породы и разрывают её. Так разрушаются памятники и скалы.', 'In coastal and arid areas salts crystallise in pores and break rock. This damages monuments and cliffs.'],
+            facts: [
+              ['Соль особенно опасна для известняка.', 'Salt is especially damaging to limestone.'],
+              ['Процесс усиливается при высыхании.', 'The process intensifies on drying.']
+            ],
+            testTopic: 'geology'
+          },
+          {
+            id: 'hydrolysis',
+            title: ['Гидролиз', 'Hydrolysis'],
+            short: ['Вода разрушает силикаты.', 'Water breaks down silicates.'],
+            body: ['При гидролизе полевые шпаты и слюды теряют щелочи и превращаются в глинистые минералы. Так образуются каолинит и глинистые коры выветривания.', 'During hydrolysis feldspars and micas lose alkalis and become clay minerals. This produces kaolinite and clayey weathering crusts.'],
+            facts: [
+              ['Полевой шпат → каолинит.', 'Feldspar → kaolinite.'],
+              ['Гидролиз особенно активен во влажном климате.', 'Hydrolysis is most active in humid climates.']
+            ],
+            minerals: ['orthoclase', 'plagioclase', 'kaolinite', 'muscovite'],
+            rocks: ['granite', 'kaolin'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'oxidation',
+            title: ['Окисление', 'Oxidation'],
+            short: ['Кислород меняет сульфиды и железо.', 'Oxygen alters sulfides and iron.'],
+            body: ['Пирит и другие сульфиды при доступе кислорода и воды окисляются, дают кислоты и вторичные минералы. Железо переходит в гётит и лимонит.', 'Pyrite and other sulfides oxidise with oxygen and water, producing acids and secondary minerals. Iron becomes goethite and limonite.'],
+            facts: [
+              ['Пирит окисляется до ярозита.', 'Pyrite oxidises to jarosite.'],
+              ['Бурые оксиды железа — признак зоны окисления.', 'Brown iron oxides mark the oxidation zone.']
+            ],
+            minerals: ['pyrite', 'goethite', 'limonite', 'hematite', 'jarosite'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'karst',
+            title: ['Карст', 'Karst'],
+            short: ['Растворение карбонатов водой.', 'Dissolution of carbonates by water.'],
+            body: ['Углекислая вода растворяет известняк и гипс, образуя пещеры, воронки, полья и подземные реки. Карстовые формы типичны для Кавказа, Крыма и Урала.', 'Carbonated water dissolves limestone and gypsum, forming caves, sinkholes, poljes and underground rivers. Karst is typical of the Caucasus, Crimea and the Urals.'],
+            facts: [
+              ['Сталактиты и сталагмиты растут из растворов.', 'Stalactites and stalagmites grow from solutions.'],
+              ['Карст опасен для строительства.', 'Karst is hazardous for construction.']
+            ],
+            minerals: ['calcite'],
+            rocks: ['limestone', 'gypsum-rock'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'laterite',
+            title: ['Латерит и боксит', 'Laterite and bauxite'],
+            short: ['Остаточное накопление оксидов в тропиках.', 'Residual oxide accumulation in the tropics.'],
+            body: ['Во влажных тропиках дожди выносят кремний и щелочи, а железо и алюминий остаются. Так образуются латериты и бокситы — сырьё для алюминия.', 'In humid tropics, rain leaches silica and alkalis while iron and aluminium remain. This forms laterites and bauxite, the aluminium ore.'],
+            facts: [
+              ['Боксит — не минерал, а порода.', 'Bauxite is a rock, not a mineral.'],
+              ['Латерит бывает железистым и алюминиевым.', 'Laterite may be iron-rich or aluminium-rich.']
+            ],
+            rocks: ['bauxite'],
+            minerals: ['goethite', 'kaolinite'],
+            testTopic: 'geography'
+          },
+          {
+            id: 'weathering-crust',
+            title: ['Кора выветривания', 'Weathering crust'],
+            short: ['Зона изменённых пород у поверхности.', 'A zone of altered rock near the surface.'],
+            body: ['Кора выветривания — рыхлый или изменённый слой, возникший на месте разрушенной породы. В ней накапливаются глины, оксиды железа, бокситы и россыпные минералы.', 'A weathering crust is a loose or altered layer formed in place from broken rock. It concentrates clays, iron oxides, bauxite and placer minerals.'],
+            facts: [
+              ['Мощность коры достигает десятков метров.', 'The crust can be tens of metres thick.'],
+              ['По коре выветривания ищут бокситы и каолин.', 'Weathering crusts are explored for bauxite and kaolin.']
+            ],
+            rocks: ['kaolin', 'bauxite'],
+            minerals: ['kaolinite', 'montmorillonite', 'goethite'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'eluvium',
+            title: ['Элювий, коллювий, делювий', 'Eluvium, colluvium, deluvium'],
+            short: ['Осадки, оставшиеся на месте или смещённые.', 'Sediments left in place or moved downslope.'],
+            body: ['Элювий остаётся на месте выветривания, коллювий смещается по склону под действием силы тяжести, делювий смывается дождевыми и талыми водами.', 'Eluvium stays where weathering occurred, colluvium moves downslope by gravity, and deluvium is washed down by rain and meltwater.'],
+            facts: [
+              ['Элювий связан с корой выветривания.', 'Eluvium is linked to the weathering crust.'],
+              ['Делювий образует шлейфы у подножий.', 'Deluvium forms aprons at slope foots.']
+            ],
+            testTopic: 'geology'
+          },
+          {
+            id: 'alluvium',
+            title: ['Аллювий', 'Alluvium'],
+            short: ['Речные отложения.', 'River deposits.'],
+            body: ['Аллювий накапливается в руслах, поймах и дельтах. Он сортирован по размеру: галечники в русле, пески на пойме, глины в старицах.', 'Alluvium accumulates in channels, floodplains and deltas. It is sorted by size: gravel in channels, sand on floodplains, clay in oxbows.'],
+            facts: [
+              ['Россыпи золота и алмазов связаны с аллювием.', 'Gold and diamond placers are linked to alluvium.'],
+              ['Аллювий — важный источник строительного песка.', 'Alluvium is a major source of construction sand.']
+            ],
+            rocks: ['sandstone', 'conglomerate'],
+            minerals: ['gold', 'diamond', 'quartz'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'moraine',
+            title: ['Морена и тиллит', 'Moraine and tillite'],
+            short: ['Несортированные ледниковые отложения.', 'Unsorted glacial deposits.'],
+            body: ['Ледник переносит обломки разного размера и не сортирует их. После уплотнения морена превращается в тиллит — плотную породу с хаотичными обломками.', 'A glacier carries fragments of all sizes without sorting them. After compaction, moraine becomes tillite, a dense rock with chaotic fragments.'],
+            facts: [
+              ['Тиллит — ископаемая морена.', 'Tillite is fossil moraine.'],
+              ['Ледниковые обломки часто имеют штриховку.', 'Glacial clasts are often striated.']
+            ],
+            rocks: ['tillite', 'conglomerate'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'loess-term',
+            title: ['Лёсс', 'Loess'],
+            short: ['Слежавшаяся ветровая пыль.', 'Compacted wind-blown dust.'],
+            body: ['Лёсс — светло-жёлтая пористая порода из пыли, принесённой ветром. Он образует мощные толщи в Китае, Европе и на юге России.', 'Loess is a pale yellow porous rock made of wind-blown dust. It forms thick deposits in China, Europe and southern Russia.'],
+            facts: [
+              ['Лёсс плодороден и даёт хорошие почвы.', 'Loess is fertile and forms good soils.'],
+              ['В лёссе часто видны вертикальные пустоты.', 'Loess often shows vertical pores.']
+            ],
+            rocks: ['loess'],
+            minerals: ['quartz', 'calcite', 'kaolinite'],
+            testTopic: 'geology'
+          }
+        ]
+      },
+      {
+        id: 'tectonics',
+        title: ['Тектоника', 'Tectonics'],
+        lead: ['Движения литосферных плит и структуры, которые они создают.', 'Plate motions and the structures they create.'],
+        items: [
+          {
+            id: 'spreading',
+            title: ['Спрединг', 'Seafloor spreading'],
+            short: ['Раздвижение плит в срединно-океанических хребтах.', 'Plates move apart at mid-ocean ridges.'],
+            body: ['В срединно-океанических хребтах мантия поднимается, плавится и образует новую океаническую кору. Плиты раздвигаются, а молодая кора наращивается по обе стороны хребта.', 'At mid-ocean ridges mantle rises, melts and forms new oceanic crust. Plates move apart and young crust grows on both sides of the ridge.'],
+            facts: [
+              ['Спрединг открывает океаны.', 'Spreading opens ocean basins.'],
+              ['С базальтами хребтов связаны гидротермальные источники.', 'Basalts of the ridges host hydrothermal vents.']
+            ],
+            rocks: ['basalt', 'peridotite'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'subduction',
+            title: ['Субдукция', 'Subduction'],
+            short: ['Погружение океанической плиты в мантию.', 'An oceanic plate sinks into the mantle.'],
+            body: ['При субдукции более тяжёлая океаническая плита уходит под другую. Возникают глубоководные желоба, вулканы, землетрясения и высокобарические породы.', 'In subduction a denser oceanic plate sinks beneath another. This creates trenches, volcanoes, earthquakes and high-pressure rocks.'],
+            facts: [
+              ['Субдукция рождает островные дуги.', 'Subduction produces island arcs.'],
+              ['С ней связаны глаукофановые сланцы и эклогиты.', 'Blueschists and eclogites form in subduction zones.']
+            ],
+            rocks: ['blueschist', 'eclogite', 'andesite'],
+            minerals: ['glaucophane'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'rifting',
+            title: ['Рифтинг', 'Rifting'],
+            short: ['Растяжение и раскалывание континента.', 'Extension and splitting of a continent.'],
+            body: ['При рифтинге литосфера растягивается, образуются грабены и вулканы. Если рифт развивается дальше, на его месте может возникнуть океан.', 'During rifting the lithosphere stretches, forming grabens and volcanoes. If rifting continues, an ocean may open.'],
+            facts: [
+              ['Байкал — пример континентального рифта.', 'Lake Baikal is a continental rift.'],
+              ['Рифты сопровождаются базальтовым вулканизмом.', 'Rifts are accompanied by basaltic volcanism.']
+            ],
+            rocks: ['basalt', 'rhyolite'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'transform',
+            title: ['Трансформные разломы', 'Transform faults'],
+            short: ['Горизонтальное смещение плит.', 'Horizontal plate displacement.'],
+            body: ['Трансформные разломы соединяют segments хребтов и желобов. Плиты скользят друг относительно друга, вызывая землетрясения.', 'Transform faults link ridge and trench segments. Plates slide past each other, causing earthquakes.'],
+            facts: [
+              ['Разлом Сан-Андреас — знаменитый трансформ.', 'The San Andreas Fault is a famous transform.'],
+              ['В зонах трения образуются милониты.', 'Mylonites form in shear zones.']
+            ],
+            rocks: ['mylonite'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'folding',
+            title: ['Складки', 'Folds'],
+            short: ['Изгибы слоёв при сжатии.', 'Bends in layers under compression.'],
+            body: ['Складки образуются при сжатии слоистых толщ. Антиклинали выпуклы вверх, синклинали — вниз; их крылья и замки видны на геологических картах.', 'Folds form when layered rocks are compressed. Anticlines arch upward, synclines downward; their limbs and hinges appear on geological maps.'],
+            facts: [
+              ['Складки характерны для складчатых поясов.', 'Folds are typical of orogenic belts.'],
+              ['По замкам складок ищут нефть и газ.', 'Oil and gas are sought in fold hinges.']
+            ],
+            rocks: ['sandstone', 'limestone', 'shale'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'faults',
+            title: ['Разломы', 'Faults'],
+            short: ['Разрывы со смещением блоков.', 'Fractures with displaced blocks.'],
+            body: ['Разломы бывают сбросовыми, взбросовыми и сдвиговыми. По ним поднимаются гидротермальные растворы, а в зонах дробления образуются брекчии и милониты.', 'Faults may be normal, reverse or strike-slip. Hydrothermal fluids rise along them, and breccias and mylonites form in damage zones.'],
+            facts: [
+              ['Сброс образуется при растяжении.', 'Normal faults form under extension.'],
+              ['Взброс — при сжатии.', 'Reverse faults form under compression.']
+            ],
+            rocks: ['breccia', 'mylonite'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'orogeny',
+            title: ['Орогенез', 'Orogeny'],
+            short: ['Горообразование при столкновении плит.', 'Mountain building during plate collision.'],
+            body: ['Орогенез сопровождается складчатостью, надвигами, метаморфизмом и гранитизацией. Так возникают горные пояса, например Альпы, Гималаи и Урал.', 'Orogeny involves folding, thrusting, metamorphism and granitisation. It builds mountain belts such as the Alps, Himalayas and Urals.'],
+            facts: [
+              ['Гималаи растут при столкновении Индии и Евразии.', 'The Himalayas grow as India collides with Eurasia.'],
+              ['С орогенезом связаны граниты и гнейсы.', 'Orogeny produces granites and gneisses.']
+            ],
+            rocks: ['granite', 'gneiss', 'migmatite'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'platform',
+            title: ['Платформа и щит', 'Platform and shield'],
+            short: ['Устойчивые участки континентальной коры.', 'Stable parts of continental crust.'],
+            body: ['Платформа — древний устойчивый блок с осадочным чехлом. Щит — часть платформы, где фундамент выходит на поверхность и нет мощного чехла.', 'A platform is an ancient stable block with a sedimentary cover. A shield is a platform area where the basement crops out.'],
+            facts: [
+              ['Балтийский щит — пример щита.', 'The Baltic Shield is an example.'],
+              ['На платформах накапливаются осадочные толщи.', 'Sedimentary sequences accumulate on platforms.']
+            ],
+            rocks: ['gneiss', 'granite', 'sandstone'],
+            testTopic: 'geography'
+          }
+        ]
+      },
+      {
+        id: 'geochem',
+        title: ['Геохимия и поиски', 'Geochemistry and exploration'],
+        lead: ['Как элементы распределяются и как по ним ищут месторождения.', 'How elements distribute and how deposits are found.'],
+        items: [
+          {
+            id: 'bowen',
+            title: ['Ряд Боуэна', 'Bowen’s reaction series'],
+            short: ['Порядок кристаллизации минералов из магмы.', 'The order minerals crystallise from magma.'],
+            body: ['Сначала из магмы кристаллизуются оливин и пироксен, затем амфибол и биотит, позже полевые шпаты и кварц. Поэтому кислые породы богаты кварцем и полевыми шпатами.', 'Olivine and pyroxene crystallise first, then amphibole and biotite, later feldspars and quartz. That is why acidic rocks are rich in quartz and feldspar.'],
+            facts: [
+              ['Оливин — первый в ряду.', 'Olivine is first in the series.'],
+              ['Кварц кристаллизуется последним.', 'Quartz crystallises last.']
+            ],
+            minerals: ['olivine', 'augite', 'hornblende', 'biotite', 'orthoclase', 'quartz'],
+            testTopic: 'olympiad'
+          },
+          {
+            id: 'clarke',
+            title: ['Кларки элементов', 'Elemental abundances'],
+            short: ['Средние содержания элементов в земной коре.', 'Average element contents in the crust.'],
+            body: ['Кларк — среднее содержание химического элемента в земной коре. Кислород и кремний слагают большую часть коры, а многие металлы встречаются в тысячных долях процента.', 'A Clarke is the average abundance of an element in the crust. Oxygen and silicon dominate, while many metals occur in thousandths of a percent.'],
+            facts: [
+              ['Кислород — самый распространённый элемент коры.', 'Oxygen is the most abundant crustal element.'],
+              ['Кремний и алюминий следуют за ним.', 'Silicon and aluminium follow.']
+            ],
+            testTopic: 'olympiad'
+          },
+          {
+            id: 'ree',
+            title: ['Редкоземельные элементы', 'Rare-earth elements'],
+            short: ['Лантаноиды и иттрий в минералах.', 'Lanthanides and yttrium in minerals.'],
+            body: ['Редкоземельные элементы концентрируются в монаците, ксенотиме, бастнезите и карбонатитах. Они нужны для магнитов, люминофоров и электроники.', 'Rare-earth elements concentrate in monazite, xenotime, bastnäsite and carbonatites. They are used in magnets, phosphors and electronics.'],
+            facts: [
+              ['Монацит — важный источник редких земель.', 'Monazite is a key rare-earth source.'],
+              ['Карбонатиты дают ниобий и редкие земли.', 'Carbonatites supply niobium and rare earths.']
+            ],
+            minerals: ['monazite', 'xenotime'],
+            rocks: ['carbonatite'],
+            testTopic: 'geography'
+          },
+          {
+            id: 'index-minerals',
+            title: ['Индекс-минералы метаморфизма', 'Metamorphic index minerals'],
+            short: ['Минералы-индикаторы давления и температуры.', 'Minerals indicating pressure and temperature.'],
+            body: ['Кианит, андалузит и силлиманит — полиморфы Al₂SiO₅, устойчивые при разных P–T условиях. По ним определяют глубину и температуру метаморфизма.', 'Kyanite, andalusite and sillimanite are Al₂SiO₅ polymorphs stable at different P–T conditions. They reveal metamorphic depth and temperature.'],
+            facts: [
+              ['Кианит — высокое давление.', 'Kyanite indicates high pressure.'],
+              ['Андалузит — низкое давление.', 'Andalusite indicates low pressure.'],
+              ['Силлиманит — высокую температуру.', 'Sillimanite indicates high temperature.']
+            ],
+            minerals: ['kyanite', 'andalusite', 'sillimanite', 'staurolite', 'almandine'],
+            rocks: ['gneiss', 'schist', 'hornfels'],
+            testTopic: 'olympiad'
+          },
+          {
+            id: 'gossan',
+            title: ['Железная шляпа (госсан)', 'Gossan'],
+            short: ['Окисленная верхушка сульфидной залежи.', 'The oxidised top of a sulfide deposit.'],
+            body: ['Над сульфидными рудами образуется бурая «железная шляпа» из оксидов железа. По её составу геологи ищут медные, свинцовые и цинковые залежи.', 'A brown iron cap of oxides forms above sulfide ores. Its composition guides exploration for copper, lead and zinc deposits.'],
+            facts: [
+              ['Госсан сложен гётитом и лимонитом.', 'Gossan consists of goethite and limonite.'],
+              ['Под госсаном часто скрыта сульфидная руда.', 'Sulfide ore often lies beneath the gossan.']
+            ],
+            minerals: ['goethite', 'limonite', 'hematite'],
+            testTopic: 'geography'
+          },
+          {
+            id: 'oxidation-zone',
+            title: ['Зона окисления', 'Oxidation zone'],
+            short: ['Верхняя часть рудной залежи.', 'The upper part of an ore body.'],
+            body: ['В зоне окисления сульфиды разрушаются кислородом и водой. Здесь образуются яркие вторичные минералы: малахит, азурит, куприт, церуссит.', 'In the oxidation zone sulfides break down under oxygen and water. Bright secondary minerals form: malachite, azurite, cuprite and cerussite.'],
+            facts: [
+              ['Малахит и азурит — вторичные.', 'Malachite and azurite are secondary.'],
+              ['Зона окисления лежит выше уровня грунтовых вод.', 'The oxidation zone lies above the water table.']
+            ],
+            minerals: ['malachite', 'azurite', 'cuprite', 'cerussite'],
+            testTopic: 'geography'
+          },
+          {
+            id: 'cementation-zone',
+            title: ['Зона цементации', 'Cementation zone'],
+            short: ['Обогащение руды ниже уровня вод.', 'Ore enrichment below the water table.'],
+            body: ['Ниже зоны окисления растворы осаждают вторичные сульфиды, образуя богатую зону цементации. Здесь накапливаются халькозин, борнит и ковеллин.', 'Below the oxidation zone, solutions deposit secondary sulfides, forming a rich cementation zone. Chalcocite, bornite and covellite accumulate here.'],
+            facts: [
+              ['Халькозин содержит до 80% меди.', 'Chalcocite contains up to 80% copper.'],
+              ['Зона цементации повышает ценность месторождения.', 'The cementation zone raises deposit value.']
+            ],
+            minerals: ['chalcocite', 'bornite', 'covellite'],
+            testTopic: 'geography'
+          },
+          {
+            id: 'geothermobarometry',
+            title: ['Геотермобарометрия', 'Geothermobarometry'],
+            short: ['Оценка P и T по составу минералов.', 'Estimating P and T from mineral compositions.'],
+            body: ['Состав сосуществующих минералов зависит от давления и температуры. По гранат-пироксеновым или полевошпатовым равновесиям оценивают условия метаморфизма.', 'The composition of coexisting minerals depends on pressure and temperature. Garnet-pyroxene or feldspar equilibria are used to estimate metamorphic conditions.'],
+            facts: [
+              ['Гранат и пироксен — классическая пара.', 'Garnet and pyroxene are a classic pair.'],
+              ['Метод требует равновесия минералов.', 'The method requires equilibrium.']
+            ],
+            minerals: ['almandine', 'augite', 'kyanite'],
+            rocks: ['eclogite', 'gneiss'],
+            testTopic: 'olympiad'
+          }
+        ]
       }
     ]
   };
