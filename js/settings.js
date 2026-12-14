@@ -88,7 +88,10 @@
         { value: 'rocks', label: 'Горные породы' },
         { value: 'hardness', label: 'Твёрдость / шкала Мооса' },
         { value: 'formula', label: 'Формулы и состав' },
-        { value: 'theory', label: 'Теория (классы, происхождение)' }
+        { value: 'theory', label: 'Теория (классы, происхождение)' },
+        { value: 'geology', label: 'Геология (процессы)' },
+        { value: 'geography', label: 'География месторождений' },
+        { value: 'olympiad', label: 'Олимпиадные задачи' }
       ]
     },
     {

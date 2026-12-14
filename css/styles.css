@@ -2748,9 +2748,11 @@ details[open] > .study-details__sum::before { content: '▾ '; }
 .ref-peek p { margin: 0; font-size: 10px; line-height: 1.45; color: var(--muted); max-width: 220px; }
 .ref-peek__btn { padding: 10px 14px; font-size: 11px; }
 .ref-panel.is-locked .ref-peek { display: flex; }
+.ref-panel.is-locked.is-peek-used .ref-peek { display: none; }
 .ref-panel.is-locked .scale { filter: blur(7px) saturate(0.4); opacity: 0.45; pointer-events: none; user-select: none; }
 .ref-panel.is-peeked .scale { filter: none; opacity: 1; pointer-events: auto; }
 .ref-panel.is-peeked .ref-peek { display: none; }
+.ref-panel.is-peeked::after { display: none; }
 
 /* answer input mode */
 .answer-input-wrap { display:flex; gap:10px; align-items:center; margin-top: 14px; }

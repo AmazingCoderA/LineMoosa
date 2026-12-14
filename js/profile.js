@@ -321,6 +321,7 @@
       return;
     }
 
+    syncActiveSnapshot();
     const list = loadProfiles();
     const profile = {
       id: uid(),

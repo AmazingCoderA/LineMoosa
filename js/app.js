@@ -128,6 +128,8 @@
     roundActive: false,
     showingResults: false,
     hintUsed: false,
+    refPeeked: false,
+    refPeeking: false,
     timerTotal: 0,
     timeLeft: 0,
     timerId: null,
@@ -548,10 +550,22 @@
     if (body) body.innerHTML = renderDisplay(state.current);
   }
 
-  function resetRefPeek() {
-    state.refPeeked = false;
+  let refPeekTimeout = null;
+
+  function hideRefPeek() {
+    state.refPeeking = false;
     const refPanel = $('#refPanel');
     if (refPanel) refPanel.classList.remove('is-peeked');
+    updateRefLock();
+  }
+
+  function resetRefPeek() {
+    state.refPeeked = false;
+    state.refPeeking = false;
+    if (refPeekTimeout) { clearTimeout(refPeekTimeout); refPeekTimeout = null; }
+    const refPanel = $('#refPanel');
+    if (refPanel) refPanel.classList.remove('is-peeked');
+    updateRefLock();
   }
 
   function updateRefLock() {
@@ -559,7 +573,8 @@
     if (!panel) return;
     const isQuiz = modeKind(state.mode) === 'quiz';
     panel.classList.toggle('is-off', !Settings.get('showReference'));
-    panel.classList.toggle('is-locked', isQuiz && state.roundActive && !state.refPeeked);
+    panel.classList.toggle('is-locked', isQuiz && state.roundActive && !state.refPeeking);
+    panel.classList.toggle('is-peek-used', !!state.refPeeked);
   }
 
   function syncHintButton() {
@@ -1309,6 +1324,10 @@
       tools: MineralDB.tools,
       difficulty: state.difficulty,
       lastId: state.lastId,
+      testTopic: Settings.get('testTopic') || 'mixed',
+      testClass: Settings.get('testClass') || 'general',
+      index: state.index,
+      answered: state.answered,
       rand: Math.random
     };
 
@@ -1596,12 +1615,23 @@
     const cls = Settings.get('testClass') || 'general';
     const count = Number(Settings.get('testCount')) || 10;
     const topicOptions = [
-      ['mixed','Смешанный (всё)'],['minerals','Минералы'],['rocks','Горные породы'],
-      ['hardness','Твёрдость / шкала Мооса'],['formula','Формулы и состав'],['theory','Теория (классы, происхождение)']
+      ['mixed', I18n.t('test.topic.mixed', 'Смешанный (всё)')],
+      ['minerals', I18n.t('test.topic.minerals', 'Минералы')],
+      ['rocks', I18n.t('test.topic.rocks', 'Горные породы')],
+      ['hardness', I18n.t('test.topic.hardness', 'Твёрдость / шкала Мооса')],
+      ['formula', I18n.t('test.topic.formula', 'Формулы и состав')],
+      ['theory', I18n.t('test.topic.theory', 'Теория (классы, происхождение)')],
+      ['geology', I18n.t('test.topic.geology', 'Геология (процессы)')],
+      ['geography', I18n.t('test.topic.geography', 'География месторождений')],
+      ['olympiad', I18n.t('test.topic.olympiad', 'Олимпиадные задачи')]
     ];
     const classOptions = [
-      ['general','Общий'],['school-5-7','Школа 5–7 класс'],['school-8-9','Школа 8–9 класс'],
-      ['school-10-11','Школа 10–11 класс'],['olymp-school','Олимпиада (школьный этап)'],['olymp-city','Олимпиада (муниципальный+)']
+      ['general', I18n.t('test.class.general', 'Общий')],
+      ['school-5-7', I18n.t('test.class.school57', 'Школа 5–7 класс')],
+      ['school-8-9', I18n.t('test.class.school89', 'Школа 8–9 класс')],
+      ['school-10-11', I18n.t('test.class.school1011', 'Школа 10–11 класс')],
+      ['olymp-school', I18n.t('test.class.olympSchool', 'Олимпиада (школьный этап)')],
+      ['olymp-city', I18n.t('test.class.olympCity', 'Олимпиада (муниципальный+)')]
     ];
     return '<div class="guess-setup">' +
       '<span class="eyebrow">' + esc(I18n.t('test.eyebrow','Тест')) + '</span>' +
@@ -1805,7 +1835,7 @@
     stopTimer();
     clearAuto();
 
-    $('.option').forEach(function (button, index) {
+    $$('.option').forEach(function (button, index) {
       button.disabled = true;
       if (index === correctIndex) button.classList.add('is-correct');
       else if (index === choiceIndex) button.classList.add('is-wrong');
@@ -2116,6 +2146,8 @@
       Sound.click();
       if (mode.kind === 'study') {
         enterStudy();
+      } else if (modeId === 'test') {
+        enterTestSetup();
       } else if (mode.kind === 'config') {
         enterGuessSetup();
       } else {
@@ -2221,6 +2253,9 @@
       } else if (el.matches('[data-guess]')) {
         Settings.set(el.dataset.guess, el.value);
         Sound.click();
+      } else if (el.matches('[data-test]')) {
+        Settings.set(el.dataset.test, el.value);
+        Sound.click();
       } else if (el.matches('[data-guess-outside]')) {
         Settings.set('guessIncludeOutside', el.checked);
         Sound.click();
@@ -2280,16 +2315,20 @@
     const btnPeekRef = $('#btnPeekRef');
     if (btnPeekRef) {
       btnPeekRef.addEventListener('click', function () {
-        if (!state.roundActive || state.refPeeked) return;
+        if (!state.roundActive || state.refPeeked || state.refPeeking) return;
         state.refPeeked = true;
+        state.refPeeking = true;
         state.streak = 0;
-        const panel = $('#refPanel');
-        if (panel) panel.classList.add('is-peeked');
         updateRefLock();
         updateStreakPill();
         renderStats();
-        toast(I18n.t('ref.peeked', 'Шкала открыта: максимум за ответ теперь 20 очков, серия сброшена.'));
+        toast(I18n.t('ref.peeked', 'Шкала открыта на 6 секунд: максимум за ответ теперь 20 очков, серия сброшена.'));
         Sound.click();
+        if (refPeekTimeout) clearTimeout(refPeekTimeout);
+        refPeekTimeout = setTimeout(function () {
+          refPeekTimeout = null;
+          hideRefPeek();
+        }, 6000);
       });
     }
 
@@ -2584,7 +2623,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.2.0',
+    version: '1.3.0',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,

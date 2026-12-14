@@ -348,7 +348,7 @@
   });
 
   /* Режим: Тест (смешанная теория) */
-  GameModes.register({
+  register({
     id: 'test',
     name: 'Тест',
     desc: 'теория, геология, олимпиада',
@@ -362,9 +362,9 @@
       else if (topic === 'formula') pool = ['formula', 'mineral'];
       else if (topic === 'theory') pool = ['guess', 'rocks', 'mineral'];
       else pool = ['hardness', 'mineral', 'formula', 'compare', 'guess', 'rocks'];
-      pool = pool.filter(function (id) { const m = GameModes.get(id); return m && m.kind === 'quiz'; });
+      pool = pool.filter(function (id) { const m = get(id); return m && (m.kind === 'quiz' || !m.kind); });
       const pick = pool[Math.floor((ctx.rand ? ctx.rand() : Math.random()) * pool.length)] || 'hardness';
-      const mode = GameModes.get(pick);
+      const mode = get(pick);
       const q = mode.generate(ctx);
       q.mode = 'test';
       q.eyebrow = (I18n.t('test.eyebrow','Тест')) + ' · ' + (q.eyebrow || '');
