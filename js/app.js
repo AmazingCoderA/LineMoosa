@@ -548,6 +548,12 @@
     if (body) body.innerHTML = renderDisplay(state.current);
   }
 
+  function resetRefPeek() {
+    state.refPeeked = false;
+    const refPanel = $('#refPanel');
+    if (refPanel) refPanel.classList.remove('is-peeked');
+  }
+
   function updateRefLock() {
     const panel = $('#refPanel');
     if (!panel) return;
@@ -1240,6 +1246,7 @@
   }
 
   function startRound(force) {
+    resetRefPeek();
     if (modeKind(state.mode) === 'study') {
       enterStudy();
       return;
@@ -1323,9 +1330,7 @@
     if (!keepIndex) state.index += 1;
     state.answeredFlag = false;
     state.hintUsed = false;
-    state.refPeeked = false;
-    const refPanel = $('#refPanel');
-    if (refPanel) refPanel.classList.remove('is-peeked');
+    resetRefPeek();
 
     updateRoundCounter();
     updateProgress();
@@ -1527,6 +1532,7 @@
   }
 
   function enterStudy() {
+    resetRefPeek();
     stopTimer();
     clearAuto();
     state.roundActive = false;
@@ -1618,6 +1624,7 @@
   }
 
   function enterTestSetup() {
+    resetRefPeek();
     stopTimer();
     clearAuto();
     state.roundActive = false;
@@ -1645,6 +1652,7 @@
   }
 
   function enterGuessSetup() {
+    resetRefPeek();
     stopTimer();
     clearAuto();
     state.roundActive = false;
