@@ -54,8 +54,13 @@
       "target": [
         "nsis",
         "portable"
-      ],
-      "artifactName": "LineMoosa-${version}-${arch}.${ext}"
+      ]
+    },
+    "nsis": {
+      "artifactName": "LineMoosa-${version}-${arch}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "LineMoosa-${version}-${arch}-portable.${ext}"
     },
     "linux": {
       "icon": "resources/icon.png",
