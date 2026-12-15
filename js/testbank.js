@@ -636,7 +636,10 @@
       options: opts,
       hint: '',
       fact: item.e[l],
-      subjectId: 'test-' + item.id
+      subjectId: 'test-' + item.id,
+      sourceId: item.id,
+      topic: item.topic,
+      level: item.level
     };
   }
 
@@ -659,6 +662,19 @@
     description: 'Вопросы по теории, геологии, географии, минералам и породам.',
     kind: 'quiz',
     generate: function (ctx) {
+      const custom = Array.isArray(ctx.customIds) ? ctx.customIds : [];
+      if (custom.length) {
+        if (roundKey !== 'custom|' + custom.length || Number(ctx.index) <= 1) {
+          roundKey = 'custom|' + custom.length;
+          queue = BANK.filter(function (item) { return custom.indexOf(item.id) !== -1; });
+          cursor = 0;
+        }
+        if (queue.length && cursor < queue.length) {
+          const item = queue[cursor];
+          cursor += 1;
+          return bankQuestion(item, ctx.rand);
+        }
+      }
       const topic = ctx.testTopic || 'mixed';
       const cls = ctx.testClass || 'general';
       const difficulty = ctx.testDifficulty || 'normal';
@@ -682,6 +698,26 @@
         return bankQuestion(item, ctx.rand);
       }
       return dynamicQuestion('hardness', ctx) || bankQuestion(BANK[0], ctx.rand);
+    }
+  });
+
+  window.GameModes.register({
+    id: 'coach',
+    name: 'Подготовка',
+    eyebrow: 'тест с корректором',
+    description: 'Тест с разбором ошибок и повтором проблемных тем.',
+    kind: 'quiz',
+    generate: function (ctx) {
+      const test = window.GameModes.get('test');
+      if (!test || typeof test.generate !== 'function') return null;
+      const question = test.generate(Object.assign({}, ctx, { testTopic: 'mixed' }));
+      if (question) {
+        question.mode = 'coach';
+        question.corrector = true;
+        const label = TOPIC_LABELS[question.topic] || ['', ''];
+        question.eyebrow = (window.I18n ? I18n.t('coach.eyebrow', 'Подготовка') : 'Подготовка') + ' · ' + label[lang()];
+      }
+      return question;
     }
   });
 

@@ -63,6 +63,18 @@
         { value: 'random', label: 'Случайная' }
       ]
     },
+    {
+      key: 'optionCount', label: 'Вариантов ответа', hint: '0 — как задаёт сложность', type: 'select', default: 0,
+      options: [
+        { value: 0, label: 'По сложности' },
+        { value: 2, label: '2' },
+        { value: 3, label: '3' },
+        { value: 4, label: '4' },
+        { value: 5, label: '5' },
+        { value: 6, label: '6' }
+      ]
+    },
+    { key: 'corrector', label: 'Корректор ошибок', hint: 'объясняет ошибки и предлагает повторение', type: 'toggle', default: true },
     { key: 'showReference', label: 'Показывать шкалу', hint: 'эталонная колонка справа', type: 'toggle', default: true },
     { key: 'showFormulas', label: 'Показывать формулы', hint: 'химические составы в карточках', type: 'toggle', default: true },
     { key: 'facts', label: 'Факты после ответа', hint: 'короткая справка о минерале', type: 'toggle', default: true },

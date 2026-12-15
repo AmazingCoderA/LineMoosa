@@ -46,6 +46,8 @@
   }
 
   function optionCount(difficulty) {
+    const override = window.Settings ? Number(Settings.get('optionCount')) || 0 : 0;
+    if (override >= 2) return override;
     if (difficulty === 'very-easy') return 2;
     if (difficulty === 'easy') return 3;
     if (difficulty === 'hard') return 5;

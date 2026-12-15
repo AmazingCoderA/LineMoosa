@@ -64,7 +64,9 @@
     theme: 'linemoosa.theme',
     mode: 'linemoosa.mode',
     accent: 'linemoosa.accent',
-    stats: 'linemoosa.stats.v1'
+    stats: 'linemoosa.stats.v1',
+    favorites: 'linemoosa.favorites.v1',
+    recent: 'linemoosa.recent.v1'
   };
 
   /* ---------------- stats ---------------- */
@@ -152,7 +154,11 @@
     olympIndex: 0,
     olympDeck: null,
     studyCompareA: 'talc',
-    studyCompareB: 'diamond'
+    studyCompareB: 'diamond',
+    customIds: [],
+    mistakes: [],
+    favorites: Store.get('linemoosa.favorites.v1', []),
+    recent: Store.get('linemoosa.recent.v1', [])
   };
 
   if (!GameModes.get(state.mode)) state.mode = 'hardness';
@@ -617,6 +623,7 @@
     $('#statAccuracy').textContent = accuracy == null ? '—' : accuracy + '%';
     $('#statStreak').textContent = stats.bestStreak;
 
+    renderMobileDock();
     renderStatsDetail();
   }
 
@@ -675,6 +682,17 @@
       t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+  }
+
+  function shadeColor(hex, factor) {
+    const raw = String(hex || '#8a8a8a').replace('#', '');
+    const full = raw.length === 3 ? raw.split('').map(function (c) { return c + c; }).join('') : raw;
+    const num = parseInt(full, 16);
+    if (!isFinite(num)) return hex || '#8a8a8a';
+    const r = clamp(Math.round(((num >> 16) & 255) * factor), 0, 255);
+    const g = clamp(Math.round(((num >> 8) & 255) * factor), 0, 255);
+    const b = clamp(Math.round((num & 255) * factor), 0, 255);
+    return '#' + [r, g, b].map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
   }
 
   const HABITS = {
@@ -905,6 +923,7 @@
   function rockHeroSVG(rock) {
     const id = 'rock' + (++gemSeq);
     const base = rock.color || '#8a8a8a';
+    const base2 = shadeColor(base, 0.62);
     const ru = rock.__i18nRu || rock;
     const type = String(ru.type || '');
     const seed = hashSeed(String(rock.id || rock.name || 'rock'));
@@ -918,15 +937,23 @@
 
     let texture = '';
     if (special === 'loess') {
-      for (let i = 0; i < 26; i++) {
-        const x = 10 + random() * 300;
-        const y = 8 + random() * 104;
-        texture += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x.toFixed(1) +
-          '" y2="' + (y + 4 + random() * 9).toFixed(1) + '" stroke="rgba(97,72,39,.45)" stroke-width="1.4" stroke-linecap="round"/>';
+      // Лёсс: тёплая пылеватая масса, тонкие горизонтальные прослои и поры.
+      for (let i = 0; i < 16; i++) {
+        const y = 4 + i * 7.4 + random() * 3;
+        texture += '<path d="M-6,' + y.toFixed(1) + ' C50,' + (y - 2 + random() * 4).toFixed(1) + ' 120,' +
+          (y + 1 + random() * 3).toFixed(1) + ' 180,' + (y - 1).toFixed(1) + ' S270,' + (y + 2).toFixed(1) +
+          ' 330,' + y.toFixed(1) + '" fill="none" stroke="rgba(120,91,52,.16)" stroke-width="1.1"/>';
       }
-      for (let i = 0; i < 60; i++) {
-        texture += '<circle cx="' + (random() * 320).toFixed(1) + '" cy="' + (random() * 120).toFixed(1) +
-          '" r="' + (0.5 + random() * 1.6).toFixed(1) + '" fill="rgba(120,95,58,.35)"/>';
+      for (let i = 0; i < 90; i++) {
+        const x = random() * 320;
+        const y = random() * 120;
+        texture += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' +
+          (0.4 + random() * 1.2).toFixed(1) + '" fill="rgba(93,69,40,' + (0.10 + random() * 0.16).toFixed(2) + ')"/>';
+      }
+      for (let i = 0; i < 9; i++) {
+        const x = 14 + random() * 292;
+        texture += '<path d="M' + x.toFixed(1) + ',118 C' + (x - 3).toFixed(1) + ',86 ' + (x + 2).toFixed(1) +
+          ',58 ' + (x - 1).toFixed(1) + ',18" fill="none" stroke="rgba(110,82,48,.12)" stroke-width="1"/>';
       }
     } else if (igneous) {
       const count = special === 'granite' || special === 'gabbro' || special === 'diorite' ? 120 : 90;
@@ -996,7 +1023,7 @@
     if (simpleRock) {
       return '<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(rock.name) + '">' +
         '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0" stop-color="' + base + '"/><stop offset="1" stop-color="#1a1d24"/>' +
+        '<stop offset="0" stop-color="' + base + '"/><stop offset="1" stop-color="' + base2 + '"/>' +
         '</linearGradient><clipPath id="' + clip + '"><rect width="320" height="120" rx="16"/></clipPath></defs>' +
         '<g clip-path="url(#' + clip + ')"><rect width="320" height="120" fill="url(#' + id + ')"/>' +
         '<path d="M0 78 L55 52 L110 70 L170 44 L230 66 L320 48 L320 120 L0 120 Z" fill="rgba(255,255,255,.08)"/>' +
@@ -1009,7 +1036,7 @@
       '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
       '<stop offset="0" stop-color="' + base + '"/>' +
       '<stop offset="0.55" stop-color="' + base + '"/>' +
-      '<stop offset="1" stop-color="#14161d"/>' +
+      '<stop offset="1" stop-color="' + base2 + '"/>' +
       '</linearGradient>' +
       '<radialGradient id="' + id + 'g" cx="0.32" cy="0.18" r="0.8">' +
       '<stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>' +
@@ -1282,7 +1309,10 @@
     stopTimer();
     clearAuto();
     state.index = 0;
-    state.total = state.mode === 'test' ? (Number(Settings.get('testCount')) || 10) : (Number(Settings.get('length')) || 0);
+    state.total = (state.mode === 'test' || state.mode === 'coach') ? (Number(Settings.get('testCount')) || 10) : (Number(Settings.get('length')) || 0);
+    if (state.customIds && state.customIds.length) state.total = state.customIds.length;
+    if (state.mode !== 'coach') state.customIds = [];
+    state.mistakes = [];
     state.correct = 0;
     state.answered = 0;
     state.streak = 0;
@@ -1335,6 +1365,7 @@
       testTopic: Settings.get('testTopic') || 'mixed',
       testClass: Settings.get('testClass') || 'general',
       testDifficulty: Settings.get('testDifficulty') || 'normal',
+      customIds: state.customIds || [],
       index: state.index,
       answered: state.answered,
       rand: Math.random
@@ -1376,7 +1407,7 @@
   }
 
   function rockBookCard(r) {
-    return '<button class="book-card book-card--rock" type="button" data-study-rock="' + esc(r.id) + '">' +
+    return '<button class="book-card book-card--rock" type="button" data-study-rock="' + esc(r.id) + '" style="--rock-a:' + esc(r.color) + ';--rock-b:' + esc(shadeColor(r.color, 0.62)) + '">' +
       '<span class="book-card__top"><strong>' + esc(r.name) + '</strong>' +
       '<span class="rock-type rock-type--' + esc(r.type) + '">' + esc(r.type) + '</span></span>' +
       '<span class="book-card__meta">' + esc(r.texture) + ' · ' + esc(r.composition) + '</span>' +
@@ -1454,6 +1485,77 @@
     return referenceIndexCache;
   }
 
+  function favKey(kind, id) { return kind + ':' + id; }
+
+  function isFavorite(kind, id) {
+    const key = favKey(kind, id);
+    return state.favorites.some(function (item) { return favKey(item.kind, item.id) === key; });
+  }
+
+  function saveSocial() {
+    Store.set(KEYS.favorites, state.favorites);
+    Store.set(KEYS.recent, state.recent);
+  }
+
+  function recordRecent(kind, id) {
+    if (!kind || !id) return;
+    const key = favKey(kind, id);
+    state.recent = state.recent.filter(function (item) { return favKey(item.kind, item.id) !== key; });
+    state.recent.unshift({ kind: kind, id: id, at: Date.now() });
+    state.recent = state.recent.slice(0, 24);
+    saveSocial();
+  }
+
+  function toggleFavorite(kind, id) {
+    const key = favKey(kind, id);
+    const index = state.favorites.findIndex(function (item) { return favKey(item.kind, item.id) === key; });
+    if (index === -1) state.favorites.unshift({ kind: kind, id: id, at: Date.now() });
+    else state.favorites.splice(index, 1);
+    saveSocial();
+    return index === -1;
+  }
+
+  function favoriteButton(kind, id) {
+    return '<button class="icon-btn fav-btn' + (isFavorite(kind, id) ? ' is-saved' : '') + '" type="button" data-favorite="' +
+      esc(kind + ':' + id) + '" aria-label="' + esc(I18n.t('fav.toggle', 'В избранное')) + '" title="' +
+      esc(I18n.t('fav.toggle', 'В избранное')) + '">' + (isFavorite(kind, id) ? '★' : '☆') + '</button>';
+  }
+
+  function mobileDockTabs() {
+    return [
+      ['scale', I18n.t('dock.tab.scale', 'Шкала')],
+      ['library', I18n.t('dock.tab.minerals', 'Камни')],
+      ['rocks', I18n.t('dock.tab.rocks', 'Породы')],
+      ['categories', I18n.t('dock.tab.categories', 'Категории')],
+      ['olymp', I18n.t('dock.tab.olymp', 'Олимп.')],
+      ['saved', I18n.t('dock.tab.saved', 'Моё')],
+      ['search', I18n.t('dock.tab.search', 'Поиск')]
+    ];
+  }
+
+  function renderMobileDock() {
+    const dock = $('#mobileDock');
+    const box = $('#mobileDockTabs');
+    if (!dock || !box) return;
+    const study = document.body.classList.contains('is-study');
+    dock.classList.toggle('is-level-only', !study);
+    if (!study) {
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = mobileDockTabs().map(function (tab) {
+      return '<button type="button" class="mobile-dock__tab' + (state.studyTab === tab[0] ? ' is-active' : '') +
+        '" data-mobile-study-tab="' + tab[0] + '">' + esc(tab[1]) + '</button>';
+    }).join('');
+    const info = levelInfo(stats.xp);
+    const rank = $('#dockRank');
+    const level = $('#dockLevel');
+    const xp = $('#dockXp');
+    if (rank) rank.textContent = info.name;
+    if (level) level.textContent = I18n.t('dock.level', 'Ур. {n}', { n: info.level });
+    if (xp) xp.textContent = stats.xp + ' XP';
+  }
+
   function studyTabsHtml(active) {
     const tabs = [
       ['scale', I18n.t('study.tab.scale', 'Шкала')],
@@ -1461,6 +1563,7 @@
       ['rocks', I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })],
       ['categories', I18n.t('study.tab.categories', 'Категории')],
       ['olymp', I18n.t('study.tab.olymp', 'Олимпиада')],
+      ['saved', I18n.t('study.tab.saved', 'Моё')],
       ['search', I18n.t('study.tab.search', 'Поиск')]
     ];
     return '<div class="study-tabs" role="tablist">' + tabs.map(function (tab) {
@@ -1494,11 +1597,42 @@
       '<div class="cat-sections">' + sectionsHtml + '</div></div>';
   }
 
+  const REFERENCE_DEFS = {
+    spreading: ['Спрединг — раздвижение литосферных плит в срединно-океанических хребтах.', 'Seafloor spreading is the movement of plates apart at mid-ocean ridges.'],
+    subduction: ['Субдукция — погружение океанической плиты под другую литосферную плиту.', 'Subduction is the sinking of an oceanic plate beneath another plate.'],
+    rifting: ['Рифтинг — растяжение и раскалывание континентальной литосферы.', 'Rifting is the extension and splitting of continental lithosphere.'],
+    transform: ['Трансформный разлом — разлом, по которому плиты скользят горизонтально.', 'A transform fault is a fault where plates slide horizontally.'],
+    folding: ['Складка — изгиб слоёв горных пород при сжатии.', 'A fold is a bend in rock layers caused by compression.'],
+    faults: ['Разлом — разрыв в земной коре со смещением блоков.', 'A fault is a fracture in the crust with displacement of blocks.'],
+    orogeny: ['Орогенез — горообразование при столкновении литосферных плит.', 'Orogeny is mountain building during plate collision.'],
+    weathering: ['Выветривание — разрушение и изменение горных пород у поверхности.', 'Weathering is the breakdown and alteration of rocks at the surface.'],
+    erosion: ['Эрозия — отрыв и перенос обломков водой, ветром или льдом.', 'Erosion is the detachment and transport of material by water, wind or ice.'],
+    lithification: ['Литфикация — превращение рыхлого осадка в горную породу.', 'Lithification is the transformation of loose sediment into rock.'],
+    metamorphism: ['Метаморфизм — изменение пород под действием давления, температуры и флюидов без плавления.', 'Metamorphism is rock change under pressure, temperature and fluids without melting.'],
+    'rock-acidity': ['Кислотность магматической породы — содержание SiO₂: кислые богаты кремнезёмом, ультраосновные бедны им.', 'Igneous acidity is SiO₂ content: acidic rocks are silica-rich, ultrabasic rocks are silica-poor.'],
+    'effusive-intrusive': ['Эффузивные породы застывают на поверхности, интрузивные — на глубине.', 'Extrusive rocks solidify at the surface; intrusive rocks at depth.'],
+    'clastic-size': ['Обломочные породы делят по размеру зёрен: галька, песок, ил, глина.', 'Clastic rocks are classified by grain size: pebbles, sand, silt, clay.'],
+    karst: ['Карст — растворение карбонатных и сульфатных пород водой с образованием пещер и воронок.', 'Karst is the dissolution of carbonate and sulfate rocks, forming caves and sinkholes.'],
+    laterite: ['Латерит — остаточная порода влажных тропиков, обогащённая оксидами железа и алюминия.', 'Laterite is a residual rock of humid tropics enriched in iron and aluminium oxides.'],
+    gossan: ['Госсан — окисленная железная шляпа над сульфидной рудной залежью.', 'A gossan is an oxidised iron cap above a sulfide ore body.'],
+    'oxidation-zone': ['Зона окисления — верхняя часть рудной залежи, где сульфиды разрушаются кислородом и водой.', 'The oxidation zone is the upper part of an ore body where sulfides break down.'],
+    'cementation-zone': ['Зона цементации — часть рудной залежи ниже уровня вод, где осаждаются вторичные сульфиды.', 'The cementation zone is below the water table, where secondary sulfides precipitate.'],
+    bowen: ['Ряд Боуэна — порядок кристаллизации минералов из магмы: от оливина к кварцу.', 'Bowen’s series is the crystallisation order of minerals from magma, from olivine to quartz.']
+  };
+
+  function firstSentence(text) {
+    const value = String(text || '').trim();
+    if (!value) return '';
+    const match = value.match(/^(.+?[.!?])(?:\s|$)/);
+    return match ? match[1] : value;
+  }
+
   function openReferenceDetail(id) {
     const index = referenceIndex();
     const entry = index && index[id];
     if (!entry) return;
     const item = entry.item;
+    recordRecent('ref', id);
     const modal = document.createElement('div');
     modal.className = 'study-modal';
     modal.setAttribute('role', 'dialog');
@@ -1521,18 +1655,36 @@
           return '<button type="button" class="ref-chip ref-chip--rock" data-ref-rock="' + esc(rid) + '">' + esc(RockDB.get(rid).name) + '</button>';
         }).join('') + '</div></div>';
     }
+    const definitionPair = item.definition || REFERENCE_DEFS[item.id] || item.short;
+    const definition = refLang(definitionPair) || firstSentence(refLang(item.body));
+    const title = refLang(item.title);
+    const quiz = '<div class="detail-block ref-quiz"><h3>' + esc(I18n.t('study.quiz.title', 'Проверь себя')) + '</h3>' +
+      '<details><summary>' + esc(I18n.t('study.quiz.show', 'Показать вопрос и ответ')) + '</summary>' +
+      '<p><strong>' + esc(I18n.t('study.quiz.question', 'Что такое «{title}»?', { title: title })) + '</strong></p>' +
+      '<p class="ref-quiz__answer">' + esc(definition) + '</p></details></div>';
 
     modal.innerHTML = '<div class="study-modal__scrim" data-study-close></div>' +
       '<div class="study-modal__card"><div class="study-modal__head"><div>' +
-      '<span class="eyebrow">' + esc(refLang(entry.section.title)) + '</span><h2>' + esc(refLang(item.title)) + '</h2></div>' +
+      '<span class="eyebrow">' + esc(refLang(entry.section.title)) + '</span><h2>' + esc(title) + '</h2></div>' +
+      favoriteButton('ref', item.id) +
       '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
       '<div class="study-modal__body">' +
-      '<p class="detail-text">' + esc(refLang(item.body)) + '</p>' + facts + links +
+      '<div class="ref-definition"><span>' + esc(I18n.t('study.definition', 'Определение')) + '</span><p>' + esc(definition) + '</p></div>' +
+      '<p class="detail-text">' + esc(refLang(item.body)) + '</p>' + facts + links + quiz +
       '<p class="fineprint">' + esc(I18n.t('study.cats.tip', 'Связанные карточки открываются поверх этой; закройте окно, чтобы вернуться к списку.')) + '</p>' +
       '</div></div>';
     document.body.appendChild(modal);
     document.body.style.overflow = 'hidden';
     modal.addEventListener('click', function (event) {
+      const fav = event.target.closest('[data-favorite]');
+      if (fav) {
+        const parts = fav.dataset.favorite.split(':');
+        const saved = toggleFavorite(parts[0], parts.slice(1).join(':'));
+        fav.textContent = saved ? '★' : '☆';
+        fav.classList.toggle('is-saved', saved);
+        Sound.click();
+        return;
+      }
       if (event.target.closest('[data-study-close]')) {
         closeStudyDetail();
         return;
@@ -1872,6 +2024,44 @@
       searchGroupHtml(I18n.t('search.group.tests', 'Вопросы теста'), I18n.t('search.group.testsLead', 'Нажмите, чтобы увидеть ответ и пояснение.'), testCards);
   }
 
+  function savedItemHtml(item) {
+    if (!item || !item.kind) return '';
+    if (item.kind === 'mineral') {
+      const mineral = MineralDB.get(item.id);
+      return mineral ? mineralBookCard(mineral) : '';
+    }
+    if (item.kind === 'rock') {
+      const rock = RockDB.get(item.id);
+      return rock ? rockBookCard(rock) : '';
+    }
+    if (item.kind === 'ref') {
+      const index = referenceIndex();
+      const entry = index && index[item.id];
+      if (!entry) return '';
+      return '<button type="button" class="ref-card" data-ref="' + esc(item.id) + '">' +
+        '<span class="ref-card__tag">' + esc(refLang(entry.section.title)) + '</span>' +
+        '<span class="ref-card__title">' + esc(refLang(entry.item.title)) + '</span>' +
+        '<span class="ref-card__desc">' + esc(refLang(entry.item.short)) + '</span>' +
+        '<span class="ref-card__arrow" aria-hidden="true">→</span></button>';
+    }
+    return '';
+  }
+
+  function studySavedHtml() {
+    const favorites = state.favorites.map(savedItemHtml).filter(Boolean).join('');
+    const recent = state.recent.map(savedItemHtml).filter(Boolean).join('');
+    return studyTabsHtml('saved') +
+      '<div class="study-pane">' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('saved.title', 'Моё')) + '</h2><p>' +
+      esc(I18n.t('saved.lead', 'Избранные карточки и недавно открытые материалы. Нажмите ☆ в карточке, чтобы сохранить.')) + '</p></div>' +
+      '<div class="saved-section"><div class="saved-head"><h3>' + esc(I18n.t('saved.favorites', 'Избранное')) + '</h3>' +
+      (state.favorites.length ? '<button type="button" class="soft-btn" data-saved-clear>' + esc(I18n.t('saved.clear', 'Очистить')) + '</button>' : '') + '</div>' +
+      (favorites ? '<div class="book-grid">' + favorites + '</div>' : '<p class="study-count">' + esc(I18n.t('saved.empty', 'Пока пусто. Откройте карточку и нажмите ☆.')) + '</p>') + '</div>' +
+      '<div class="saved-section"><div class="saved-head"><h3>' + esc(I18n.t('saved.recent', 'Недавнее')) + '</h3></div>' +
+      (recent ? '<div class="book-grid">' + recent + '</div>' : '<p class="study-count">' + esc(I18n.t('saved.noRecent', 'Здесь появятся карточки, которые вы открывали.')) + '</p>') + '</div>' +
+      '</div>';
+  }
+
   function studySearchHtml() {
     return studyTabsHtml('search') +
       '<div class="study-pane">' +
@@ -1913,6 +2103,15 @@
     document.body.appendChild(modal);
     document.body.style.overflow = 'hidden';
     modal.addEventListener('click', function (event) {
+      const fav = event.target.closest('[data-favorite]');
+      if (fav) {
+        const parts = fav.dataset.favorite.split(':');
+        const saved = toggleFavorite(parts[0], parts.slice(1).join(':'));
+        fav.textContent = saved ? '★' : '☆';
+        fav.classList.toggle('is-saved', saved);
+        Sound.click();
+        return;
+      }
       if (event.target.closest('[data-study-close]')) closeStudyDetail();
     });
     const close = modal.querySelector('[data-study-close]');
@@ -1922,16 +2121,18 @@
   function renderStudy() {
     const body = $('#qBody');
     if (!body) return;
-    if (['scale', 'library', 'rocks', 'categories', 'olymp', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
+    if (['scale', 'library', 'rocks', 'categories', 'olymp', 'saved', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
     if (state.studyTab === 'library') body.innerHTML = studyLibraryHtml();
     else if (state.studyTab === 'rocks') body.innerHTML = studyRocksHtml();
     else if (state.studyTab === 'categories') body.innerHTML = studyCategoriesHtml();
     else if (state.studyTab === 'olymp') body.innerHTML = studyOlympHtml();
+    else if (state.studyTab === 'saved') body.innerHTML = studySavedHtml();
     else if (state.studyTab === 'search') body.innerHTML = studySearchHtml();
     else body.innerHTML = studyScaleHtml();
     body.style.animation = 'none';
     void body.offsetWidth;
     body.style.animation = '';
+    renderMobileDock();
   }
 
   function enterStudy() {
@@ -2080,6 +2281,8 @@
     state.answeredFlag = true;
     state.showingResults = false;
     state.current = null;
+    state.customIds = [];
+    state.mistakes = [];
     document.body.classList.add('is-config');
     document.body.classList.remove('is-study');
     $('#options').innerHTML = '';
@@ -2144,6 +2347,7 @@
   function openStudyDetail(kind, id) {
     const item = kind === 'rock' ? RockDB.get(id) : MineralDB.get(id);
     if (!item) return;
+    recordRecent(kind, id);
     const modal = document.createElement('div');
     modal.className = 'study-modal';
     modal.setAttribute('role', 'dialog');
@@ -2152,6 +2356,7 @@
     let inner;
     if (kind === 'rock') {
       inner = '<div class="study-modal__head"><div><span class="eyebrow">' + esc(I18n.t('study.rock.eyebrow', 'горная порода')) + '</span><h2>' + esc(item.name) + '</h2></div>' +
+        favoriteButton('rock', item.id) +
         '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
         '<div class="study-modal__body"><div class="rock-hero" style="--rock-color:' + esc(item.color) + '">' + rockHeroSVG(item) + '</div>' +
         '<div class="detail-grid">' +
@@ -2161,7 +2366,12 @@
         '<div><span>' + esc(I18n.t('study.origin', 'Происхождение')) + '</span><strong>' + esc(item.origin) + '</strong></div></div>' +
         '<p class="detail-text">' + esc(item.description) + '</p>' +
         '<div class="detail-block"><h3>' + esc(I18n.t('study.use', 'Применение')) + '</h3><p>' + esc(item.use) + '</p></div>' +
-        '<div class="detail-block"><h3>' + esc(I18n.t('study.fact', 'Факт')) + '</h3><p>' + esc(item.fact) + '</p></div></div>';
+        '<div class="detail-block"><h3>' + esc(I18n.t('study.fact', 'Факт')) + '</h3><p>' + esc(item.fact) + '</p></div>' +
+        '<div class="detail-block ref-quiz"><h3>' + esc(I18n.t('study.quiz.title', 'Проверь себя')) + '</h3><details><summary>' +
+        esc(I18n.t('study.quiz.show', 'Показать вопрос и ответ')) + '</summary>' +
+        '<p><strong>' + esc(I18n.t('study.quiz.rockQ', 'К какому типу относится порода {name}?', { name: item.name })) + '</strong></p>' +
+        '<p class="ref-quiz__answer">' + esc(I18n.t('study.quiz.rockA', '{name} — {type} порода. {texture}', { name: item.name, type: item.type, texture: item.texture })) + '</p>' +
+        '</details></div></div>';
     } else {
       const sorted = MineralDB.sorted();
       const index = sorted.findIndex(function (m) { return m.id === item.id; });
@@ -2174,6 +2384,7 @@
         if (sorted[i].hardness < item.hardness) { softer = sorted[i]; break; }
       }
       inner = '<div class="study-modal__head"><div><span class="eyebrow">' + esc(I18n.t('study.mineral.eyebrow', 'минерал · {group}', { group: item.group })) + '</span><h2>' + esc(item.name) + '</h2></div>' +
+        favoriteButton('mineral', item.id) +
         '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
         '<div class="study-modal__body"><div class="detail-hero">' + gemBlock(item, false, true) +
         '<div class="detail-hero__meta"><span class="formula">' + esc(item.formula) + '</span>' +
@@ -2189,6 +2400,11 @@
         '<p class="detail-text">' + esc(item.description) + '</p>' +
         '<div class="detail-block"><h3>' + esc(I18n.t('study.use', 'Применение')) + '</h3><p>' + esc(item.use) + '</p></div>' +
         '<div class="detail-block"><h3>' + esc(I18n.t('study.fact', 'Факт')) + '</h3><p>' + esc(item.fact) + '</p></div>' +
+        '<div class="detail-block ref-quiz"><h3>' + esc(I18n.t('study.quiz.title', 'Проверь себя')) + '</h3><details><summary>' +
+        esc(I18n.t('study.quiz.show', 'Показать вопрос и ответ')) + '</summary>' +
+        '<p><strong>' + esc(I18n.t('study.quiz.mineralQ', 'Какая твёрдость и цвет черты у минерала {name}?', { name: item.name })) + '</strong></p>' +
+        '<p class="ref-quiz__answer">' + esc(I18n.t('study.quiz.mineralA', 'Твёрдость {h}; черта — {streak}.', { h: fmt(item.hardness), streak: (function () { const f = window.MineralFacts ? MineralFacts.get(item.id).streak : null; return f ? (I18n.lang === 'en' ? f[1] : f[0]) : '—'; })() })) + '</p>' +
+        '</details></div>' +
         (item.quiz !== false ? '<p class="fineprint">' + esc(I18n.t('study.mohsRef', 'Эталон шкалы Мооса.')) + '</p>' : '<p class="fineprint">' + esc(I18n.t('study.outside', 'Минерал вне основной шкалы Мооса.')) + '</p>') +
         '</div>';
     }
@@ -2197,6 +2413,15 @@
     document.body.appendChild(modal);
     document.body.style.overflow = 'hidden';
     modal.addEventListener('click', function (event) {
+      const fav = event.target.closest('[data-favorite]');
+      if (fav) {
+        const parts = fav.dataset.favorite.split(':');
+        const saved = toggleFavorite(parts[0], parts.slice(1).join(':'));
+        fav.textContent = saved ? '★' : '☆';
+        fav.classList.toggle('is-saved', saved);
+        Sound.click();
+        return;
+      }
       if (event.target.closest('[data-study-close]')) closeStudyDetail();
     });
     const close = modal.querySelector('[data-study-close]');
@@ -2314,6 +2539,19 @@
     } else {
       state.streak = 0;
       state.lastPoints = 0;
+      if (state.current) {
+        const sourceId = state.current.sourceId || state.current.subjectId;
+        if (sourceId && !state.mistakes.some(function (m) { return m.sourceId === sourceId; })) {
+          state.mistakes.push({
+            sourceId: sourceId,
+            topic: state.current.topic || '',
+            prompt: state.current.prompt,
+            correct: correctOption ? correctOption.label : '',
+            chosen: chosen ? chosen.label : '',
+            fact: state.current.fact || ''
+          });
+        }
+      }
     }
 
     stats.answered += 1;
@@ -2371,15 +2609,84 @@
       text = prefix + fact;
     }
 
+    let corrector = '';
+    const correctorOn = state.mode === 'coach' || (state.mode === 'test' && Settings.get('corrector') !== false);
+    if (!isCorrect && correctorOn && state.current) {
+      const refMap = {
+        minerals: 'lustre', rocks: 'rock', formula: 'mineral', hardness: 'hardness',
+        theory: 'mineral', geology: 'weathering', geography: 'iron', olympiad: 'paragenesis'
+      };
+      const refId = refMap[state.current.topic] || 'mineral';
+      const chosenText = chosen ? chosen.label : I18n.t('corrector.noAnswer', 'нет ответа');
+      corrector = '<div class="corrector">' +
+        '<span class="corrector__tag">' + esc(I18n.t('corrector.tag', 'Корректор')) + '</span>' +
+        '<p>' + esc(I18n.t('corrector.why', 'Ты выбрал «{chosen}», а верно «{correct}». {fact}', {
+          chosen: chosenText, correct: correctOption ? correctOption.label : '—', fact: fact || ''
+        })) + '</p>' +
+        '<div class="corrector__actions">' +
+        '<button type="button" class="soft-btn" data-corrector-ref="' + esc(refId) + '">' + esc(I18n.t('corrector.ref', 'Разобрать теорию')) + '</button>' +
+        (state.mistakes.length ? '<button type="button" class="soft-btn" data-corrector-review>' + esc(I18n.t('corrector.review', 'Повторить ошибки ({n})', { n: state.mistakes.length })) + '</button>' : '') +
+        '</div></div>';
+    }
+
     const last = state.total && state.answered >= state.total;
     feedback.className = 'feedback ' + (isCorrect ? 'is-good' : 'is-bad');
     feedback.innerHTML =
       '<div class="feedback__icon">' + (isCorrect ? '✓' : timedOut ? '⏱' : '×') + '</div>' +
       '<div class="feedback__text"><strong>' + esc(title) + '</strong>' +
       (text ? '<p>' + esc(text) + '</p>' : '') +
+      corrector +
       '</div>' +
       '<button class="next-btn" type="button" data-next>' + esc(last ? I18n.t('feedback.results', 'Итоги') : I18n.t('feedback.next', 'Дальше')) + ' →</button>';
     feedback.hidden = false;
+  }
+
+  function startMistakeRound() {
+    const ids = [];
+    state.mistakes.forEach(function (mistake) {
+      if (mistake.sourceId && ids.indexOf(mistake.sourceId) === -1) ids.push(mistake.sourceId);
+    });
+    if (!ids.length) {
+      toast(I18n.t('corrector.noMistakes', 'Ошибок для повтора пока нет'));
+      return;
+    }
+    closeStudyDetail();
+    state.customIds = ids.slice(0, 60);
+    state.mode = 'coach';
+    Store.set(KEYS.mode, 'coach');
+    updateModeChips();
+    startRound(true);
+  }
+
+  function openMistakesModal() {
+    if (!state.mistakes.length) {
+      toast(I18n.t('corrector.noMistakes', 'Ошибок для повтора пока нет'));
+      return;
+    }
+    const modal = document.createElement('div');
+    modal.className = 'study-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    const items = state.mistakes.map(function (mistake) {
+      return '<article class="mistake-item">' +
+        '<p class="mistake-item__q">' + esc(mistake.prompt) + '</p>' +
+        '<p class="mistake-item__a"><strong>' + esc(I18n.t('corrector.correct', 'Верно:')) + '</strong> ' + esc(mistake.correct) + '</p>' +
+        (mistake.fact ? '<p class="mistake-item__e">' + esc(mistake.fact) + '</p>' : '') +
+        '</article>';
+    }).join('');
+    modal.innerHTML = '<div class="study-modal__scrim" data-study-close></div>' +
+      '<div class="study-modal__card"><div class="study-modal__head"><div><span class="eyebrow">' +
+      esc(I18n.t('corrector.title', 'Разбор ошибок')) + '</span><h2>' + esc(I18n.t('corrector.count', 'Ошибок: {n}', { n: state.mistakes.length })) + '</h2></div>' +
+      '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
+      '<div class="study-modal__body">' + items +
+      '<button class="primary-btn" type="button" data-corrector-review>' + esc(I18n.t('corrector.review', 'Повторить ошибки ({n})', { n: state.mistakes.length })) + '</button>' +
+      '</div></div>';
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+    modal.addEventListener('click', function (event) {
+      if (event.target.closest('[data-study-close]')) closeStudyDetail();
+      if (event.target.closest('[data-corrector-review]')) startMistakeRound();
+    });
   }
 
   function nextQuestion() {
@@ -2409,6 +2716,7 @@
 
     const accuracy = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
     const mode = GameModes.get(state.mode);
+    const mistakeCount = state.mistakes.length;
     const verdict = accuracy === 100 ? I18n.t('end.perfect', 'Идеально!') :
       accuracy >= 85 ? I18n.t('end.almost', 'Почти идеально') :
       accuracy >= 65 ? I18n.t('end.good', 'Хороший темп') :
@@ -2437,6 +2745,11 @@
       '<div class="result-metric"><span>' + esc(I18n.t('end.streak', 'серия')) + '</span><strong>' + state.roundBest + '</strong></div>' +
       '<div class="result-metric"><span>' + esc(I18n.t('end.answers', 'ответы')) + '</span><strong>' + state.correct + '/' + state.answered + '</strong></div>' +
       '</div>' +
+      (mistakeCount ? '<div class="results__mistakes"><span>' + esc(I18n.t('corrector.result', 'Ошибок: {n}. Их можно разобрать и повторить.', { n: mistakeCount })) + '</span>' +
+        '<div class="results__mistakes-actions">' +
+        '<button class="soft-btn" type="button" data-mistakes-cards>' + esc(I18n.t('corrector.list', 'Разобрать ошибки')) + '</button>' +
+        '<button class="soft-btn" type="button" data-mistakes-review>' + esc(I18n.t('corrector.review', 'Повторить ошибки ({n})', { n: mistakeCount })) + '</button>' +
+        '</div></div>' : '') +
       '<div class="results__actions">' +
       '<button class="primary-btn" type="button" data-action="again">' + esc(I18n.t('end.again', 'Ещё раунд →')) + '</button>' +
       '<button class="soft-btn" type="button" data-action="copy">' + esc(I18n.t('end.copy', 'Скопировать результат')) + '</button>' +
@@ -2566,6 +2879,85 @@
   }
 
   /* ---------------- события ---------------- */
+  function setupQuickPop() {
+    const timer = $('#quickTimer');
+    const count = $('#quickCount');
+    const options = $('#quickOptions');
+    const diff = $('#quickDifficulty');
+    const answer = $('#quickAnswer');
+    if (!timer || !count || !options || !diff || !answer) return;
+
+    const timerDef = Settings.schema().find(function (d) { return d.key === 'timer'; });
+    const diffDef = Settings.schema().find(function (d) { return d.key === 'difficulty'; });
+    const answerDef = Settings.schema().find(function (d) { return d.key === 'answerMode'; });
+    timer.innerHTML = timerDef ? timerDef.options.map(function (o) {
+      return '<option value="' + o.value + '">' + esc(I18n.settingOption(timerDef, o)) + '</option>';
+    }).join('') : '';
+    count.innerHTML = [5, 10, 15, 20, 30, 50, 100].map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('') + '<option value="0">∞</option>';
+    options.innerHTML = [0, 2, 3, 4, 5, 6].map(function (n) {
+      return '<option value="' + n + '">' + (n === 0 ? I18n.t('quick.auto', 'авто') : n) + '</option>';
+    }).join('');
+    diff.innerHTML = diffDef ? diffDef.options.map(function (o) {
+      return '<option value="' + o.value + '">' + esc(I18n.settingOption(diffDef, o)) + '</option>';
+    }).join('') : '';
+    answer.innerHTML = answerDef ? answerDef.options.map(function (o) {
+      return '<option value="' + o.value + '">' + esc(I18n.settingOption(answerDef, o)) + '</option>';
+    }).join('') : '';
+
+    const sync = function () {
+      timer.value = String(Settings.get('timer'));
+      count.value = String(state.mode === 'test' || state.mode === 'coach' ? (Settings.get('testCount') || 10) : (Settings.get('length') || 0));
+      options.value = String(Settings.get('optionCount') || 0);
+      diff.value = String(Settings.get('difficulty') || 'normal');
+      answer.value = String(Settings.get('answerMode') || 'options');
+    };
+
+    const open = function () {
+      const pop = $('#quickPop');
+      if (!pop) return;
+      sync();
+      pop.hidden = !pop.hidden;
+      $('#btnQuick').setAttribute('aria-expanded', pop.hidden ? 'false' : 'true');
+    };
+
+    $('#btnQuick').addEventListener('click', function (event) {
+      event.stopPropagation();
+      open();
+    });
+    $('#quickClose').addEventListener('click', function () { $('#quickPop').hidden = true; });
+    $('#quickPop').addEventListener('click', function (event) { event.stopPropagation(); });
+    document.addEventListener('click', function () { const pop = $('#quickPop'); if (pop) pop.hidden = true; });
+
+    const notify = function () { toast(I18n.t('quick.applied', 'Будет применено к следующему вопросу')); };
+    timer.addEventListener('change', function () {
+      Settings.set('timer', timer.value);
+      toast(timer.value ? I18n.t('timer.quick', 'Время: {n} с', { n: timer.value }) : I18n.t('timer.none', 'Без лимита времени'));
+      if (state.roundActive && !state.answeredFlag) startTimer();
+    });
+    count.addEventListener('change', function () {
+      if (state.mode === 'test' || state.mode === 'coach') Settings.set('testCount', Number(count.value) || 10);
+      else Settings.set('length', Number(count.value) || 0);
+      notify();
+    });
+    options.addEventListener('change', function () {
+      Settings.set('optionCount', Number(options.value) || 0);
+      Settings.set('testOptionCount', Number(options.value) >= 2 ? Number(options.value) : 4);
+      notify();
+    });
+    diff.addEventListener('change', function () {
+      Settings.set('difficulty', diff.value);
+      const testMap = { 'very-easy': 'easy', 'easy': 'easy', 'normal': 'normal', 'hard': 'hard', 'very-hard': 'hard', 'random': 'normal' };
+      Settings.set('testDifficulty', testMap[diff.value] || 'normal');
+      state.difficulty = resolveDifficultyValue(diff.value);
+      $('#qBadge').textContent = difficultyLabel(state.difficulty);
+      notify();
+    });
+    answer.addEventListener('change', function () {
+      Settings.set('answerMode', answer.value);
+      notify();
+    });
+  }
+
   function bindEvents() {
     /* режимы */
     $('#modes').addEventListener('click', function (event) {
@@ -2575,18 +2967,27 @@
       const mode = GameModes.get(modeId);
       if (!mode) return;
       state.mode = modeId;
+      state.customIds = [];
       Store.set(KEYS.mode, modeId);
       updateModeChips();
       Sound.click();
       if (mode.kind === 'study') {
         enterStudy();
-      } else if (modeId === 'test') {
-        enterTestSetup();
+      } else if (modeId === 'test' || modeId === 'coach') {
+        if (modeId === 'coach') startRound(true); else enterTestSetup();
       } else if (mode.kind === 'config') {
         enterGuessSetup();
       } else {
         startRound();
       }
+    });
+
+    $('#mobileDock').addEventListener('click', function (event) {
+      const tab = event.target.closest('[data-mobile-study-tab]');
+      if (!tab || !document.body.classList.contains('is-study')) return;
+      state.studyTab = tab.dataset.mobileStudyTab;
+      Sound.click();
+      renderStudy();
     });
 
     /* быстрый выбор сложности кликом по бейджу */
@@ -2625,6 +3026,17 @@
 
     /* дальше */
     $('#feedback').addEventListener('click', function (event) {
+      const ref = event.target.closest('[data-corrector-ref]');
+      if (ref) {
+        Sound.click();
+        openReferenceDetail(ref.dataset.correctorRef);
+        return;
+      }
+      if (event.target.closest('[data-corrector-review]')) {
+        Sound.click();
+        startMistakeRound();
+        return;
+      }
       const next = event.target.closest('[data-next]');
       if (!next) return;
       Sound.click();
@@ -2672,6 +3084,13 @@
       if (olympTest) {
         Sound.click();
         openTestDetail(olympTest.dataset.olympTest);
+        return;
+      }
+      if (event.target.closest('[data-saved-clear]')) {
+        state.favorites = [];
+        saveSocial();
+        Sound.click();
+        renderStudy();
         return;
       }
       const searchChip = event.target.closest('[data-search-chip]');
@@ -2729,11 +3148,22 @@
         return;
       }
 
+      if (event.target.closest('[data-mistakes-cards]')) {
+        Sound.click();
+        openMistakesModal();
+        return;
+      }
+      if (event.target.closest('[data-mistakes-review]')) {
+        Sound.click();
+        startMistakeRound();
+        return;
+      }
+
       const action = event.target.closest('[data-action]');
       if (!action) return;
       if (action.dataset.action === 'again') {
         Sound.click();
-        startRound((state.mode === 'guess' || state.mode === 'test') ? true : undefined);
+        startRound((state.mode === 'guess' || state.mode === 'test' || state.mode === 'coach') ? true : undefined);
       } else if (action.dataset.action === 'copy') {
         copyResult();
       }
@@ -3188,6 +3618,7 @@
     Sound.setEnabled(Settings.get('sound') !== false);
     Sound.setVolume(Settings.get('volume'));
 
+    setupQuickPop();
     bindEvents();
     renderStats();
     startRound();
@@ -3203,7 +3634,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.5.0',
+    version: '1.6.0',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,
