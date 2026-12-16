@@ -517,6 +517,7 @@
     'olymp.mode.feed': 'Feed',
     'olymp.mode.read': 'Read',
     'olymp.total': '{n} cards',
+    'olymp.startTest': 'Take the olympiad test · 20 questions',
     'olymp.prev': 'Back',
     'olymp.next': 'Next',
     'olymp.random': 'Random',

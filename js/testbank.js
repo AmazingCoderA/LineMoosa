@@ -542,11 +542,12 @@
       c: 0,
       e: ['Кварц (7) твёрже стекла (5,5), но мягче топаза (8).', 'Quartz (7) is harder than glass (5.5) but softer than topaz (8).']
     }
-  ].concat(window.TestBankExtra || []).concat(window.TestBankExtra2 || []).concat(window.TestBankExtra3 || []);
+  ].concat(window.TestBankExtra || []).concat(window.TestBankExtra2 || []).concat(window.TestBankExtra3 || []).concat(window.TestBankExtra4 || []);
 
   const TOPIC_LABELS = {
     theory: ['Теория', 'Theory'],
     geology: ['Геология', 'Geology'],
+    tectonics: ['Тектоника', 'Tectonics'],
     geography: ['География', 'Geography'],
     olympiad: ['Олимпиада', 'Olympiad'],
     minerals: ['Минералы', 'Minerals'],
@@ -579,6 +580,7 @@
   function matchesTopic(item, topic) {
     if (topic === 'mixed') return true;
     if (topic === 'theory') return item.topic === 'theory' || item.topic === 'geology' || item.topic === 'geography';
+    if (topic === 'geology') return item.topic === 'geology' || item.topic === 'tectonics';
     if (topic === 'olympiad') return item.topic === 'olympiad';
     return item.topic === topic;
   }

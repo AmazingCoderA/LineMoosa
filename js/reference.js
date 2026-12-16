@@ -1391,6 +1391,151 @@
             testTopic: 'olympiad'
           }
         ]
+      },
+      {
+        id: 'olympiad-extra',
+        title: ['Реки, масштабы и разломы', 'Rivers, scales and faults'],
+        lead: ['Темы школьных олимпиад: работа реки, выветривание, разломы, время и масштаб.', 'School olympiad topics: rivers, weathering, faults, time and scale.'],
+        items: [
+          {
+            id: 'map-scale',
+            title: ['Масштаб карты', 'Map scale'],
+            short: ['Во сколько раз уменьшено изображение.', 'How much the map is reduced.'],
+            definition: ['Масштаб — отношение длины на карте к длине на местности.', 'Scale is the ratio of map distance to ground distance.'],
+            body: ['Численный масштаб 1:100 000 означает, что 1 см на карте равен 100 000 см = 1 км на местности. Чем меньше знаменатель, тем крупнее масштаб и подробнее карта.', 'A scale of 1:100,000 means 1 cm on the map equals 100,000 cm = 1 km on the ground. A smaller denominator means a larger scale and a more detailed map.'],
+            facts: [
+              ['1:25 000 крупнее, чем 1:100 000.', '1:25,000 is larger than 1:100,000.'],
+              ['В 1 см 5 км — это численный масштаб 1:500 000.', '1 cm to 5 km is a scale of 1:500,000.']
+            ],
+            testTopic: 'geography'
+          },
+          {
+            id: 'time-scale',
+            title: ['Геохронологическая шкала', 'Geological time scale'],
+            short: ['Эры и периоды истории Земли.', 'Eras and periods of Earth history.'],
+            definition: ['Геохронологическая шкала — упорядоченная последовательность эр и периодов.', 'The geological time scale is the ordered sequence of eras and periods.'],
+            body: ['Основные эры: архей, протерозой, палеозой, мезозой, кайнозой. Палеозой includes кембрий, ордовик, силур, девон, карбон и пермь; мезозой — триас, юра, мел; кайнозой — палеоген, неоген, четвертичный.', 'The main eras are Archaean, Proterozoic, Palaeozoic, Mesozoic and Cenozoic. The Palaeozoic includes Cambrian, Ordovician, Silurian, Devonian, Carboniferous and Permian; the Mesozoic includes Triassic, Jurassic and Cretaceous; the Cenozoic includes Palaeogene, Neogene and Quaternary.'],
+            facts: [
+              ['Динозавры вымерли на границе мела и палеогена около 66 млн лет назад.', 'Dinosaurs died out at the Cretaceous–Palaeogene boundary about 66 million years ago.'],
+              ['Каменноугольный период называют карбоном.', 'The Carboniferous period is called Carbon.']
+            ],
+            testTopic: 'geology'
+          },
+          {
+            id: 'river-work',
+            title: ['Работа реки', 'River work'],
+            short: ['Эрозия, перенос и аккумуляция.', 'Erosion, transport and deposition.'],
+            definition: ['Работа реки — разрушение, перенос и отложение материала водным потоком.', 'River work is the erosion, transport and deposition of material by flowing water.'],
+            body: ['Молодая река врезается вниз (глубинная эрозия), зрелая расширяет долину (боковая эрозия), старая накапливает аллювий. В русле откладываются галечники, на пойме — пески и глины.', 'A young river cuts down (vertical erosion), a mature river widens its valley (lateral erosion), and an old river deposits alluvium. Gravel collects in the channel; sand and clay on the floodplain.'],
+            facts: [
+              ['Глубинная эрозия преобладает на молодой стадии.', 'Vertical erosion dominates in the young stage.'],
+              ['Аллювий — отложения постоянных водотоков.', 'Alluvium is deposited by permanent watercourses.']
+            ],
+            testTopic: 'geology'
+          },
+          {
+            id: 'river-valley',
+            title: ['Речная долина', 'River valley'],
+            short: ['Русло, пойма, террасы.', 'Channel, floodplain, terraces.'],
+            definition: ['Речная долина — вытянутое понижение, созданное рекой.', 'A river valley is an elongated depression carved by a river.'],
+            body: ['Основные части долины: русло, пойма и террасы. Конус выноса — не часть долины, а форма у устья оврага или притока.', 'The main parts are the channel, floodplain and terraces. An alluvial fan is not a valley part; it forms at a gully or tributary mouth.'],
+            facts: [
+              ['Пойма заливается в половодье.', 'The floodplain is flooded during high water.'],
+              ['Террасы — древние уровни поймы.', 'Terraces are former floodplain levels.']
+            ],
+            rocks: ['sandstone', 'conglomerate'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'alluvium-precise',
+            title: ['Аллювий', 'Alluvium'],
+            short: ['Речные отложения в долине.', 'River deposits in a valley.'],
+            definition: ['Аллювий — отложения постоянных водотоков: в русле, пойме, старицах и дельтах.', 'Alluvium is material deposited by permanent watercourses in channels, floodplains, oxbows and deltas.'],
+            body: ['Аллювий сортирован и обычно окатан: в русле галечники и пески, на пойме пески и суглинки, в старицах глины. С аллювием связаны россыпи золота и алмазов.', 'Alluvium is sorted and usually rounded: gravel and sand in channels, sand and loam on floodplains, clay in oxbows. Gold and diamond placers occur in alluvium.'],
+            facts: [
+              ['Аллювий — движение, а не «остался на месте».', 'Alluvium is transported, not left in place.'],
+              ['Речные пески лучше окатаны, чем ледниковые.', 'River sands are better rounded than glacial sands.']
+            ],
+            rocks: ['sandstone', 'conglomerate'],
+            minerals: ['gold', 'diamond'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'eluvium-precise',
+            title: ['Элювий, делювий, пролювий', 'Eluvium, deluvium, proluvium'],
+            short: ['Остался на месте / смыт / вынесен потоком.', 'Stayed / washed down / carried by a stream.'],
+            definition: ['Элювий остаётся на месте выветривания; делювий смывается по склону; пролювий выносится временными горными потоками.', 'Eluvium stays in place; deluvium is washed downslope; proluvium is carried by temporary mountain streams.'],
+            body: ['Элювий связан с корой выветривания и лежит на материнской породе. Делювий образует шлейфы у подножия склонов. Пролювий слагает конусы выноса у гор.', 'Eluvium lies on the parent rock and is linked to the weathering crust. Deluvium forms aprons at slope foots. Proluvium builds alluvial fans at mountain foots.'],
+            facts: [
+              ['Элювий — несмещённый материал.', 'Eluvium is material that has not moved.'],
+              ['Пролювий — временные потоки, а не постоянная река.', 'Proluvium is deposited by temporary streams, not a permanent river.']
+            ],
+            testTopic: 'geology'
+          },
+          {
+            id: 'aeolian',
+            title: ['Эоловые процессы', 'Aeolian processes'],
+            short: ['Работа ветра: дефляция, корразия, дюны.', 'Wind work: deflation, corrasion, dunes.'],
+            definition: ['Эоловые процессы — разрушение, перенос и отложение материала ветром.', 'Aeolian processes are erosion, transport and deposition by wind.'],
+            body: ['Дефляция выдувает рыхлые частицы, корразия обтачивает породы несущимся песком. Дюны — холмы на песчаных берегах, барханы — серповидные формы в пустынях.', 'Deflation blows away loose particles; corrasion abrades rock with wind-blown sand. Dunes are hills on sandy shores; barchans are crescent-shaped desert forms.'],
+            facts: [
+              ['Дюны и барханы — разные формы.', 'Dunes and barchans are different forms.'],
+              ['Ветер сортирует песок по размеру.', 'Wind sorts sand by size.']
+            ],
+            rocks: ['sandstone', 'loess'],
+            testTopic: 'geology'
+          },
+          {
+            id: 'fault-types',
+            title: ['Типы разломов', 'Fault types'],
+            short: ['Сброс, взброс, надвиг, сдвиг.', 'Normal, reverse, thrust, strike-slip.'],
+            definition: ['Разлом — разрыв со смещением блоков; тип зависит от направления движения.', 'A fault is a fracture with displaced blocks; its type depends on movement direction.'],
+            body: ['Сброс образуется при растяжении, взброс — при сжатии. Надвиг — пологий взброс, по которому блок надвигается на другой. Сдвиг — горизонтальное смещение.', 'Normal faults form under extension; reverse faults under compression. A thrust is a low-angle reverse fault. A strike-slip fault moves horizontally.'],
+            facts: [
+              ['Сан-Андреас — сдвиг.', 'The San Andreas Fault is strike-slip.'],
+              ['При сжатии кора может надвигаться на кору.', 'Under compression, crust may be thrust over crust.']
+            ],
+            testTopic: 'tectonics'
+          },
+          {
+            id: 'nappe',
+            title: ['Надвиг и шарьяж', 'Thrust and nappe'],
+            short: ['Кора лезет на другую кору.', 'Crust pushed over crust.'],
+            definition: ['Шарьяж — крупная пластина пород, надвинутая на другие толщи на десятки километров.', 'A nappe is a large sheet of rock thrust over other units for tens of kilometres.'],
+            body: ['При сильном сжатии слои срываются с основания и перемещаются по пологому надвигу. Так возникают шарьяжи в Альпах, Гималаях и других складчатых поясах.', 'Under strong compression, layers detach and move along a low-angle thrust. This produces nappes in the Alps, Himalayas and other fold belts.'],
+            facts: [
+              ['Шарьяж — результат сжатия, а не растяжения.', 'A nappe results from compression, not extension.'],
+              ['Надвиг положе взброса.', 'A thrust is shallower than a reverse fault.']
+            ],
+            rocks: ['limestone', 'sandstone', 'gneiss'],
+            testTopic: 'tectonics'
+          },
+          {
+            id: 'earth-layers',
+            title: ['Оболочки Земли', 'Earth’s layers'],
+            short: ['Кора, мантия, ядро.', 'Crust, mantle, core.'],
+            definition: ['Земля делится на кору, мантию и ядро; мантия твёрдая, внешнее ядро жидкое.', 'The Earth is divided into crust, mantle and core; the mantle is solid and the outer core is liquid.'],
+            body: ['Кора — тонкая внешняя оболочка. Мантия твёрдая и делится на верхнюю и нижнюю; в верхней мантии есть астеносфера. Ядро состоит из твёрдого внутреннего и жидкого внешнего.', 'The crust is the thin outer layer. The solid mantle is divided into upper and lower parts; the upper mantle contains the asthenosphere. The core has a solid inner and a liquid outer part.'],
+            facts: [
+              ['В центре Земли — ядро.', 'The Earth’s centre is the core.'],
+              ['Астеносфера — пластичный слой верхней мантии.', 'The asthenosphere is a plastic layer of the upper mantle.']
+            ],
+            testTopic: 'geology'
+          },
+          {
+            id: 'metamorphic-series',
+            title: ['Метаморфизм глинистых пород', 'Metamorphism of clay rocks'],
+            short: ['Сланец → филлит → сланец → гнейс.', 'Slate → phyllite → schist → gneiss.'],
+            definition: ['При росте температуры и давления глинистые породы последовательно превращаются в сланец, филлит, кристаллический сланец и гнейс.', 'With rising temperature and pressure, clay rocks become slate, phyllite, schist and gneiss.'],
+            body: ['Не путать: кварцит образуется из песчаника, мрамор — из известняка. Гнейс — высокометаморфизованная порода с полосчатой текстурой.', 'Do not confuse: quartzite forms from sandstone and marble from limestone. Gneiss is a high-grade banded metamorphic rock.'],
+            facts: [
+              ['Глинистый сланец при сильном метаморфизме даёт гнейс.', 'Clay shale becomes gneiss at high grade.'],
+              ['Кварцит — из песчаника.', 'Quartzite forms from sandstone.']
+            ],
+            rocks: ['slate', 'phyllite', 'schist', 'gneiss', 'quartzite', 'marble'],
+            testTopic: 'rocks'
+          }
+        ]
       }
     ]
   };

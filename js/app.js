@@ -564,7 +564,7 @@
 
   let refPeekTimeout = null;
   let referenceIndexCache = null;
-  let olympTouchY = null;
+  let olympTouch = null;
 
   function hideRefPeek() {
     state.refPeeking = false;
@@ -1161,7 +1161,8 @@
     $('#qEyebrow').textContent = q.eyebrow || '';
     const badge = $('#qBadge');
     badge.hidden = false;
-    if (badge.tagName === 'SELECT') badge.value = state.difficulty;
+    const badgeText = $('#qBadgeText');
+    if (badgeText) badgeText.textContent = difficultyLabel(state.difficulty);
     else badge.textContent = difficultyLabel(state.difficulty);
 
     const body = $('#qBody');
@@ -1919,6 +1920,7 @@
       '<button type="button" class="study-tab' + (state.olympMode === 'feed' ? ' is-active' : '') + '" data-olymp-mode="feed">' + esc(I18n.t('olymp.mode.feed', 'Лента')) + '</button>' +
       '<button type="button" class="study-tab' + (state.olympMode === 'read' ? ' is-active' : '') + '" data-olymp-mode="read">' + esc(I18n.t('olymp.mode.read', 'Читать')) + '</button>' +
       '<span class="olymp-total">' + esc(I18n.t('olymp.total', '{n} карточек', { n: deck.length })) + '</span></div>' +
+      '<button type="button" class="primary-btn olymp-cta" data-olymp-start>' + esc(I18n.t('olymp.startTest', 'Пройти олимпиадный тест · 20 вопросов')) + '</button>' +
       (state.olympMode === 'read' ? olympReadHtml() : olympFeedHtml()) +
       '</div>';
   }
@@ -2881,11 +2883,18 @@
   /* ---------------- события ---------------- */
   function setupDifficultySelect() {
     const badge = $('#qBadge');
-    if (!badge || badge.tagName !== 'SELECT') return;
-    badge.innerHTML = ['very-easy', 'easy', 'normal', 'hard', 'very-hard'].map(function (value) {
-      return '<option value="' + value + '">' + esc(difficultyLabel(value)) + '</option>';
+    const pop = $('#difficultyPop');
+    if (!badge) return;
+    const current = resolveDifficultyValue(Settings.get('difficulty') || 'normal');
+    const text = $('#qBadgeText');
+    if (text) text.textContent = difficultyLabel(current);
+    else badge.textContent = difficultyLabel(current);
+    if (!pop) return;
+    pop.innerHTML = ['very-easy', 'easy', 'normal', 'hard', 'very-hard'].map(function (value) {
+      return '<button type="button" class="difficulty-option' + (value === current ? ' is-active' : '') +
+        '" data-difficulty="' + value + '"><span>' + esc(difficultyLabel(value)) + '</span><b>' +
+        (value === 'very-easy' || value === 'easy' ? '2–3' : value === 'normal' ? '4' : '5–6') + '</b></button>';
     }).join('');
-    badge.value = resolveDifficultyValue(Settings.get('difficulty') || 'normal');
   }
 
   function setupQuickPop() {
@@ -3001,12 +3010,30 @@
     });
 
     /* быстрый выбор сложности кликом по бейджу */
-    $('#qBadge').addEventListener('change', function () {
-      const next = $('#qBadge').value;
+    $('#qBadge').addEventListener('click', function (event) {
+      event.stopPropagation();
+      const pop = $('#difficultyPop');
+      if (!pop) return;
+      setupDifficultySelect();
+      pop.hidden = !pop.hidden;
+      $('#qBadge').setAttribute('aria-expanded', pop.hidden ? 'false' : 'true');
+    });
+    $('#difficultyPop').addEventListener('click', function (event) {
+      const option = event.target.closest('[data-difficulty]');
+      if (!option) return;
+      const next = option.dataset.difficulty;
       Settings.set('difficulty', next);
       state.difficulty = resolveDifficultyValue(next);
+      event.stopPropagation();
+      $('#difficultyPop').hidden = true;
+      $('#qBadge').setAttribute('aria-expanded', 'false');
+      setupDifficultySelect();
       Sound.click();
       toast(I18n.t('difficulty.quick', 'Сложность: {v}', { v: difficultyLabel(next) }));
+    });
+    document.addEventListener('click', function () {
+      const pop = $('#difficultyPop');
+      if (pop) pop.hidden = true;
     });
 
     $('#timer').addEventListener('click', function () {
@@ -3054,6 +3081,18 @@
         state.studyTab = studyTab.dataset.studyTab;
         Sound.click();
         renderStudy();
+        return;
+      }
+      if (event.target.closest('[data-olymp-start]')) {
+        Settings.set('testTopic', 'olympiad');
+        Settings.set('testCount', 20);
+        Settings.set('testDifficulty', 'olympiad');
+        state.customIds = [];
+        state.mode = 'test';
+        Store.set(KEYS.mode, 'test');
+        updateModeChips();
+        Sound.click();
+        startRound(true);
         return;
       }
       const olympMode = event.target.closest('[data-olymp-mode]');
@@ -3189,22 +3228,56 @@
     });
 
     /* свайп по ленте олимпиадных карточек */
+    /* вертикальный свайп по ленте: тянем карточку, а не ловим случайные тапы */
     $('#qBody').addEventListener('touchstart', function (event) {
-      if (!event.target.closest('#olympFeed')) return;
+      if (event.target.closest('button, a, input, select, .search-chip')) return;
+      const card = event.target.closest('#olympFeed .olymp-card');
+      if (!card) return;
       const touch = event.touches && event.touches[0];
-      olympTouchY = touch ? touch.clientY : null;
+      if (!touch) return;
+      olympTouch = { x: touch.clientX, y: touch.clientY, t: Date.now(), card: card };
+      card.classList.add('is-dragging');
     }, { passive: true });
-    $('#qBody').addEventListener('touchend', function (event) {
-      if (olympTouchY == null || !event.target.closest('#olympFeed')) return;
+    $('#qBody').addEventListener('touchmove', function (event) {
+      if (!olympTouch) return;
+      const touch = event.touches && event.touches[0];
+      if (!touch) return;
+      const dy = touch.clientY - olympTouch.y;
+      const dx = touch.clientX - olympTouch.x;
+      if (Math.abs(dy) < Math.abs(dx) * 1.15 || Math.abs(dy) < 8) return;
+      event.preventDefault();
+      const card = olympTouch.card;
+      card.style.transform = 'translateY(' + (dy * 0.38).toFixed(1) + 'px)';
+      card.style.opacity = String(Math.max(0.7, 1 - Math.abs(dy) / 520));
+    }, { passive: false });
+    const finishOlympSwipe = function (event) {
+      if (!olympTouch) return;
       const touch = event.changedTouches && event.changedTouches[0];
-      const dy = touch ? touch.clientY - olympTouchY : 0;
-      olympTouchY = null;
-      if (Math.abs(dy) < 45) return;
+      const dy = touch ? touch.clientY - olympTouch.y : 0;
+      const dx = touch ? touch.clientX - olympTouch.x : 0;
+      const elapsed = Date.now() - olympTouch.t;
+      const card = olympTouch.card;
+      olympTouch = null;
+      if (card) {
+        card.classList.remove('is-dragging');
+        card.style.transform = '';
+        card.style.opacity = '';
+      }
+      if (Math.abs(dy) < 64 || Math.abs(dy) < Math.abs(dx) * 1.2 || elapsed > 1200) return;
       const deck = olympDeck();
       state.olympIndex = dy < 0
         ? (state.olympIndex + 1) % Math.max(1, deck.length)
         : (state.olympIndex - 1 + deck.length) % Math.max(1, deck.length);
       renderStudy();
+    };
+    $('#qBody').addEventListener('touchend', finishOlympSwipe, { passive: true });
+    $('#qBody').addEventListener('touchcancel', function () {
+      if (olympTouch && olympTouch.card) {
+        olympTouch.card.classList.remove('is-dragging');
+        olympTouch.card.style.transform = '';
+        olympTouch.card.style.opacity = '';
+      }
+      olympTouch = null;
     }, { passive: true });
 
     $('#qBody').addEventListener('change', function (event) {
@@ -3640,7 +3713,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.6.2',
+    version: '1.7.0',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,
