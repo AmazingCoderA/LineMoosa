@@ -702,23 +702,12 @@
   });
 
   window.GameModes.register({
-    id: 'coach',
-    name: 'Подготовка',
-    eyebrow: 'тест с корректором',
-    description: 'Тест с разбором ошибок и повтором проблемных тем.',
-    kind: 'quiz',
-    generate: function (ctx) {
-      const test = window.GameModes.get('test');
-      if (!test || typeof test.generate !== 'function') return null;
-      const question = test.generate(Object.assign({}, ctx, { testTopic: 'mixed' }));
-      if (question) {
-        question.mode = 'coach';
-        question.corrector = true;
-        const label = TOPIC_LABELS[question.topic] || ['', ''];
-        question.eyebrow = (window.I18n ? I18n.t('coach.eyebrow', 'Подготовка') : 'Подготовка') + ' · ' + label[lang()];
-      }
-      return question;
-    }
+    id: 'search',
+    name: 'Поиск',
+    eyebrow: 'поиск по всей базе',
+    description: 'Поиск по минералам, породам, справочнику и тестам.',
+    kind: 'study',
+    generate: function () { return null; }
   });
 
   const registered = window.GameModes.get('test');

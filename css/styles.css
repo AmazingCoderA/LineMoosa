@@ -714,6 +714,20 @@ body[data-bg="paper"] .bg__pattern {
   text-transform: uppercase;
   white-space: nowrap;
 }
+.badge-select {
+  height: 27px;
+  max-width: 150px;
+  padding: 2px 6px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+}
+.badge-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
 
 .q-body {
   flex: 1;
@@ -2599,6 +2613,7 @@ body.is-config #options { display: none; }
   border-bottom: 1px solid var(--line);
 }
 .study-modal__head h2 { margin: 3px 0 0; font-family: var(--font-display); font-size: 26px; letter-spacing: -.5px; }
+.study-modal__actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .study-modal__body { padding: 16px 20px 24px; display: grid; gap: 13px; }
 .detail-hero { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .detail-hero .gem { width: 130px; height: 130px; flex: none; }
@@ -2980,6 +2995,24 @@ mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: in
 .olymp-read__item .ghost-btn { align-self:flex-start; margin-top:6px; }
 @media (max-width: 560px){ .olymp-card { padding:16px; border-radius:14px; } .olymp-card h3 { font-size:20px; } .olymp-controls .ghost-btn { padding-left:8px; padding-right:8px; } }
 
+/* стабильная непрозрачность: убираем дорогие blur-слои, которые иногда
+   дают артефакты при скролле и анимациях */
+.topbar,
+.modes,
+.study-modal__head,
+.mobile-dock,
+.quick-pop,
+.realism-pop,
+.toast {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.topbar { background: var(--panel); }
+.modes { background: color-mix(in srgb, var(--panel) 94%, transparent); }
+.study-modal__head { background: color-mix(in srgb, var(--panel) 96%, transparent); }
+.study-modal__scrim { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(3, 5, 12, .72); }
+
+
 /* mobile bottom dock */
 .mobile-dock { display: none; }
 @media (max-width: 720px) {
@@ -3013,21 +3046,20 @@ mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: in
   .study-tabs { display: none; }
   body.is-study #btnQuick,
   body.is-config #btnQuick { display: none; }
-  .layout { padding-bottom: 58px; }
-  body.is-study .layout { padding-bottom: 108px; }
+  .layout { padding-bottom: 18px; }
   .mobile-dock {
     display: block;
-    position: fixed;
-    left: 8px;
-    right: 8px;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    z-index: 80;
+    position: sticky;
+    top: 62px;
+    z-index: 19;
+    width: calc(100% - 16px);
+    max-width: 1180px;
+    margin: 8px auto 0;
     border: 1px solid var(--line);
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
-    padding: 6px;
-    backdrop-filter: blur(10px);
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .16);
+    padding: 5px 6px;
   }
   .mobile-dock.is-level-only { padding: 4px 10px; }
   .mobile-dock__level {
@@ -3042,15 +3074,15 @@ mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: in
   .mobile-dock__level strong { color: var(--accent); font-size: 10.5px; }
   .mobile-dock__tabs {
     display: none;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2px;
   }
   body.is-study .mobile-dock__tabs { display: grid; }
   .mobile-dock__tab {
     min-width: 0;
-    padding: 7px 2px;
+    padding: 5px 2px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 8px;
     background: transparent;
     color: var(--muted);
     font: inherit;

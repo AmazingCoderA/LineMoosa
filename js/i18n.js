@@ -158,9 +158,19 @@
   const TOOLS = [
     { name: 'Fingernail', note: 'scratches gypsum and talc' },
     { name: 'Copper coin', note: 'takes calcite' },
+    { name: 'Bronze coin', note: 'takes calcite' },
+    { name: 'Iron nail', note: 'scratches fluorite' },
+    { name: 'Tooth enamel', note: 'about the same as apatite' },
     { name: 'Glass', note: 'scratched by quartz' },
     { name: 'Steel knife', note: 'takes apatite' },
-    { name: 'File', note: 'scratches orthoclase' }
+    { name: 'Ceramic tile', note: 'scratches orthoclase' },
+    { name: 'File', note: 'scratches orthoclase' },
+    { name: 'Porcelain', note: 'scratches orthoclase' },
+    { name: 'Quartz', note: 'scratches glass' },
+    { name: 'Sandpaper', note: 'grinds quartz' },
+    { name: 'Carbide saw', note: 'takes topaz' },
+    { name: 'Diamond file', note: 'scratches corundum' },
+    { name: 'Whetstone', note: 'scratches glass' }
   ];
 
   /* ---------- интерфейс ---------- */
@@ -733,9 +743,9 @@
       name: 'Test', eyebrow: 'theory and practice',
       description: 'Exam-style questions with explanations and a mistake corrector.'
     },
-    coach: {
-      name: 'Coach', eyebrow: 'mistake corrector',
-      description: 'Test with the corrector enabled: explains mistakes and builds a review round.'
+    search: {
+      name: 'Search', eyebrow: 'search the whole database',
+      description: 'Search minerals, rocks, the reference and test questions.'
     }
   };
 
@@ -960,8 +970,24 @@
       return lang === 'en' && tr ? tr.vibe : (theme ? theme.vibe : '');
     },
     difficulty: function (value) {
-      if (lang !== 'en') return { easy: 'лёгкий', normal: 'обычный', hard: 'сложный' }[value] || 'обычный';
-      return { easy: 'easy', normal: 'normal', hard: 'hard' }[value] || 'normal';
+      if (lang !== 'en') {
+        return {
+          'very-easy': 'очень лёгкий',
+          easy: 'лёгкий',
+          normal: 'обычный',
+          hard: 'сложный',
+          'very-hard': 'очень сложный',
+          random: 'случайный'
+        }[value] || 'обычный';
+      }
+      return {
+        'very-easy': 'very easy',
+        easy: 'easy',
+        normal: 'normal',
+        hard: 'hard',
+        'very-hard': 'very hard',
+        random: 'random'
+      }[value] || 'normal';
     }
   };
 

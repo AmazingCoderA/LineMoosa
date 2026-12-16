@@ -1161,7 +1161,8 @@
     $('#qEyebrow').textContent = q.eyebrow || '';
     const badge = $('#qBadge');
     badge.hidden = false;
-    badge.textContent = difficultyLabel(state.difficulty);
+    if (badge.tagName === 'SELECT') badge.value = state.difficulty;
+    else badge.textContent = difficultyLabel(state.difficulty);
 
     const body = $('#qBody');
     body.innerHTML = renderDisplay(q);
@@ -1311,7 +1312,6 @@
     state.index = 0;
     state.total = (state.mode === 'test' || state.mode === 'coach') ? (Number(Settings.get('testCount')) || 10) : (Number(Settings.get('length')) || 0);
     if (state.customIds && state.customIds.length) state.total = state.customIds.length;
-    if (state.mode !== 'coach') state.customIds = [];
     state.mistakes = [];
     state.correct = 0;
     state.answered = 0;
@@ -1666,8 +1666,8 @@
     modal.innerHTML = '<div class="study-modal__scrim" data-study-close></div>' +
       '<div class="study-modal__card"><div class="study-modal__head"><div>' +
       '<span class="eyebrow">' + esc(refLang(entry.section.title)) + '</span><h2>' + esc(title) + '</h2></div>' +
-      favoriteButton('ref', item.id) +
-      '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
+      '<div class="study-modal__actions">' + favoriteButton('ref', item.id) +
+      '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div></div>' +
       '<div class="study-modal__body">' +
       '<div class="ref-definition"><span>' + esc(I18n.t('study.definition', 'Определение')) + '</span><p>' + esc(definition) + '</p></div>' +
       '<p class="detail-text">' + esc(refLang(item.body)) + '</p>' + facts + links + quiz +
@@ -2356,8 +2356,8 @@
     let inner;
     if (kind === 'rock') {
       inner = '<div class="study-modal__head"><div><span class="eyebrow">' + esc(I18n.t('study.rock.eyebrow', 'горная порода')) + '</span><h2>' + esc(item.name) + '</h2></div>' +
-        favoriteButton('rock', item.id) +
-        '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
+        '<div class="study-modal__actions">' + favoriteButton('rock', item.id) +
+        '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div></div>' +
         '<div class="study-modal__body"><div class="rock-hero" style="--rock-color:' + esc(item.color) + '">' + rockHeroSVG(item) + '</div>' +
         '<div class="detail-grid">' +
         '<div><span>' + esc(I18n.t('study.type', 'Тип')) + '</span><strong>' + esc(item.type) + '</strong></div>' +
@@ -2384,8 +2384,8 @@
         if (sorted[i].hardness < item.hardness) { softer = sorted[i]; break; }
       }
       inner = '<div class="study-modal__head"><div><span class="eyebrow">' + esc(I18n.t('study.mineral.eyebrow', 'минерал · {group}', { group: item.group })) + '</span><h2>' + esc(item.name) + '</h2></div>' +
-        favoriteButton('mineral', item.id) +
-        '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div>' +
+        '<div class="study-modal__actions">' + favoriteButton('mineral', item.id) +
+        '<button class="icon-btn" type="button" data-study-close aria-label="' + esc(I18n.t('study.close', 'Закрыть')) + '">✕</button></div></div>' +
         '<div class="study-modal__body"><div class="detail-hero">' + gemBlock(item, false, true) +
         '<div class="detail-hero__meta"><span class="formula">' + esc(item.formula) + '</span>' +
         '<span class="hardness-big" style="--min-color:' + esc(item.color) + '">' + fmt(item.hardness) + '<small>' + esc(I18n.t('study.hardness', 'твёрдость')) + '</small></span>' +
@@ -2652,8 +2652,8 @@
     }
     closeStudyDetail();
     state.customIds = ids.slice(0, 60);
-    state.mode = 'coach';
-    Store.set(KEYS.mode, 'coach');
+    state.mode = 'test';
+    Store.set(KEYS.mode, 'test');
     updateModeChips();
     startRound(true);
   }
@@ -2879,6 +2879,15 @@
   }
 
   /* ---------------- события ---------------- */
+  function setupDifficultySelect() {
+    const badge = $('#qBadge');
+    if (!badge || badge.tagName !== 'SELECT') return;
+    badge.innerHTML = ['very-easy', 'easy', 'normal', 'hard', 'very-hard'].map(function (value) {
+      return '<option value="' + value + '">' + esc(difficultyLabel(value)) + '</option>';
+    }).join('');
+    badge.value = resolveDifficultyValue(Settings.get('difficulty') || 'normal');
+  }
+
   function setupQuickPop() {
     const timer = $('#quickTimer');
     const count = $('#quickCount');
@@ -2972,9 +2981,10 @@
       updateModeChips();
       Sound.click();
       if (mode.kind === 'study') {
+        if (modeId === 'search') state.studyTab = 'search';
         enterStudy();
-      } else if (modeId === 'test' || modeId === 'coach') {
-        if (modeId === 'coach') startRound(true); else enterTestSetup();
+      } else if (modeId === 'test') {
+        enterTestSetup();
       } else if (mode.kind === 'config') {
         enterGuessSetup();
       } else {
@@ -2991,18 +3001,12 @@
     });
 
     /* быстрый выбор сложности кликом по бейджу */
-    $('#qBadge').addEventListener('click', function () {
-      const values = ['very-easy', 'easy', 'normal', 'hard', 'very-hard'];
-      const current = resolveDifficultyValue(Settings.get('difficulty') || 'normal');
-      let index = values.indexOf(current);
-      if (index === -1) index = 2;
-      const next = values[(index + 1) % values.length];
+    $('#qBadge').addEventListener('change', function () {
+      const next = $('#qBadge').value;
       Settings.set('difficulty', next);
-      state.difficulty = next;
+      state.difficulty = resolveDifficultyValue(next);
       Sound.click();
       toast(I18n.t('difficulty.quick', 'Сложность: {v}', { v: difficultyLabel(next) }));
-      $('#qBadge').textContent = difficultyLabel(next);
-      if (state.roundActive) loadQuestion(true);
     });
 
     $('#timer').addEventListener('click', function () {
@@ -3585,6 +3589,7 @@
     buildModeChips();
     buildScale();
     buildSettingsForm();
+    setupDifficultySelect();
     renderStats();
     updateSoundButton();
     updateRealismButton();
@@ -3619,6 +3624,7 @@
     Sound.setVolume(Settings.get('volume'));
 
     setupQuickPop();
+    setupDifficultySelect();
     bindEvents();
     renderStats();
     startRound();
@@ -3634,7 +3640,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.6.1',
+    version: '1.6.2',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,
