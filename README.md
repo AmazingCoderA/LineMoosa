@@ -59,7 +59,7 @@ LineMoosa — визуальный тренажёр по минералогии 
 
 - На слабых телефонах и в мобильном Firefox автоматически включается lite-профиль: без `backdrop-filter`, тяжёлых теней и canvas-частиц; полный профиль на ПК не меняется.
 - Android debug APK собран локально: `android/app/build/outputs/apk/debug/app-debug.apk` (debug-сборка, для релиза нужна подпись).
-- Windows-сборки собраны локально: `dist/LineMoosa-1.6.0-x64-setup.exe` и `dist/LineMoosa-1.6.0-x64-portable.exe`.
+- Windows-сборки собраны локально: `dist/LineMoosa-1.6.1-x64-setup.exe` и `dist/LineMoosa-1.6.1-x64-portable.exe`.
 - Linux AppImage/deb и macOS dmg/zip собираются workflow `.github/workflows/desktop.yml` на соответствующих ОС.
 - План мобильной, Android- и десктопной оптимизации, календаря, стриков и экспорта: [`docs/PLAN-1.5.md`](docs/PLAN-1.5.md).
 
@@ -292,7 +292,7 @@ LineMoosa.use(function (app) {
 ## Публичный API
 
 ```js
-LineMoosa.version          // "1.6.0"
+LineMoosa.version          // "1.6.1"
 LineMoosa.themes           // ThemeKit
 LineMoosa.modes            // GameModes
 LineMoosa.settings         // Settings
