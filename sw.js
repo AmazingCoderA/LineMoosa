@@ -1,7 +1,7 @@
 /* LineMoosa offline cache */
 'use strict';
 
-const CACHE = 'linemoosa-1.8.1';
+const CACHE = 'linemoosa-1.8.2';
 const CORE = [
   './',
   'index.html',
@@ -64,12 +64,12 @@ self.addEventListener('fetch', function (event) {
       caches.open(CACHE).then(function (cache) { cache.put('index.html', copy); });
       return response;
     }).catch(function () {
-      return caches.match('index.html').then(function (cached) { return cached || caches.match('./'); });
+      return caches.match('index.html', { ignoreSearch: true }).then(function (cached) { return cached || caches.match('./'); });
     }));
     return;
   }
 
-  event.respondWith(caches.match(request).then(function (cached) {
+  event.respondWith(caches.match(request, { ignoreSearch: true }).then(function (cached) {
     if (cached) return cached;
     return fetch(request).then(function (response) {
       if (response && response.status === 200) {

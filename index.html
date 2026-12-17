@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#070b18" id="metaTheme">
 <meta name="description" content="Двуязычный тренажёр по минералогии: шкала Мооса, минералы, горные породы и девять режимов." data-i18n-content="meta.description">
 <title data-i18n="meta.title">LineMoosa — тренажёр шкалы Мооса</title>
-<link rel="stylesheet" href="css/styles.css?v=1.8.1">
+<link rel="stylesheet" href="css/styles.css?v=1.8.2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<script src="js/perf.js?v=1.8.1"></script>
+<script src="js/perf.js?v=1.8.2"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%232ee6a8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32,4 52,14 60,34 46,56 18,56 4,34 12,14' fill='url(%23g)'/%3E%3C/svg%3E">
 </head>
 <body data-bg="blobs" data-motion="full">
@@ -157,10 +157,11 @@
       <div class="quick-pop" id="quickPop" hidden>
         <div class="quick-pop__head"><strong data-i18n="quick.title">Быстрые настройки</strong><button type="button" id="quickClose" aria-label="Закрыть">✕</button></div>
         <label class="quick-field"><span data-i18n="quick.time">Время</span><select id="quickTimer" class="select"></select></label>
+        <label class="quick-field" id="quickCustomWrap" hidden><span data-i18n="quick.seconds">Секунды</span><input id="quickCustomTimer" class="select" type="number" min="1" max="300" step="1"></label>
         <label class="quick-field"><span data-i18n="quick.count">Вопросов</span><select id="quickCount" class="select"></select></label>
         <label class="quick-field"><span data-i18n="quick.options">Вариантов</span><select id="quickOptions" class="select"></select></label>
         <label class="quick-field"><span data-i18n="quick.difficulty">Сложность</span><select id="quickDifficulty" class="select"></select></label>
-        <label class="quick-field"><span data-i18n="quick.answer">Формат ответа</span><select id="quickAnswer" class="select"></select></label>
+        <label class="quick-field quick-field--wide"><span data-i18n="quick.answer">Формат ответа</span><select id="quickAnswer" class="select"></select></label>
         <p class="quick-pop__note" data-i18n="quick.note">Применяется к следующему вопросу или раунду.</p>
       </div>
 
@@ -326,7 +327,7 @@
         <h4 data-i18n="about.ext.title">Расширение</h4>
         <p data-i18n-html="about.ext.text">Темы, режимы и настройки регистрируются через <code>LineMoosa</code>. Добавьте свой JS-файл после <code>app.js</code> — и он появится в интерфейсе. Примеры — в <code>README.md</code> и <code>js/plugins/theme-pack.js</code>.</p>
       </div>
-      <p class="fineprint" id="aboutFineprint">LineMoosa v1.8.1 · 174 минерала, 65 горных пород · сделано с любовью к камням.</p>
+      <p class="fineprint" id="aboutFineprint">LineMoosa v1.8.2 · 174 минерала, 65 горных пород · сделано с любовью к камням.</p>
     </section>
   </div>
 </aside>
@@ -334,35 +335,35 @@
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=1.8.1"></script>
-<script src="js/data-extra.js?v=1.8.1"></script>
-<script src="js/rocks.js?v=1.8.1"></script>
-<script src="js/i18n-en-minerals-1.js?v=1.8.1"></script>
-<script src="js/i18n-en-minerals-2.js?v=1.8.1"></script>
-<script src="js/i18n-en-minerals-3.js?v=1.8.1"></script>
-<script src="js/i18n-en-minerals-4.js?v=1.8.1"></script>
-<script src="js/i18n-en-rocks-1.js?v=1.8.1"></script>
-<script src="js/i18n-en-rocks-2.js?v=1.8.1"></script>
-<script src="js/i18n-en-new.js?v=1.8.1"></script>
-<script src="js/storage-shim.js?v=1.8.1"></script>
-<script src="js/i18n.js?v=1.8.1"></script>
-<script src="js/themes.js?v=1.8.1"></script>
-<script src="js/settings.js?v=1.8.1"></script>
-<script src="js/modes.js?v=1.8.1"></script>
-<script src="js/mineral-facts.js?v=1.8.1"></script>
-<script src="js/ranks.js?v=1.8.1"></script>
-<script src="js/testbank-extra.js?v=1.8.1"></script>
-<script src="js/testbank-extra-2.js?v=1.8.1"></script>
-<script src="js/testbank-extra-3.js?v=1.8.1"></script>
-<script src="js/testbank-extra-4.js?v=1.8.1"></script>
-<script src="js/testbank-extra-5.js?v=1.8.1"></script>
-<script src="js/testbank.js?v=1.8.1"></script>
-<script src="js/reference.js?v=1.8.1"></script>
-<script src="js/reference-extra.js?v=1.8.1"></script>
-<script src="js/search.js?v=1.8.1"></script>
-<script src="js/plugins/theme-pack.js?v=1.8.1"></script>
-<script src="js/app.js?v=1.8.1"></script>
-<script src="js/profile.js?v=1.8.1"></script>
-<script src="js/offline.js?v=1.8.1"></script>
+<script src="js/data.js?v=1.8.2"></script>
+<script src="js/data-extra.js?v=1.8.2"></script>
+<script src="js/rocks.js?v=1.8.2"></script>
+<script src="js/i18n-en-minerals-1.js?v=1.8.2"></script>
+<script src="js/i18n-en-minerals-2.js?v=1.8.2"></script>
+<script src="js/i18n-en-minerals-3.js?v=1.8.2"></script>
+<script src="js/i18n-en-minerals-4.js?v=1.8.2"></script>
+<script src="js/i18n-en-rocks-1.js?v=1.8.2"></script>
+<script src="js/i18n-en-rocks-2.js?v=1.8.2"></script>
+<script src="js/i18n-en-new.js?v=1.8.2"></script>
+<script src="js/storage-shim.js?v=1.8.2"></script>
+<script src="js/i18n.js?v=1.8.2"></script>
+<script src="js/themes.js?v=1.8.2"></script>
+<script src="js/settings.js?v=1.8.2"></script>
+<script src="js/modes.js?v=1.8.2"></script>
+<script src="js/mineral-facts.js?v=1.8.2"></script>
+<script src="js/ranks.js?v=1.8.2"></script>
+<script src="js/testbank-extra.js?v=1.8.2"></script>
+<script src="js/testbank-extra-2.js?v=1.8.2"></script>
+<script src="js/testbank-extra-3.js?v=1.8.2"></script>
+<script src="js/testbank-extra-4.js?v=1.8.2"></script>
+<script src="js/testbank-extra-5.js?v=1.8.2"></script>
+<script src="js/testbank.js?v=1.8.2"></script>
+<script src="js/reference.js?v=1.8.2"></script>
+<script src="js/reference-extra.js?v=1.8.2"></script>
+<script src="js/search.js?v=1.8.2"></script>
+<script src="js/plugins/theme-pack.js?v=1.8.2"></script>
+<script src="js/app.js?v=1.8.2"></script>
+<script src="js/profile.js?v=1.8.2"></script>
+<script src="js/offline.js?v=1.8.2"></script>
 </body>
 </html>

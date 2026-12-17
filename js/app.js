@@ -157,6 +157,7 @@
     studyCompareB: 'diamond',
     customIds: [],
     mistakes: [],
+    topicStats: {},
     favorites: Store.get('linemoosa.favorites.v1', []),
     recent: Store.get('linemoosa.recent.v1', [])
   };
@@ -1314,6 +1315,7 @@
     state.total = (state.mode === 'test' || state.mode === 'coach') ? (Number(Settings.get('testCount')) || 10) : (Number(Settings.get('length')) || 0);
     if (state.customIds && state.customIds.length) state.total = state.customIds.length;
     state.mistakes = [];
+    state.topicStats = {};
     state.correct = 0;
     state.answered = 0;
     state.streak = 0;
@@ -2516,6 +2518,11 @@
     if (submitBtn) submitBtn.disabled = true;
 
     state.answered += 1;
+    if (state.current && state.current.topic && state.mode === 'test') {
+      const ts = state.topicStats[state.current.topic] || (state.topicStats[state.current.topic] = { answered: 0, correct: 0 });
+      ts.answered += 1;
+      if (isCorrect) ts.correct += 1;
+    }
 
     let points = 0;
     let xpGain = 0;
@@ -2727,6 +2734,13 @@
     const accuracy = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
     const mode = GameModes.get(state.mode);
     const mistakeCount = state.mistakes.length;
+    const topicRows = Object.keys(state.topicStats).map(function (key) {
+      const ts = state.topicStats[key];
+      const labels = (window.TestBankMeta && TestBankMeta.labels && TestBankMeta.labels[key]) || [key, key];
+      const pct = ts.answered ? Math.round((ts.correct / ts.answered) * 100) : 0;
+      return '<div class="topic-result"><span>' + esc(testPair(labels)) + '</span><strong>' + ts.correct + '/' + ts.answered + ' · ' + pct + '%</strong></div>';
+    }).join('');
+    const topicBlock = topicRows ? '<div class="results__topics"><h3>' + esc(I18n.t('end.byTopic', 'По темам')) + '</h3>' + topicRows + '</div>' : '';
     const verdict = accuracy === 100 ? I18n.t('end.perfect', 'Идеально!') :
       accuracy >= 85 ? I18n.t('end.almost', 'Почти идеально') :
       accuracy >= 65 ? I18n.t('end.good', 'Хороший темп') :
@@ -2755,6 +2769,7 @@
       '<div class="result-metric"><span>' + esc(I18n.t('end.streak', 'серия')) + '</span><strong>' + state.roundBest + '</strong></div>' +
       '<div class="result-metric"><span>' + esc(I18n.t('end.answers', 'ответы')) + '</span><strong>' + state.correct + '/' + state.answered + '</strong></div>' +
       '</div>' +
+      topicBlock +
       (mistakeCount ? '<div class="results__mistakes"><span>' + esc(I18n.t('corrector.result', 'Ошибок: {n}. Их можно разобрать и повторить.', { n: mistakeCount })) + '</span>' +
         '<div class="results__mistakes-actions">' +
         '<button class="soft-btn" type="button" data-mistakes-cards>' + esc(I18n.t('corrector.list', 'Разобрать ошибки')) + '</button>' +
@@ -2907,6 +2922,8 @@
 
   function setupQuickPop() {
     const timer = $('#quickTimer');
+    const customWrap = $('#quickCustomWrap');
+    const customInput = $('#quickCustomTimer');
     const count = $('#quickCount');
     const options = $('#quickOptions');
     const diff = $('#quickDifficulty');
@@ -2920,9 +2937,6 @@
       return '<option value="' + o.value + '">' + esc(I18n.settingOption(timerDef, o)) + '</option>';
     }).join('') : '';
     count.innerHTML = [5, 10, 15, 20, 30, 50, 100].map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('') + '<option value="0">∞</option>';
-    options.innerHTML = [0, 2, 3, 4, 5, 6].map(function (n) {
-      return '<option value="' + n + '">' + (n === 0 ? I18n.t('quick.auto', 'авто') : n) + '</option>';
-    }).join('');
     diff.innerHTML = diffDef ? diffDef.options.map(function (o) {
       return '<option value="' + o.value + '">' + esc(I18n.settingOption(diffDef, o)) + '</option>';
     }).join('') : '';
@@ -2930,12 +2944,26 @@
       return '<option value="' + o.value + '">' + esc(I18n.settingOption(answerDef, o)) + '</option>';
     }).join('') : '';
 
+    const fillOptions = function () {
+      const isTest = state.mode === 'test' || state.mode === 'coach';
+      const values = isTest ? [0, 2, 3, 4] : [0, 2, 3, 4, 5, 6];
+      const current = Number(Settings.get('optionCount')) || 0;
+      options.innerHTML = values.map(function (n) {
+        return '<option value="' + n + '">' + (n === 0 ? I18n.t('quick.auto', 'авто') : n) + '</option>';
+      }).join('');
+      options.value = String(values.indexOf(current) !== -1 ? current : (isTest ? 4 : 0));
+    };
+
     const sync = function () {
+      fillOptions();
       timer.value = String(Settings.get('timer'));
       count.value = String(state.mode === 'test' || state.mode === 'coach' ? (Settings.get('testCount') || 10) : (Settings.get('length') || 0));
-      options.value = String(Settings.get('optionCount') || 0);
       diff.value = String(Settings.get('difficulty') || 'normal');
       answer.value = String(Settings.get('answerMode') || 'options');
+      if (customWrap) {
+        customWrap.hidden = timer.value !== 'custom';
+        if (customInput) customInput.value = String(Number(Settings.get('timerCustom')) || 25);
+      }
     };
 
     const open = function () {
@@ -2957,9 +2985,26 @@
     const notify = function () { toast(I18n.t('quick.applied', 'Будет применено к следующему вопросу')); };
     timer.addEventListener('change', function () {
       Settings.set('timer', timer.value);
-      toast(timer.value ? I18n.t('timer.quick', 'Время: {n} с', { n: timer.value }) : I18n.t('timer.none', 'Без лимита времени'));
-      if (state.roundActive && !state.answeredFlag) startTimer();
+      if (timer.value === 'custom') {
+        if (customWrap) customWrap.hidden = false;
+        if (customInput) customInput.value = String(Number(Settings.get('timerCustom')) || 25);
+        toast(I18n.t('timer.custom', 'Своё время: {n} с', { n: Number(Settings.get('timerCustom')) || 25 }));
+      } else {
+        if (customWrap) customWrap.hidden = true;
+        toast(timer.value && timer.value !== 'custom' ? I18n.t('timer.quick', 'Время: {n} с', { n: timer.value }) : I18n.t('timer.none', 'Без лимита времени'));
+        if (state.roundActive && !state.answeredFlag) startTimer();
+      }
     });
+    if (customInput) {
+      customInput.addEventListener('change', function () {
+        const seconds = clamp(Number(customInput.value) || 25, 1, 300);
+        customInput.value = String(seconds);
+        Settings.set('timerCustom', seconds);
+        Settings.set('timer', 'custom');
+        toast(I18n.t('timer.custom', 'Своё время: {n} с', { n: seconds }));
+        if (state.roundActive && !state.answeredFlag) startTimer();
+      });
+    }
     count.addEventListener('change', function () {
       if (state.mode === 'test' || state.mode === 'coach') Settings.set('testCount', Number(count.value) || 10);
       else Settings.set('length', Number(count.value) || 0);
@@ -2975,7 +3020,7 @@
       const testMap = { 'very-easy': 'easy', 'easy': 'easy', 'normal': 'normal', 'hard': 'hard', 'very-hard': 'hard', 'random': 'normal' };
       Settings.set('testDifficulty', testMap[diff.value] || 'normal');
       state.difficulty = resolveDifficultyValue(diff.value);
-      $('#qBadge').textContent = difficultyLabel(state.difficulty);
+      setupDifficultySelect();
       notify();
     });
     answer.addEventListener('change', function () {
@@ -3722,7 +3767,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.8.1',
+    version: '1.8.2',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,

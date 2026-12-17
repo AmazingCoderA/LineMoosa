@@ -369,6 +369,8 @@
     'test.diff.olympiad': 'Olympiad',
     'timer.quick': 'Time: {n} s',
     'timer.none': 'No time limit',
+    'timer.custom': 'Custom time: {n} s',
+    'end.byTopic': 'By topic',
     'difficulty.quick': 'Difficulty: {v}',
     'quick.title': 'Quick settings',
     'quick.time': 'Time',
