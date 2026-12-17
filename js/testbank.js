@@ -542,7 +542,7 @@
       c: 0,
       e: ['Кварц (7) твёрже стекла (5,5), но мягче топаза (8).', 'Quartz (7) is harder than glass (5.5) but softer than topaz (8).']
     }
-  ].concat(window.TestBankExtra || []).concat(window.TestBankExtra2 || []).concat(window.TestBankExtra3 || []).concat(window.TestBankExtra4 || []);
+  ].concat(window.TestBankExtra || []).concat(window.TestBankExtra2 || []).concat(window.TestBankExtra3 || []).concat(window.TestBankExtra4 || []).concat(window.TestBankExtra5 || []);
 
   const TOPIC_LABELS = {
     theory: ['Теория', 'Theory'],
