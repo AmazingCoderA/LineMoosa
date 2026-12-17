@@ -71,7 +71,7 @@
     const options = uniqueNames(name, sameGroup.concat(mineralPool), 4, seq);
     if (options.length < 4) return;
     add({
-      topic: 'minerals', level: 2,
+      topic: 'minerals', level: 2, auto: true,
       q: [
         'Блеск: ' + luster[0] + '; черта: ' + streak[0] + '; твёрдость: ' + hardnessRu + '. Определите минерал.',
         'Lustre: ' + luster[1] + '; streak: ' + streak[1] + '; hardness: ' + hardnessEn + '. Identify the mineral.'
@@ -100,7 +100,7 @@
     const options = uniqueNames(name, sameType.concat(rockPool), 4, seq);
     if (options.length < 4) return;
     add({
-      topic: 'rocks', level: 2,
+      topic: 'rocks', level: 2, auto: true,
       q: [
         'Состав: ' + rock.composition + '. Текстура: ' + rock.texture + '. Происхождение: ' + rock.origin + '. Что это за порода?',
         'Composition: ' + rock.composition + '. Texture: ' + rock.texture + '. Origin: ' + rock.origin + '. Which rock is it?'

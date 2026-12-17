@@ -147,6 +147,14 @@
         { value: 4, label: '4' }
       ]
     },
+    {
+      key: 'testSource', label: 'Тест: источник вопросов', type: 'select', default: 'curated',
+      options: [
+        { value: 'curated', label: 'Проверенные вручную' },
+        { value: 'all', label: 'Все вопросы' },
+        { value: 'auto', label: 'Автотренировка' }
+      ]
+    },
 {
       key: 'guessPool', label: 'Пул «Угадая»', hint: 'сколько минералов участвует в раунде', type: 'select', default: 50,
       options: [

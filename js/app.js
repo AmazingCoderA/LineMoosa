@@ -1366,6 +1366,7 @@
       testTopic: Settings.get('testTopic') || 'mixed',
       testClass: Settings.get('testClass') || 'general',
       testDifficulty: Settings.get('testDifficulty') || 'normal',
+      testSource: Settings.get('testSource') || 'curated',
       customIds: state.customIds || [],
       index: state.index,
       answered: state.answered,
@@ -2214,7 +2215,10 @@
     const cls = Settings.get('testClass') || 'general';
     const count = Number(Settings.get('testCount')) || 10;
     const bankSize = (GameModes.get('test') || {}).bankSize || 0;
+    const curatedSize = window.TestBankMeta ? TestBankMeta.bank.filter(function (item) { return !item.auto; }).length : bankSize;
+    const autoSize = Math.max(0, bankSize - curatedSize);
     const testDiff = Settings.get('testDifficulty') || 'normal';
+    const testSource = Settings.get('testSource') || 'curated';
     const optionCount = Number(Settings.get('testOptionCount')) || 4;
     const timerDef = Settings.schema().find(function (d) { return d.key === 'timer'; });
     const answerDef = Settings.schema().find(function (d) { return d.key === 'answerMode'; });
@@ -2261,6 +2265,10 @@
       '<label class="config-field"><span>' + esc(I18n.t('test.options', 'Вариантов ответа')) + '</span><select class="select" data-test="testOptionCount">' +
       [2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (n === optionCount ? ' selected' : '') + '>' + n + '</option>'; }).join('') +
       '</select></label>' +
+      '<label class="config-field"><span>' + esc(I18n.t('test.source', 'Источник вопросов')) + '</span><select class="select" data-test="testSource">' +
+      [['curated', I18n.t('test.source.curated', 'Проверенные вручную')], ['all', I18n.t('test.source.all', 'Все вопросы')], ['auto', I18n.t('test.source.auto', 'Автотренировка')]].map(function (o) {
+        return '<option value="' + o[0] + '"' + (o[0] === testSource ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+      }).join('') + '</select></label>' +
       '<label class="config-field"><span>' + esc(I18n.t('test.time', 'Время на вопрос')) + '</span><select class="select" data-test="timer">' +
       (timerDef ? timerDef.options.map(function (o) {
         return '<option value="' + o.value + '"' + (String(o.value) === timerValue ? ' selected' : '') + '>' + esc(I18n.settingOption(timerDef, o)) + '</option>';
@@ -2271,7 +2279,7 @@
       }).join('') : '') + '</select></label>' +
       '</div>' +
       '<div class="guess-setup__actions"><button class="primary-btn" type="button" data-test-start>' + esc(I18n.t('test.start','Начать тест')) + '</button>' +
-      '<span class="fineprint">' + esc(I18n.t('test.note2','В базе {n} вопросов с пояснениями. Вопросы идут без повторов, пока не закончится выбранная тема.', { n: bankSize })) + '</span></div>' +
+      '<span class="fineprint">' + esc(I18n.t('test.note3','Проверенных: {curated}, автотренировка: {auto}. Вопросы идут без повторов, пока не закончится тема.', { curated: curatedSize, auto: autoSize })) + '</span></div>' +
       '</div>';
   }
 
@@ -3087,6 +3095,7 @@
         Settings.set('testTopic', 'olympiad');
         Settings.set('testCount', 20);
         Settings.set('testDifficulty', 'olympiad');
+        Settings.set('testSource', 'curated');
         state.customIds = [];
         state.mode = 'test';
         Store.set(KEYS.mode, 'test');
@@ -3713,7 +3722,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.8.0',
+    version: '1.8.1',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,

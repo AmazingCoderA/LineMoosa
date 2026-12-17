@@ -596,7 +596,7 @@
     return arr;
   }
 
-  function buildQueue(topic, cls, difficulty, rand) {
+  function buildQueue(topic, cls, difficulty, source, rand) {
     const max = levelMax(cls);
     const byDifficulty = {
       easy: [1],
@@ -605,10 +605,19 @@
       olympiad: [3]
     };
     const levels = byDifficulty[difficulty] || [1, 2, 3];
+    const sourceMode = source || 'curated';
     let pool = BANK.filter(function (item) {
+      if (sourceMode === 'curated' && item.auto) return false;
+      if (sourceMode === 'auto' && !item.auto) return false;
       return item.level <= max && levels.indexOf(item.level) !== -1 && matchesTopic(item, topic);
     });
-    if (!pool.length) pool = BANK.filter(function (item) { return item.level <= max && matchesTopic(item, topic); });
+    const bySource = function (item) {
+      if (sourceMode === 'auto') return !!item.auto;
+      if (sourceMode === 'curated') return !item.auto;
+      return true;
+    };
+    if (!pool.length) pool = BANK.filter(function (item) { return item.level <= max && matchesTopic(item, topic) && bySource(item); });
+    if (!pool.length) pool = BANK.filter(function (item) { return item.level <= max && bySource(item); });
     if (!pool.length) pool = BANK.filter(function (item) { return item.level <= max; });
     return shuffle(pool.slice(), rand);
   }
@@ -680,11 +689,12 @@
       const topic = ctx.testTopic || 'mixed';
       const cls = ctx.testClass || 'general';
       const difficulty = ctx.testDifficulty || 'normal';
+      const source = ctx.testSource || 'curated';
       const index = Number(ctx.index) || 1;
-      const key = topic + '|' + cls + '|' + difficulty;
+      const key = topic + '|' + cls + '|' + difficulty + '|' + source;
       if (roundKey !== key || index <= 1) {
         roundKey = key;
-        queue = buildQueue(topic, cls, difficulty, ctx.rand);
+        queue = buildQueue(topic, cls, difficulty, source, ctx.rand);
         cursor = 0;
       }
       if (queue.length && cursor < queue.length) {
