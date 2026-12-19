@@ -153,6 +153,8 @@
     olympMode: 'feed',
     olympIndex: 0,
     olympDeck: null,
+    geoEra: 'palaeozoic',
+    geoPeriod: 'cambrian',
     studyCompareA: 'talc',
     studyCompareB: 'diamond',
     customIds: [],
@@ -565,6 +567,10 @@
 
   let refPeekTimeout = null;
   let referenceIndexCache = null;
+  let mineralCardCache = { lang: '', map: {} };
+  let rockCardCache = { lang: '', map: {} };
+  let mineralHaystackCache = { lang: '', map: {} };
+  let rockHaystackCache = { lang: '', map: {} };
   let olympTouch = null;
 
   function hideRefPeek() {
@@ -1168,9 +1174,6 @@
 
     const body = $('#qBody');
     body.innerHTML = renderDisplay(q);
-    body.style.animation = 'none';
-    void body.offsetWidth; // перезапуск анимации появления
-    body.style.animation = '';
 
     renderOptions(q);
     syncHintButton();
@@ -1402,21 +1405,47 @@
 
   /* ---------------- обучение и справочник ---------------- */
   function mineralBookCard(m) {
-    return '<button class="book-card" type="button" data-study-mineral="' + esc(m.id) + '">' +
+    if (mineralCardCache.lang !== I18n.lang) mineralCardCache = { lang: I18n.lang, map: {} };
+    if (mineralCardCache.map[m.id]) return mineralCardCache.map[m.id];
+    const html = '<button class="book-card" type="button" data-study-mineral="' + esc(m.id) + '">' +
       '<span class="book-card__top"><strong>' + esc(m.name) + '</strong>' +
       '<span class="hardness-chip" style="--min-color:' + esc(m.color) + '">' + fmt(m.hardness) + '</span></span>' +
       '<span class="book-card__meta">' + esc(m.group) + ' · ' + esc(m.formula) + '</span>' +
       '<span class="book-card__desc">' + esc(m.description || m.fact || '') + '</span>' +
       '</button>';
+    mineralCardCache.map[m.id] = html;
+    return html;
   }
 
   function rockBookCard(r) {
-    return '<button class="book-card book-card--rock" type="button" data-study-rock="' + esc(r.id) + '" style="--rock-a:' + esc(r.color) + ';--rock-b:' + esc(shadeColor(r.color, 0.62)) + '">' +
+    if (rockCardCache.lang !== I18n.lang) rockCardCache = { lang: I18n.lang, map: {} };
+    if (rockCardCache.map[r.id]) return rockCardCache.map[r.id];
+    const html = '<button class="book-card book-card--rock" type="button" data-study-rock="' + esc(r.id) + '" style="--rock-a:' + esc(r.color) + ';--rock-b:' + esc(shadeColor(r.color, 0.62)) + '">' +
       '<span class="book-card__top"><strong>' + esc(r.name) + '</strong>' +
       '<span class="rock-type rock-type--' + esc(r.type) + '">' + esc(r.type) + '</span></span>' +
       '<span class="book-card__meta">' + esc(r.texture) + ' · ' + esc(r.composition) + '</span>' +
       '<span class="book-card__desc">' + esc(r.description) + '</span>' +
       '</button>';
+    rockCardCache.map[r.id] = html;
+    return html;
+  }
+
+  function mineralHaystack(m) {
+    if (mineralHaystackCache.lang !== I18n.lang) mineralHaystackCache = { lang: I18n.lang, map: {} };
+    if (mineralHaystackCache.map[m.id]) return mineralHaystackCache.map[m.id];
+    const facts = window.MineralFacts ? MineralFacts.get(m.id) : null;
+    const factText = facts ? Object.keys(facts).map(function (key) { return I18n.lang === 'en' ? facts[key][1] : facts[key][0]; }).join(' ') : '';
+    const haystack = [m.name, m.formula, m.group, m.description, m.where, m.use, m.fact, m.aliases, factText].join(' ').toLowerCase();
+    mineralHaystackCache.map[m.id] = haystack;
+    return haystack;
+  }
+
+  function rockHaystack(r) {
+    if (rockHaystackCache.lang !== I18n.lang) rockHaystackCache = { lang: I18n.lang, map: {} };
+    if (rockHaystackCache.map[r.id]) return rockHaystackCache.map[r.id];
+    const haystack = [r.name, r.type, r.composition, r.texture, r.description, r.origin, r.use, r.fact].join(' ').toLowerCase();
+    rockHaystackCache.map[r.id] = haystack;
+    return haystack;
   }
 
   function filteredMinerals() {
@@ -1426,10 +1455,7 @@
       if (state.studyScope === 'mohs' && m.quiz === false) return false;
       if (state.studyScope === 'outside' && m.quiz !== false) return false;
       if (!q) return true;
-      const facts = window.MineralFacts ? MineralFacts.get(m.id) : null;
-      const factText = facts ? Object.keys(facts).map(function (key) { return I18n.lang === 'en' ? facts[key][1] : facts[key][0]; }).join(' ') : '';
-      const haystack = [m.name, m.formula, m.group, m.description, m.where, m.use, m.fact, m.aliases, factText].join(' ').toLowerCase();
-      return haystack.indexOf(q) !== -1;
+      return mineralHaystack(m).indexOf(q) !== -1;
     });
     const sort = state.studySort || 'hardness';
     if (sort === 'name') list.sort(function (a, b) { return a.name.localeCompare(b.name, I18n.lang === 'en' ? 'en' : 'ru'); });
@@ -1445,8 +1471,7 @@
     const list = RockDB.all.filter(function (r) {
       if (state.studyRockType !== 'all' && r.type !== state.studyRockType) return false;
       if (!q) return true;
-      const haystack = [r.name, r.type, r.composition, r.texture, r.description, r.origin, r.use, r.fact].join(' ').toLowerCase();
-      return haystack.indexOf(q) !== -1;
+      return rockHaystack(r).indexOf(q) !== -1;
     });
     const sort = state.studyRockSort || 'popularity';
     if (sort === 'name') list.sort(function (a, b) { return a.name.localeCompare(b.name, I18n.lang === 'en' ? 'en' : 'ru'); });
@@ -1532,6 +1557,7 @@
       ['rocks', I18n.t('dock.tab.rocks', 'Породы')],
       ['categories', I18n.t('dock.tab.categories', 'Категории')],
       ['olymp', I18n.t('dock.tab.olymp', 'Олимп.')],
+      ['time', I18n.t('dock.tab.time', 'Время')],
       ['saved', I18n.t('dock.tab.saved', 'Моё')],
       ['search', I18n.t('dock.tab.search', 'Поиск')]
     ];
@@ -1567,6 +1593,7 @@
       ['rocks', I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })],
       ['categories', I18n.t('study.tab.categories', 'Категории')],
       ['olymp', I18n.t('study.tab.olymp', 'Олимпиада')],
+      ['time', I18n.t('study.tab.time', 'Время')],
       ['saved', I18n.t('study.tab.saved', 'Моё')],
       ['search', I18n.t('study.tab.search', 'Поиск')]
     ];
@@ -1741,6 +1768,87 @@
         return '<li><strong>' + esc(t.name) + '</strong><span>' + fmt(t.hardness) + ' · ' + esc(t.note) + '</span></li>';
       }).join('') + '</ul></div>' +
       '</div></div></div>';
+  }
+
+  const GEO_ERA_COLORS = {
+    archaean: '#f97316',
+    proterozoic: '#38bdf8',
+    palaeozoic: '#22c55e',
+    mesozoic: '#eab308',
+    cenozoic: '#a78bfa'
+  };
+
+  function activeGeoEra() {
+    const data = window.GeoScale;
+    if (!data) return null;
+    return data.eras.find(function (era) { return era.id === state.geoEra; }) || data.eras[0];
+  }
+
+  function geoScaleViewHtml() {
+    const data = window.GeoScale;
+    if (!data) {
+      return '<p class="study-count">' + esc(I18n.t('time.empty', 'Шкала временно недоступна.')) + '</p>';
+    }
+    const era = activeGeoEra();
+    const period = era.items.find(function (item) { return item.id === state.geoPeriod; }) || era.items[0];
+    const eraColor = GEO_ERA_COLORS[era.id] || 'var(--accent)';
+    const eraBar = data.eras.map(function (item) {
+      const color = GEO_ERA_COLORS[item.id] || 'var(--accent)';
+      const active = item.id === era.id;
+      return '<button type="button" class="geo-era' + (active ? ' is-active' : '') + '" data-geo-era="' + esc(item.id) + '"' +
+        ' style="--era-color:' + esc(color) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+        '<strong>' + esc(refLang(item.title)) + '</strong>' +
+        '<small>' + esc(refLang(item.range)) + '</small></button>';
+    }).join('');
+    const periodChips = era.items.map(function (item) {
+      const active = item.id === period.id;
+      return '<button type="button" class="geo-period' + (active ? ' is-active' : '') + '" data-geo-period="' + esc(item.id) + '"' +
+        ' aria-pressed="' + (active ? 'true' : 'false') + '">' +
+        '<strong>' + esc(refLang(item.title)) + '</strong>' +
+        '<small>' + esc(refLang(item.range)) + '</small></button>';
+    }).join('');
+    const events = (period.events || []).map(function (event) {
+      return '<li>' + esc(refLang(event)) + '</li>';
+    }).join('');
+    return '<div class="geo-bar" role="group" aria-label="' + esc(I18n.t('time.eras', 'Эры')) + '">' + eraBar + '</div>' +
+      '<div class="geo-periods" role="group" aria-label="' + esc(I18n.t('time.periods', 'Периоды')) + '">' + periodChips + '</div>' +
+      '<article class="geo-detail" style="--era-color:' + esc(eraColor) + '">' +
+      '<div class="geo-detail__head"><span class="eyebrow">' + esc(refLang(era.title)) + ' · ' + esc(refLang(era.range)) + '</span>' +
+      '<h3>' + esc(refLang(period.title)) + '</h3>' +
+      '<p class="geo-detail__range">' + esc(refLang(period.range)) + '</p></div>' +
+      '<p class="geo-detail__text">' + esc(refLang(period.text)) + '</p>' +
+      (events ? '<div class="geo-detail__block"><span class="geo-detail__label">' + esc(I18n.t('time.events', 'События')) + '</span><ul class="geo-events">' + events + '</ul></div>' : '') +
+      '<div class="geo-detail__grid">' +
+      '<div class="geo-detail__block"><span class="geo-detail__label">' + esc(I18n.t('time.rocks', 'Породы')) + '</span><p>' + esc(refLang(period.rocks)) + '</p></div>' +
+      '<div class="geo-detail__block"><span class="geo-detail__label">' + esc(I18n.t('time.minerals', 'Полезные ископаемые')) + '</span><p>' + esc(refLang(period.minerals)) + '</p></div>' +
+      '</div></article>';
+  }
+
+  function updateGeoScaleView() {
+    const wrap = $('#geoScaleWrap');
+    if (wrap) wrap.innerHTML = geoScaleViewHtml();
+  }
+
+  function studyTimeHtml() {
+    const data = window.GeoScale;
+    const mnemonics = data && data.mnemonics ? data.mnemonics.slice(0, 5) : [];
+    const mnemonicsHtml = mnemonics.length ? '<section class="geo-mnemonics">' +
+      '<div class="geo-section-head"><h3>' + esc(I18n.t('time.mnemonics.title', 'Запоминалки и скороговорки')) + '</h3>' +
+      '<span>' + esc(I18n.t('time.mnemonics.count', '5 штук')) + '</span></div>' +
+      '<div class="geo-mnemonic-grid">' + mnemonics.map(function (item, index) {
+        return '<article class="geo-mnemonic">' +
+          '<span class="geo-mnemonic__num">' + (index + 1) + '</span>' +
+          '<h4>' + esc(refLang(item.title)) + '</h4>' +
+          '<p class="geo-mnemonic__text">' + esc(refLang(item.text)) + '</p>' +
+          '<p class="geo-mnemonic__note">' + esc(refLang(item.note)) + '</p></article>';
+      }).join('') + '</div></section>' : '';
+    return studyTabsHtml('time') +
+      '<div class="study-pane geo-pane">' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('time.title', 'Стратиграфическая шкала')) + '</h2>' +
+      '<p>' + esc(I18n.t('time.lead', 'Нажмите на эру, затем на период — откроется краткая характеристика: время, события, породы и полезные ископаемые.')) + '</p></div>' +
+      '<div id="geoScaleWrap" class="geo-scale">' + geoScaleViewHtml() + '</div>' +
+      mnemonicsHtml +
+      '</div>';
   }
 
   function studyLibraryHtml() {
@@ -2126,17 +2234,15 @@
   function renderStudy() {
     const body = $('#qBody');
     if (!body) return;
-    if (['scale', 'library', 'rocks', 'categories', 'olymp', 'saved', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
+    if (['scale', 'library', 'rocks', 'categories', 'olymp', 'time', 'saved', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
     if (state.studyTab === 'library') body.innerHTML = studyLibraryHtml();
     else if (state.studyTab === 'rocks') body.innerHTML = studyRocksHtml();
     else if (state.studyTab === 'categories') body.innerHTML = studyCategoriesHtml();
     else if (state.studyTab === 'olymp') body.innerHTML = studyOlympHtml();
+    else if (state.studyTab === 'time') body.innerHTML = studyTimeHtml();
     else if (state.studyTab === 'saved') body.innerHTML = studySavedHtml();
     else if (state.studyTab === 'search') body.innerHTML = studySearchHtml();
     else body.innerHTML = studyScaleHtml();
-    body.style.animation = 'none';
-    void body.offsetWidth;
-    body.style.animation = '';
     renderMobileDock();
   }
 
@@ -2445,6 +2551,16 @@
     if (!modal) return;
     modal.remove();
     document.body.style.overflow = '';
+  }
+
+  let studyUpdateTimer = null;
+  let globalSearchTimer = null;
+  function scheduleStudyUpdate() {
+    if (studyUpdateTimer) clearTimeout(studyUpdateTimer);
+    studyUpdateTimer = setTimeout(function () {
+      studyUpdateTimer = null;
+      updateStudyLists();
+    }, 80);
   }
 
   function updateStudyLists() {
@@ -3136,6 +3252,32 @@
         renderStudy();
         return;
       }
+      const geoEra = event.target.closest('[data-geo-era]');
+      if (geoEra) {
+        const data = window.GeoScale;
+        const era = data && data.eras.find(function (item) { return item.id === geoEra.dataset.geoEra; });
+        if (era) {
+          state.geoEra = era.id;
+          state.geoPeriod = era.items[0].id;
+          Sound.click();
+          updateGeoScaleView();
+        }
+        return;
+      }
+      const geoPeriod = event.target.closest('[data-geo-period]');
+      if (geoPeriod) {
+        const data = window.GeoScale;
+        const era = data && data.eras.find(function (item) {
+          return item.items.some(function (entry) { return entry.id === geoPeriod.dataset.geoPeriod; });
+        });
+        if (era) {
+          state.geoEra = era.id;
+          state.geoPeriod = geoPeriod.dataset.geoPeriod;
+          Sound.click();
+          updateGeoScaleView();
+        }
+        return;
+      }
       if (event.target.closest('[data-olymp-start]')) {
         Settings.set('testTopic', 'olympiad');
         Settings.set('testCount', 20);
@@ -3271,13 +3413,17 @@
       const el = event.target;
       if (el.matches('[data-study-search]')) {
         state.studyQuery = el.value;
-        updateStudyLists();
+        scheduleStudyUpdate();
       } else if (el.matches('[data-study-rock-search]')) {
         state.studyRockQuery = el.value;
-        updateStudyLists();
+        scheduleStudyUpdate();
       } else if (el.matches('[data-global-search]')) {
         state.globalQuery = el.value;
-        updateSearchResults();
+        if (globalSearchTimer) clearTimeout(globalSearchTimer);
+        globalSearchTimer = setTimeout(function () {
+          globalSearchTimer = null;
+          updateSearchResults();
+        }, 80);
       }
     });
 
@@ -3767,7 +3913,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.8.2',
+    version: '1.8.3',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,

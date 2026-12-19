@@ -32,6 +32,8 @@ LineMoosa — визуальный тренажёр по минералогии 
 
 ### Учиться
 - шкала Мооса с карточками;
+- кликабельная стратиграфическая шкала: эры → периоды → события, породы и полезные ископаемые;
+- 5 скороговорок-запоминалок для эр, периодов и шкалы Мооса;
 - сравнение «кто кого царапает»;
 - книга всех 174 минералов с блеском, спайностью, плотностью и парагенезисом;
 - справочник 65 горных пород;
@@ -58,10 +60,10 @@ LineMoosa — визуальный тренажёр по минералогии 
 
 ## Производительность и приложения
 
-- На слабых телефонах и в мобильном Firefox автоматически включается lite-профиль: без `backdrop-filter`, тяжёлых теней и canvas-частиц; полный профиль на ПК не меняется.
+- Интерфейс оптимизирован для мгновенного отклика: статичный фон без «плавающих» blur-слоёв и полноэкранного зерна, без `backdrop-filter`, кэш карточек и поисковых индексов, debounce поиска, `content-visibility` для длинных списков; lite-профиль дополнительно отключает тени и canvas-частицы.
 - PWA: `manifest.webmanifest` + service worker. После первого открытия сайт работает офлайн, его можно установить на телефон/десктоп.
-- Android debug APK собран локально: `dist/LineMoosa-1.8.2-debug.apk` (debug-сборка, для релиза нужна подпись).
-- Windows-сборки собраны локально: `dist/LineMoosa-1.8.2-x64-setup.exe` и `dist/LineMoosa-1.8.2-x64-portable.exe`.
+- Android debug APK собран локально: `dist/LineMoosa-1.8.3-debug.apk` (debug-сборка, для релиза нужна подпись).
+- Windows-сборки собраны локально: `dist/LineMoosa-1.8.3-x64-setup.exe` и `dist/LineMoosa-1.8.3-x64-portable.exe`.
 - Linux AppImage/deb и macOS dmg/zip собираются workflow `.github/workflows/desktop.yml` на соответствующих ОС.
 - План мобильной, Android- и десктопной оптимизации, календаря, стриков и экспорта: [`docs/PLAN-1.5.md`](docs/PLAN-1.5.md).
 
@@ -294,7 +296,7 @@ LineMoosa.use(function (app) {
 ## Публичный API
 
 ```js
-LineMoosa.version          // "1.8.2"
+LineMoosa.version          // "1.8.3"
 LineMoosa.themes           // ThemeKit
 LineMoosa.modes            // GameModes
 LineMoosa.settings         // Settings
