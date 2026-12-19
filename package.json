@@ -3,7 +3,10 @@
   "version": "1.8.3",
   "private": true,
   "description": "LineMoosa — bilingual mineralogy trainer: Mohs scale, 174 minerals, 65 rocks, 9 modes, global search.",
-  "author": "AmazingCoderA",
+  "author": {
+    "name": "AmazingCoderA",
+    "email": "amazingcodera@users.noreply.github.com"
+  },
   "license": "MIT",
   "homepage": "https://amazingcodera.github.io/LineMoosa/",
   "repository": {
@@ -64,6 +67,7 @@
     },
     "linux": {
       "icon": "resources/icon.png",
+      "maintainer": "AmazingCoderA <amazingcodera@users.noreply.github.com>",
       "target": [
         "AppImage",
         "deb"
