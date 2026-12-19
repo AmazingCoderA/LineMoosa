@@ -27,7 +27,7 @@ jobs:
           java-version: '21'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install dependencies
         run: npm ci || npm install
@@ -46,6 +46,11 @@ jobs:
 
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Rename APK
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mv android/app/build/outputs/apk/debug/app-debug.apk "android/app/build/outputs/apk/debug/LineMoosa-${VERSION}-debug.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
