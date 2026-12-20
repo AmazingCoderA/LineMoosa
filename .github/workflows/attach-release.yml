@@ -1,0 +1,36 @@
+name: Attach desktop artifacts to release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Desktop builds workflow run ID
+        required: true
+      tag:
+        description: Release tag
+        required: true
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download Linux and macOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          pattern: linemoosa-desktop-{ubuntu,macos}-latest
+          path: artifacts
+          merge-multiple: true
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          ls -la artifacts
+          gh release upload "$TAG" artifacts/*.AppImage artifacts/*.deb artifacts/*.dmg artifacts/*.zip --clobber -R "${{ github.repository }}"
