@@ -155,6 +155,8 @@
     olympDeck: null,
     geoEra: 'palaeozoic',
     geoPeriod: 'cambrian',
+    earthMode: 'structure',
+    earthSelected: 'boundary:moho',
     studyCompareA: 'talc',
     studyCompareB: 'diamond',
     customIds: [],
@@ -1558,6 +1560,7 @@
       ['categories', I18n.t('dock.tab.categories', 'Категории')],
       ['olymp', I18n.t('dock.tab.olymp', 'Олимп.')],
       ['time', I18n.t('dock.tab.time', 'Время')],
+      ['earth', I18n.t('dock.tab.earth', 'Земля')],
       ['saved', I18n.t('dock.tab.saved', 'Моё')],
       ['search', I18n.t('dock.tab.search', 'Поиск')]
     ];
@@ -1594,6 +1597,7 @@
       ['categories', I18n.t('study.tab.categories', 'Категории')],
       ['olymp', I18n.t('study.tab.olymp', 'Олимпиада')],
       ['time', I18n.t('study.tab.time', 'Время')],
+      ['earth', I18n.t('study.tab.earth', 'Строение Земли')],
       ['saved', I18n.t('study.tab.saved', 'Моё')],
       ['search', I18n.t('study.tab.search', 'Поиск')]
     ];
@@ -1848,6 +1852,218 @@
       '<p>' + esc(I18n.t('time.lead', 'Нажмите на эру, затем на период — откроется краткая характеристика: время, события, породы и полезные ископаемые.')) + '</p></div>' +
       '<div id="geoScaleWrap" class="geo-scale">' + geoScaleViewHtml() + '</div>' +
       mnemonicsHtml +
+      '</div>';
+  }
+
+  function earthData() {
+    return window.EarthData || null;
+  }
+
+  function earthItemByKey(key) {
+    const data = earthData();
+    const parts = String(key || '').split(':');
+    if (!data || parts.length !== 2) return null;
+    if (parts[0] === 'layer') return data.layers.find(function (item) { return item.id === parts[1]; }) || null;
+    if (parts[0] === 'boundary') return data.boundaries.find(function (item) { return item.id === parts[1]; }) || null;
+    return null;
+  }
+
+  function earthCurrentItem() {
+    const data = earthData();
+    let item = earthItemByKey(state.earthSelected);
+    if (!item && data) {
+      item = data.boundaries[0] || data.layers[0] || null;
+      if (item) state.earthSelected = (data.boundaries.indexOf(item) !== -1 ? 'boundary:' : 'layer:') + item.id;
+    }
+    return item;
+  }
+
+  function earthModelSvg() {
+    const selected = state.earthSelected;
+    const selLayer = selected.indexOf('layer:') === 0 ? selected.slice(6) : '';
+    const selBoundary = selected.indexOf('boundary:') === 0 ? selected.slice(9) : '';
+    const layerActive = function (id) {
+      if (!selLayer) return false;
+      if (selLayer === id) return true;
+      if ((selLayer === 'lithosphere' || selLayer === 'asthenosphere') && id === 'upper-mantle') return true;
+      return false;
+    };
+    const callout = function (id, targetX, targetY, path, boxY, title, sub) {
+      const active = selBoundary === id;
+      return '<g class="earth-callout' + (active ? ' is-active' : '') + '" data-earth-select="boundary:' + esc(id) + '">' +
+        '<path d="' + path + '" fill="none" stroke="#fff7ed" stroke-opacity=".5" stroke-width="1.2" pointer-events="none"/>' +
+        '<circle cx="' + targetX + '" cy="' + targetY + '" r="4" fill="#fff7ed" pointer-events="none"/>' +
+        '<rect x="446" y="' + boxY + '" width="178" height="50" rx="11" fill="rgba(8,12,28,.86)" stroke="#fff7ed" stroke-opacity="' +
+        (active ? '.85' : '.28') + '" stroke-width="' + (active ? '1.8' : '1') + '"/>' +
+        '<text x="459" y="' + (boxY + 21) + '" class="earth-callout__title">' + esc(title) + '</text>' +
+        '<text x="459" y="' + (boxY + 38) + '" class="earth-callout__sub">' + esc(sub) + '</text>' +
+        '</g>';
+    };
+    return '<svg class="earth-model-svg" viewBox="0 0 640 450" role="img" aria-label="' +
+      esc(I18n.t('earth.model.aria', '3D-разрез Земли: кора, мантия, внешнее и внутреннее ядро, границы Мохоровичича, Гутенберга и Леманн')) + '">' +
+      '<defs>' +
+      '<radialGradient id="earthOcean" cx="32%" cy="26%" r="78%">' +
+      '<stop offset="0%" stop-color="#7dd3fc"/><stop offset="42%" stop-color="#2563eb"/><stop offset="100%" stop-color="#0b1b45"/>' +
+      '</radialGradient>' +
+      '<radialGradient id="earthInner" cx="36%" cy="32%" r="72%">' +
+      '<stop offset="0%" stop-color="#fffde7"/><stop offset="55%" stop-color="#fde047"/><stop offset="100%" stop-color="#f59e0b"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="earthUpperMantle" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#ea580c"/><stop offset="100%" stop-color="#9a3412"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="earthLowerMantle" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#6b1111"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="earthOuterCore" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f97316"/>' +
+      '</linearGradient>' +
+      '<clipPath id="earthGlobeClip"><circle cx="235" cy="225" r="170"/></clipPath>' +
+      '<clipPath id="earthWedge"><path d="M235 225 L379.2 134.9 A170 170 0 0 1 199.7 391.3 Z"/></clipPath>' +
+      '</defs>' +
+      '<ellipse cx="235" cy="411" rx="150" ry="17" fill="rgba(0,0,0,.28)"/>' +
+      '<circle cx="235" cy="225" r="170" fill="url(#earthOcean)" stroke="#0b1b45" stroke-width="2.5"/>' +
+      '<g clip-path="url(#earthGlobeClip)" opacity=".5">' +
+      '<path d="M105 148 C138 106 204 104 231 136 C219 162 190 173 169 201 C144 230 119 211 102 190 Z" fill="#34d399"/>' +
+      '<path d="M279 108 C312 103 347 129 336 160 C316 176 290 160 270 144 Z" fill="#34d399"/>' +
+      '<path d="M119 281 C151 265 191 281 201 311 C176 340 141 330 114 310 Z" fill="#22c55e"/>' +
+      '</g>' +
+      '<circle cx="235" cy="225" r="170" fill="none" stroke="#bfdbfe" stroke-opacity=".32" stroke-width="1.4"/>' +
+      '<g clip-path="url(#earthWedge)">' +
+      '<circle cx="235" cy="225" r="170" fill="#fbbf24" data-earth-select="layer:crust" class="earth-layer-hit' + (layerActive('crust') ? ' is-active' : '') + '"/>' +
+      '<circle cx="235" cy="225" r="167" fill="url(#earthUpperMantle)" data-earth-select="layer:upper-mantle" class="earth-layer-hit' + (layerActive('upper-mantle') ? ' is-active' : '') + '"/>' +
+      '<circle cx="235" cy="225" r="152" fill="url(#earthLowerMantle)" data-earth-select="layer:lower-mantle" class="earth-layer-hit' + (layerActive('lower-mantle') ? ' is-active' : '') + '"/>' +
+      '<circle cx="235" cy="225" r="92" fill="url(#earthOuterCore)" data-earth-select="layer:outer-core" class="earth-layer-hit' + (layerActive('outer-core') ? ' is-active' : '') + '"/>' +
+      '<circle cx="235" cy="225" r="38" fill="url(#earthInner)" data-earth-select="layer:inner-core" class="earth-layer-hit' + (layerActive('inner-core') ? ' is-active' : '') + '"/>' +
+      '<circle cx="235" cy="225" r="167" fill="none" stroke="#fff7ed" stroke-opacity=".8" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>' +
+      '<circle cx="235" cy="225" r="152" fill="none" stroke="#fdba74" stroke-opacity=".4" stroke-width="1.1" stroke-dasharray="3 4" pointer-events="none"/>' +
+      '<circle cx="235" cy="225" r="92" fill="none" stroke="#fff7ed" stroke-opacity=".85" stroke-width="1.6" stroke-dasharray="5 3" pointer-events="none"/>' +
+      '<circle cx="235" cy="225" r="38" fill="none" stroke="#fff7ed" stroke-opacity=".9" stroke-width="1.6" pointer-events="none"/>' +
+      '</g>' +
+      '<path d="M235 225 L379.2 134.9 A170 170 0 0 1 199.7 391.3 Z" fill="none" stroke="#fff7ed" stroke-opacity=".55" stroke-width="1.6" pointer-events="none"/>' +
+      '<text x="235" y="30" text-anchor="middle" class="earth-model-label">' + esc(I18n.t('earth.model.caption', '3D-разрез Земли')) + '</text>' +
+      callout('moho', 396, 182, 'M396 182 L432 182 L452 126', 96,
+        I18n.t('earth.labels.moho', 'Мохо'),
+        I18n.t('earth.labels.mohoSub', '5–70 км · кора/мантия')) +
+      callout('gutenberg', 315, 271, 'M315 271 L446 276', 251,
+        I18n.t('earth.labels.gutenberg', 'Гутенберга'),
+        I18n.t('earth.labels.gutenbergSub', '~2900 км · мантия/ядро')) +
+      callout('lehmann', 257, 256, 'M257 256 L418 382 L446 382', 357,
+        I18n.t('earth.labels.lehmann', 'Леманн'),
+        I18n.t('earth.labels.lehmannSub', '~5150 км · внешнее/внутреннее ядро')) +
+      '</svg>';
+  }
+
+  function earthDetailHtml() {
+    const item = earthCurrentItem();
+    if (!item) return '<p class="study-count">' + esc(I18n.t('earth.empty', 'Данные временно недоступны.')) + '</p>';
+    const isBoundary = state.earthSelected.indexOf('boundary:') === 0;
+    return '<article class="earth-detail" style="--earth-color:' + esc(item.color) + '">' +
+      '<span class="eyebrow">' + esc(isBoundary ? I18n.t('earth.kind.boundary', 'Граница') : I18n.t('earth.kind.layer', 'Оболочка')) + '</span>' +
+      '<h3>' + esc(refLang(item.title)) + '</h3>' +
+      '<p class="earth-detail__depth">' + esc(refLang(item.depth)) + '</p>' +
+      '<p class="earth-detail__text">' + esc(refLang(item.text)) + '</p>' +
+      '<div class="earth-detail__block"><span class="earth-detail__label">' + esc(I18n.t('earth.composition', 'Состав и строение')) + '</span>' +
+      '<p>' + esc(refLang(item.composition)) + '</p></div>' +
+      '<div class="earth-detail__block"><span class="earth-detail__label">' + esc(I18n.t('earth.memory', 'Запомнить')) + '</span>' +
+      '<p class="earth-detail__memory">' + esc(refLang(item.memory)) + '</p></div>' +
+      '<ul class="earth-facts">' + (item.facts || []).map(function (fact) { return '<li>' + esc(refLang(fact)) + '</li>'; }).join('') + '</ul>' +
+      '</article>';
+  }
+
+  function earthStructureHtml() {
+    const data = earthData();
+    if (!data) return '<p class="study-count">' + esc(I18n.t('earth.empty', 'Данные временно недоступны.')) + '</p>';
+    const layerButtons = data.layers.map(function (item) {
+      const key = 'layer:' + item.id;
+      const active = state.earthSelected === key;
+      return '<button type="button" class="earth-chip' + (active ? ' is-active' : '') + '" data-earth-select="' + esc(key) + '"' +
+        ' style="--earth-color:' + esc(item.color) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+        '<i aria-hidden="true"></i><strong>' + esc(refLang(item.title)) + '</strong><small>' + esc(refLang(item.short)) + '</small></button>';
+    }).join('');
+    const boundaryButtons = data.boundaries.map(function (item) {
+      const key = 'boundary:' + item.id;
+      const active = state.earthSelected === key;
+      return '<button type="button" class="earth-chip earth-chip--boundary' + (active ? ' is-active' : '') + '" data-earth-select="' + esc(key) + '"' +
+        ' style="--earth-color:' + esc(item.color) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+        '<i aria-hidden="true"></i><strong>' + esc(refLang(item.title)) + '</strong><small>' + esc(refLang(item.short)) + '</small></button>';
+    }).join('');
+    return '<div class="earth-layout">' +
+      '<section class="earth-model-card">' +
+      '<div class="earth-model-head"><span class="eyebrow">' + esc(I18n.t('earth.model.eyebrow', '3D-разрез')) + '</span>' +
+      '<h3>' + esc(I18n.t('earth.model.title', 'Внутри Земли')) + '</h3>' +
+      '<p>' + esc(I18n.t('earth.model.hint', 'Нажмите на слой на модели, подпись границы или карточку ниже — описание обновится.')) + '</p></div>' +
+      '<div class="earth-model-scroll">' + earthModelSvg() + '</div>' +
+      '<div class="earth-legend"><h4>' + esc(I18n.t('earth.layers', 'Оболочки')) + '</h4>' +
+      '<div class="earth-chip-grid">' + layerButtons + '</div></div>' +
+      '</section>' +
+      '<aside class="earth-side">' +
+      '<div class="earth-picker"><h4>' + esc(I18n.t('earth.boundaries', 'Границы и разделы')) + '</h4>' +
+      '<div class="earth-chip-grid earth-chip-grid--bounds">' + boundaryButtons + '</div></div>' +
+      earthDetailHtml() +
+      '</aside></div>';
+  }
+
+  function earthDepositsHtml() {
+    const data = earthData();
+    if (!data || !data.deposits) return '<p class="study-count">' + esc(I18n.t('earth.empty', 'Данные временно недоступны.')) + '</p>';
+    const dep = data.deposits;
+    const terms = dep.terms.map(function (item) {
+      return '<div class="deposit-term"><strong>' + esc(refLang(item.title)) + '</strong><p>' + esc(refLang(item.text)) + '</p></div>';
+    }).join('');
+    const types = dep.types.map(function (item, index) {
+      return '<article class="deposit-card" style="--deposit-color:' + esc(item.color) + '">' +
+        '<div class="deposit-card__head"><span class="deposit-card__num">' + (index + 1) + '</span>' +
+        '<h4>' + esc(refLang(item.title)) + '</h4></div>' +
+        '<p class="deposit-card__short">' + esc(refLang(item.short)) + '</p>' +
+        '<p class="deposit-card__row"><span>' + esc(I18n.t('deposits.formation', 'Как образуется')) + ':</span> ' + esc(refLang(item.formation)) + '</p>' +
+        '<p class="deposit-card__row"><span>' + esc(I18n.t('deposits.examples', 'Примеры')) + ':</span> ' + esc(refLang(item.examples)) + '</p>' +
+        '</article>';
+    }).join('');
+    const resources = dep.resources.map(function (item) {
+      return '<article class="deposit-resource"><h4>' + esc(refLang(item.name)) + '</h4>' +
+        '<p><span>' + esc(I18n.t('deposits.types', 'Типы месторождений')) + ':</span> ' + esc(refLang(item.types)) + '</p>' +
+        '<p><span>' + esc(I18n.t('deposits.examplesLabel', 'Примеры')) + ':</span> ' + esc(refLang(item.examples)) + '</p></article>';
+    }).join('');
+    return '<div class="deposit-pane">' +
+      '<section class="deposit-def"><span class="eyebrow">' + esc(I18n.t('deposits.eyebrow', 'Полезные ископаемые')) + '</span>' +
+      '<h3>' + esc(I18n.t('deposits.definitionTitle', 'Что такое месторождение')) + '</h3>' +
+      '<p>' + esc(refLang(dep.definition)) + '</p>' +
+      '<div class="deposit-terms">' + terms + '</div></section>' +
+      '<section class="deposit-section"><div class="geo-section-head"><h3>' + esc(I18n.t('deposits.typesTitle', 'Генетические типы месторождений')) + '</h3>' +
+      '<span>' + esc(I18n.t('deposits.typesCount', '8 типов')) + '</span></div>' +
+      '<div class="deposit-grid">' + types + '</div></section>' +
+      '<section class="deposit-section"><div class="geo-section-head"><h3>' + esc(I18n.t('deposits.resourcesTitle', 'Что и где искать')) + '</h3>' +
+      '<span>' + esc(I18n.t('deposits.resourcesCount', '12 ресурсов')) + '</span></div>' +
+      '<div class="deposit-resources">' + resources + '</div></section>' +
+      '</div>';
+  }
+
+  function earthBodyHtml() {
+    return state.earthMode === 'deposits' ? earthDepositsHtml() : earthStructureHtml();
+  }
+
+  function refreshEarthBody() {
+    const body = $('#earthBody');
+    if (body) body.innerHTML = earthBodyHtml();
+    $$('[data-earth-mode]').forEach(function (button) {
+      const active = button.dataset.earthMode === state.earthMode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function studyEarthHtml() {
+    return studyTabsHtml('earth') +
+      '<div class="study-pane earth-pane">' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('earth.title', 'Строение Земли')) + '</h2>' +
+      '<p>' + esc(I18n.t('earth.lead', 'Наглядный 3D-разрез Земли: оболочки, границы Мохоровичича, Гутенберга и Леманн, а также месторождения полезных ископаемых.')) + '</p></div>' +
+      '<div class="earth-mode-switch" role="tablist">' +
+      '<button type="button" class="study-tab' + (state.earthMode === 'structure' ? ' is-active' : '') + '" data-earth-mode="structure" aria-pressed="' +
+      (state.earthMode === 'structure' ? 'true' : 'false') + '">' + esc(I18n.t('earth.mode.structure', 'Строение Земли')) + '</button>' +
+      '<button type="button" class="study-tab' + (state.earthMode === 'deposits' ? ' is-active' : '') + '" data-earth-mode="deposits" aria-pressed="' +
+      (state.earthMode === 'deposits' ? 'true' : 'false') + '">' + esc(I18n.t('earth.mode.deposits', 'Месторождения')) + '</button>' +
+      '</div>' +
+      '<div id="earthBody">' + earthBodyHtml() + '</div>' +
       '</div>';
   }
 
@@ -2234,12 +2450,13 @@
   function renderStudy() {
     const body = $('#qBody');
     if (!body) return;
-    if (['scale', 'library', 'rocks', 'categories', 'olymp', 'time', 'saved', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
+    if (['scale', 'library', 'rocks', 'categories', 'olymp', 'time', 'earth', 'saved', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
     if (state.studyTab === 'library') body.innerHTML = studyLibraryHtml();
     else if (state.studyTab === 'rocks') body.innerHTML = studyRocksHtml();
     else if (state.studyTab === 'categories') body.innerHTML = studyCategoriesHtml();
     else if (state.studyTab === 'olymp') body.innerHTML = studyOlympHtml();
     else if (state.studyTab === 'time') body.innerHTML = studyTimeHtml();
+    else if (state.studyTab === 'earth') body.innerHTML = studyEarthHtml();
     else if (state.studyTab === 'saved') body.innerHTML = studySavedHtml();
     else if (state.studyTab === 'search') body.innerHTML = studySearchHtml();
     else body.innerHTML = studyScaleHtml();
@@ -3278,6 +3495,21 @@
         }
         return;
       }
+      const earthMode = event.target.closest('[data-earth-mode]');
+      if (earthMode) {
+        state.earthMode = earthMode.dataset.earthMode === 'deposits' ? 'deposits' : 'structure';
+        Sound.click();
+        refreshEarthBody();
+        return;
+      }
+      const earthSelect = event.target.closest('[data-earth-select]');
+      if (earthSelect) {
+        state.earthSelected = earthSelect.dataset.earthSelect;
+        state.earthMode = 'structure';
+        Sound.click();
+        refreshEarthBody();
+        return;
+      }
       if (event.target.closest('[data-olymp-start]')) {
         Settings.set('testTopic', 'olympiad');
         Settings.set('testCount', 20);
@@ -3913,7 +4145,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.8.3',
+    version: '1.8.4',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,

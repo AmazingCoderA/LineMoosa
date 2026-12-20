@@ -1,7 +1,7 @@
 /* LineMoosa offline cache */
 'use strict';
 
-const CACHE = 'linemoosa-1.8.3';
+const CACHE = 'linemoosa-1.8.4';
 const CORE = [
   './',
   'index.html',
@@ -32,10 +32,13 @@ const CORE = [
   'js/testbank-extra-3.js',
   'js/testbank-extra-4.js',
   'js/testbank-extra-5.js',
+  'js/testbank-extra-6.js',
   'js/testbank.js',
   'js/reference.js',
   'js/reference-extra.js',
+  'js/reference-earth.js',
   'js/geoscale.js',
+  'js/earth-data.js',
   'js/search.js',
   'js/plugins/theme-pack.js',
   'js/app.js',

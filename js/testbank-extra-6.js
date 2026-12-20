@@ -1,0 +1,165 @@
+/* ============================================================
+   LineMoosa · тесты: строение Земли, границы и месторождения
+   ============================================================ */
+(function () {
+  'use strict';
+
+  window.TestBankExtra6 = [
+    {
+      id: 'x6e1', topic: 'geology', level: 1,
+      q: ['Что разделяет граница Мохоровичича?', 'What does the Mohorovičić discontinuity separate?'],
+      o: [
+        ['Мантию и внешнее ядро', 'Mantle and outer core'],
+        ['Земную кору и мантию', 'Crust and mantle'],
+        ['Внешнее и внутреннее ядро', 'Outer and inner core'],
+        ['Литосферу и астеносферу', 'Lithosphere and asthenosphere']
+      ],
+      c: 1,
+      e: ['Граница Мохоровичича (Мохо) — нижняя граница земной коры, ниже неё начинается мантия.', 'The Mohorovičić (Moho) discontinuity is the base of the crust; the mantle begins below it.']
+    },
+    {
+      id: 'x6e2', topic: 'geology', level: 1,
+      q: ['На какой глубине залегает граница Мохоровичича под океанами?', 'At what depth does the Moho lie beneath the oceans?'],
+      o: [
+        ['5–10 км', '5–10 km'],
+        ['30–70 км', '30–70 km'],
+        ['2900 км', '2900 km'],
+        ['5150 км', '5150 km']
+      ],
+      c: 0,
+      e: ['Океаническая кора тонкая: под океанами Мохо залегает на 5–10 км, под континентами — на 30–70 км.', 'Oceanic crust is thin: the Moho lies at 5–10 km beneath oceans and 30–70 km beneath continents.']
+    },
+    {
+      id: 'x6e3', topic: 'geology', level: 1,
+      q: ['Кто открыл границу Мохоровичича в 1909 году?', 'Who discovered the Mohorovičić discontinuity in 1909?'],
+      o: [
+        ['Бено Гутенберг', 'Beno Gutenberg'],
+        ['Инге Леманн', 'Inge Lehmann'],
+        ['Андрия Мохоровичич', 'Andrija Mohorovičić'],
+        ['Альфред Вегенер', 'Alfred Wegener']
+      ],
+      c: 2,
+      e: ['Андрия Мохоровичич установил границу по записям землетрясения в долине Купы (Хорватия).', 'Andrija Mohorovičić identified it from records of the Kupa valley earthquake (Croatia).']
+    },
+    {
+      id: 'x6e4', topic: 'geology', level: 1,
+      q: ['На какой глубине находится граница Гутенберга?', 'At what depth is the Gutenberg discontinuity?'],
+      o: [
+        ['Около 660 км', 'About 660 km'],
+        ['Около 2900 км', 'About 2900 km'],
+        ['Около 410 км', 'About 410 km'],
+        ['Около 5150 км', 'About 5150 km']
+      ],
+      c: 1,
+      e: ['Граница Гутенберга на глубине около 2900 км разделяет мантию и внешнее ядро.', 'The Gutenberg discontinuity at about 2900 km separates the mantle and outer core.']
+    },
+    {
+      id: 'x6e5', topic: 'geology', level: 2,
+      q: ['Через какую оболочку Земли не проходят поперечные S-волны?', 'Which layer of the Earth do shear S-waves fail to pass through?'],
+      o: [
+        ['Внутреннее ядро', 'Inner core'],
+        ['Нижнюю мантию', 'Lower mantle'],
+        ['Внешнее ядро', 'Outer core'],
+        ['Земную кору', 'Crust']
+      ],
+      c: 2,
+      e: ['S-волны не распространяются в жидкой среде, поэтому они исчезают за границей Гутенберга — внешнее ядро жидкое.', 'S-waves cannot propagate through liquids, so they disappear beyond the Gutenberg discontinuity — the outer core is liquid.']
+    },
+    {
+      id: 'x6e6', topic: 'geology', level: 2,
+      q: ['Что разделяет граница Леманн на глубине около 5150 км?', 'What does the Lehmann discontinuity at about 5150 km separate?'],
+      o: [
+        ['Внешнее и внутреннее ядро', 'Outer and inner core'],
+        ['Кору и мантию', 'Crust and mantle'],
+        ['Верхнюю и нижнюю мантию', 'Upper and lower mantle'],
+        ['Мантию и внешнее ядро', 'Mantle and outer core']
+      ],
+      c: 0,
+      e: ['Граница Леманн, открытая Инге Леманн в 1936 году, разделяет жидкое внешнее и твёрдое внутреннее ядро.', 'The Lehmann discontinuity, discovered by Inge Lehmann in 1936, separates the liquid outer core from the solid inner core.']
+    },
+    {
+      id: 'x6e7', topic: 'geology', level: 1,
+      q: ['Что такое астеносфера?', 'What is the asthenosphere?'],
+      o: [
+        ['Твёрдый слой земной коры', 'A rigid layer of the crust'],
+        ['Пластичный частично подплавленный слой верхней мантии', 'A plastic, partially molten layer of the upper mantle'],
+        ['Жидкое железо-никелевое ядро', 'Liquid iron–nickel core'],
+        ['Слой осадочных пород на дне океана', 'A layer of ocean-floor sediments']
+      ],
+      c: 1,
+      e: ['Астеносфера — пластичный слой верхней мантии под литосферой; по ней скользят литосферные плиты.', 'The asthenosphere is the plastic upper-mantle layer beneath the lithosphere over which plates slide.']
+    },
+    {
+      id: 'x6e8', topic: 'geology', level: 1,
+      q: ['Что называют месторождением полезного ископаемого?', 'What is a mineral deposit?'],
+      o: [
+        ['Природное скопление, пригодное для промышленной разработки', 'A natural accumulation viable for industrial mining'],
+        ['Любую горную породу на поверхности', 'Any rock on the surface'],
+        ['Музейную коллекцию минералов', 'A museum mineral collection'],
+        ['Пустую горную выработку', 'An empty mine working']
+      ],
+      c: 0,
+      e: ['Месторождение — природное скопление минерального вещества, которое по качеству, запасам и залеганию пригодно для промышленной разработки.', 'A deposit is a natural accumulation of mineral material that is economically viable to mine in terms of grade, reserves and occurrence.']
+    },
+    {
+      id: 'x6e9', topic: 'geology', level: 2,
+      q: ['К какому генетическому типу относятся алмазы в кимберлитах?', 'To which genetic type do diamonds in kimberlites belong?'],
+      o: [
+        ['Осадочные', 'Sedimentary'],
+        ['Гидротермальные', 'Hydrothermal'],
+        ['Магматические', 'Magmatic'],
+        ['Россыпные', 'Placer']
+      ],
+      c: 2,
+      e: ['Кимберлиты — магматические породы, поэтому алмазы в них образуют магматические месторождения.', 'Kimberlites are igneous rocks, so diamonds hosted in them form magmatic deposits.']
+    },
+    {
+      id: 'x6e10', topic: 'geology', level: 2,
+      q: ['Россыпное золото в речных отложениях — это какой тип месторождения?', 'Placer gold in river sediments is which type of deposit?'],
+      o: [
+        ['Скарновый', 'Skarn'],
+        ['Россыпной', 'Placer'],
+        ['Пегматитовый', 'Pegmatitic'],
+        ['Метаморфический', 'Metamorphic']
+      ],
+      c: 1,
+      e: ['Россыпи — механические скопления тяжёлых устойчивых минералов (золота, платины, алмазов) в рыхлых отложениях.', 'Placers are mechanical concentrations of heavy durable minerals (gold, platinum, diamonds) in loose sediments.']
+    },
+    {
+      id: 'x6e11', topic: 'geology', level: 1,
+      q: ['Нефть, газ, уголь и каменная соль — месторождения какого типа?', 'Oil, gas, coal and rock salt are deposits of which type?'],
+      o: [
+        ['Осадочные', 'Sedimentary'],
+        ['Магматические', 'Magmatic'],
+        ['Скарновые', 'Skarn'],
+        ['Пегматитовые', 'Pegmatitic']
+      ],
+      c: 0,
+      e: ['Нефть, газ, уголь и соли образуют осадочные и стратиформные месторождения в осадочных бассейнах.', 'Oil, gas, coal and salts form sedimentary and stratiform deposits in sedimentary basins.']
+    },
+    {
+      id: 'x6e12', topic: 'geology', level: 2,
+      q: ['Латеритные бокситы образуются в месторождениях какого типа?', 'Lateritic bauxites form in which type of deposit?'],
+      o: [
+        ['Гидротермальных', 'Hydrothermal'],
+        ['Россыпных', 'Placer'],
+        ['Пегматитовых', 'Pegmatitic'],
+        ['Кор выветривания', 'Weathering deposits']
+      ],
+      c: 3,
+      e: ['Бокситы латеритного типа — остаточные месторождения коры выветривания влажных тропиков.', 'Lateritic bauxites are residual weathering-crust deposits of humid tropics.']
+    },
+    {
+      id: 'x6e13', topic: 'geology', level: 2,
+      q: ['С чем связаны сейсмические границы 410 и 660 км в мантии?', 'What causes the 410 and 660 km seismic discontinuities in the mantle?'],
+      o: [
+        ['С исчезновением S-волн', 'With the disappearance of S-waves'],
+        ['С фазовыми переходами оливина и рингвудита', 'With phase transitions of olivine and ringwoodite'],
+        ['С границей кора–мантия', 'With the crust–mantle boundary'],
+        ['С переходом во внешнее ядро', 'With the transition to the outer core']
+      ],
+      c: 1,
+      e: ['На 410 км оливин переходит в вадслеит, на 660 км рингвудит распадается на бриджманит и ферропериклаз.', 'At 410 km olivine transforms into wadsleyite; at 660 km ringwoodite breaks down into bridgmanite and ferropericlase.']
+    }
+  ];
+})();
