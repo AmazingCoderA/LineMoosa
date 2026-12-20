@@ -1,7 +1,7 @@
 /* LineMoosa offline cache */
 'use strict';
 
-const CACHE = 'linemoosa-1.8.4';
+const CACHE = 'linemoosa-1.8.5';
 const CORE = [
   './',
   'index.html',

@@ -84,6 +84,14 @@
       key: 'mineralRealism', label: 'Реалистичность камня', hint: '0 — схема, 100 — детальный кристалл', type: 'range',
       min: 0, max: 100, step: 5, default: 70, suffix: '%'
     },
+    {
+      key: 'earthRealism', label: 'Реалистичность модели Земли', hint: 'схема, баланс или реалистичный глобус', type: 'select', default: 'balanced',
+      options: [
+        { value: 'schematic', label: 'Схема' },
+        { value: 'balanced', label: 'Баланс' },
+        { value: 'realistic', label: 'Реализм' }
+      ]
+    },
     { key: 'hideMineralImage', label: 'Скрывать камень', hint: 'в вопросах не показывать изображение минерала', type: 'toggle', default: false },
         {
       key: 'answerMode', label: 'Формат ответа', hint: 'варианты или ввод названия вручную', type: 'select', default: 'options',

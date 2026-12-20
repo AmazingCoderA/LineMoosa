@@ -62,6 +62,20 @@
         testTopic: 'geology'
       },
       {
+        id: 'geoid',
+        title: ['Геоид и форма Земли', 'Geoid and Earth’s shape'],
+        short: ['Земля — не идеальный шар, а геоид: поверхность равного потенциала силы тяжести.', 'Earth is not a perfect sphere but a geoid: an equipotential surface of gravity.'],
+        definition: ['Геоид — воображаемая поверхность равного гравитационного потенциала, совпадающая со средним уровнем Мирового океана и продолженная под материки.', 'The geoid is an imaginary equipotential surface of Earth’s gravity that coincides with mean sea level and extends beneath the continents.'],
+        body: ['Почему Земля не шар: из-за вращения возникает центробежная сила, поэтому экватор вздувается, а полюса сплющиваются. Экваториальный радиус — 6378,1 км, полярный — 6356,8 км, разница около 21,4 км, сжатие ≈1/298,257. Из-за неоднородного распределения масс в коре и мантии геоид отклоняется от референц-эллипсоида WGS 84 примерно на ±100 м. Термин «геоид» ввёл Иоганн Бенедикт Листинг в 1873 году. Для карт и GPS используют эллипсоид, для высот — геоид (ортометрические высоты) или квазигеоид над сушей; современные модели геоида — EGM2008 и EGM2020.', 'Why Earth is not a sphere: rotation produces centrifugal force, so the equator bulges and the poles flatten. The equatorial radius is 6378.1 km and the polar radius 6356.8 km, a difference of about 21.4 km; flattening is ≈1/298.257. Because mass is unevenly distributed in the crust and mantle, the geoid deviates from the WGS 84 reference ellipsoid by about ±100 m. The term “geoid” was introduced by Johann Benedict Listing in 1873. Maps and GPS use the ellipsoid; heights use the geoid (orthometric heights) or the quasigeoid over land. Modern geoid models include EGM2008 and EGM2020.'],
+        facts: [
+          ['Экваториальный радиус 6378,1 км, полярный 6356,8 км — разница ≈21,4 км.', 'Equatorial radius 6378.1 km, polar radius 6356.8 km — a difference of ≈21.4 km.'],
+          ['Сжатие Земли ≈1/298,257 из-за вращения.', 'Earth’s flattening is ≈1/298.257 due to rotation.'],
+          ['Геоид отклоняется от эллипсоида примерно на ±100 м.', 'The geoid deviates from the ellipsoid by about ±100 m.'],
+          ['Геоид — эквипотенциальная поверхность, а не физическая поверхность суши.', 'The geoid is an equipotential surface, not the physical land surface.']
+        ],
+        testTopic: 'geology'
+      },
+      {
         id: 'deposit',
         title: ['Месторождение полезного ископаемого', 'Mineral deposit'],
         short: ['Скопление минерального вещества, пригодное для промышленной разработки.', 'An accumulation of mineral material viable for industrial mining.'],

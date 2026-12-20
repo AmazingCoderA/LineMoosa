@@ -279,6 +279,28 @@
         memory: ['Леманн — «скорлупа» твёрдого ядра внутри жидкого, 5150 км.', 'Lehmann is the “shell” of the solid inner core inside the liquid one, 5150 km.']
       }
     ],
+    geoid: {
+      id: 'geoid',
+      title: ['Геоид и форма Земли', 'Geoid and Earth’s shape'],
+      depth: ['Экваториальный радиус 6378,1 км · полярный 6356,8 км · разница ≈21,4 км', 'Equatorial radius 6378.1 km · polar radius 6356.8 km · difference ≈21.4 km'],
+      short: ['6378 / 6357 км', '6378 / 6357 km'],
+      color: '#38bdf8',
+      text: [
+        'Земля — не идеальный шар, а геоид: воображаемая поверхность равного гравитационного потенциала, совпадающая со средним уровнем Мирового океана и мысленно продолженная под материки. Из-за вращения планеты возникает центробежная сила: экватор «вздувается», а полюса сплющиваются. Поэтому Земля ближе к эллипсоиду вращения: экваториальный радиус 6378,1 км, полярный 6356,8 км, разница около 21,4 км, сжатие ≈1/298,257.',
+        'Earth is not a perfect sphere but a geoid: an imaginary equipotential surface of gravity that coincides with mean sea level and is extended beneath the continents. Rotation produces centrifugal force: the equator bulges and the poles flatten. Earth is therefore closer to an ellipsoid of revolution: equatorial radius 6378.1 km, polar radius 6356.8 km, a difference of about 21.4 km, flattening ≈1/298.257.'
+      ],
+      composition: [
+        'Геоид неровный из-за неоднородного распределения масс в коре и мантии: его высота отклоняется от референц-эллипсоида WGS 84 примерно на ±100 м. Для карт и GPS используют эллипсоид, для высот — геоид (ортометрические высоты) или квазигеоид над сушей. Термин «геоид» ввёл Иоганн Бенедикт Листинг в 1873 году; современные модели — EGM2008 и EGM2020.',
+        'The geoid is irregular because mass is unevenly distributed in the crust and mantle: its height deviates from the WGS 84 reference ellipsoid by about ±100 m. Maps and GPS use the ellipsoid, while heights use the geoid (orthometric heights) or the quasigeoid over land. The term “geoid” was introduced by Johann Benedict Listing in 1873; modern models include EGM2008 and EGM2020.'
+      ],
+      facts: [
+        ['Экваториальный радиус 6378,1 км, полярный 6356,8 км — разница ≈21,4 км.', 'Equatorial radius 6378.1 km, polar radius 6356.8 km — a difference of ≈21.4 km.'],
+        ['Сжатие Земли ≈1/298,257; причиной служат вращение и центробежная сила.', 'Earth’s flattening is ≈1/298.257, caused by rotation and centrifugal force.'],
+        ['Геоид отклоняется от эллипсоида примерно на ±100 м из-за неоднородностей недр.', 'The geoid deviates from the ellipsoid by about ±100 m due to interior density variations.'],
+        ['На полюсах сила тяжести чуть больше, чем на экваторе: ≈9,83 и ≈9,78 м/с².', 'Gravity is slightly stronger at the poles than at the equator: ≈9.83 and ≈9.78 m/s².']
+      ],
+      memory: ['Земля крутится → экватор шире полюсов на 21,4 км; неровности масс делают поверхность геоидом.', 'Earth spins → the equator is 21.4 km wider than pole-to-pole; uneven mass makes that surface a geoid.']
+    },
     deposits: {
       definition: [
         'Месторождение полезного ископаемого — природное скопление минерального вещества, которое по качеству, запасам и условиям залегания пригодно для промышленной разработки. Наука о закономерностях образования и размещения месторождений называется учением о полезных ископаемых (геологией месторождений).',

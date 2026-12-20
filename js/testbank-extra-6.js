@@ -160,6 +160,42 @@
       ],
       c: 1,
       e: ['На 410 км оливин переходит в вадслеит, на 660 км рингвудит распадается на бриджманит и ферропериклаз.', 'At 410 km olivine transforms into wadsleyite; at 660 km ringwoodite breaks down into bridgmanite and ferropericlase.']
+    },
+    {
+      id: 'x6e14', topic: 'geology', level: 1,
+      q: ['Что называют геоидом?', 'What is the geoid?'],
+      o: [
+        ['Идеальный шар радиусом 6371 км', 'A perfect sphere of radius 6371 km'],
+        ['Поверхность равного гравитационного потенциала, близкую к среднему уровню океана', 'An equipotential surface of gravity close to mean sea level'],
+        ['Поверхность суши без океанов', 'The land surface without oceans'],
+        ['Слой атмосферы над Землёй', 'An atmospheric layer above Earth']
+      ],
+      c: 1,
+      e: ['Геоид — воображаемая эквипотенциальная поверхность, совпадающая со средним уровнем Мирового океана и продолженная под материки.', 'The geoid is an imaginary equipotential surface matching mean sea level and extended beneath the continents.']
+    },
+    {
+      id: 'x6e15', topic: 'geology', level: 2,
+      q: ['Почему Земля сплюснута у полюсов?', 'Why is Earth flattened at the poles?'],
+      o: [
+        ['Из-за вращения и центробежной силы', 'Because of rotation and centrifugal force'],
+        ['Из-за притяжения Луны', 'Because of the Moon’s attraction'],
+        ['Из-за давления атмосферы', 'Because of atmospheric pressure'],
+        ['Из-за движения литосферных плит', 'Because of plate tectonics']
+      ],
+      c: 0,
+      e: ['Вращение создаёт центробежную силу: экватор вздувается, полярный радиус становится меньше экваториального примерно на 21,4 км.', 'Rotation creates centrifugal force: the equator bulges and the polar radius becomes about 21.4 km smaller than the equatorial one.']
+    },
+    {
+      id: 'x6e16', topic: 'geology', level: 2,
+      q: ['На сколько экваториальный радиус Земли больше полярного?', 'How much larger is Earth’s equatorial radius than its polar radius?'],
+      o: [
+        ['Примерно на 21,4 км', 'By about 21.4 km'],
+        ['Примерно на 100 м', 'By about 100 m'],
+        ['Примерно на 637 км', 'By about 637 km'],
+        ['Они равны', 'They are equal']
+      ],
+      c: 0,
+      e: ['Экваториальный радиус 6378,1 км, полярный 6356,8 км; разница около 21,4 км, сжатие ≈1/298,257.', 'Equatorial radius 6378.1 km, polar radius 6356.8 km; the difference is about 21.4 km and flattening is ≈1/298.257.']
     }
   ];
 })();
