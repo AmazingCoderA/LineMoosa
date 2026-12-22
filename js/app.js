@@ -156,9 +156,10 @@
     geoEra: 'palaeozoic',
     geoPeriod: 'cambrian',
     earthMode: 'structure',
-    earthSelected: 'boundary:moho',
+    earthView: 'globe',
+    earthSelected: 'shape:geoid',
     earthRealism: Settings.get('earthRealism') || 'balanced',
-    earthYaw: -28,
+    earthYaw: -20,
     earthPitch: -8,
     earthDragAt: 0,
     studyCompareA: 'talc',
@@ -1870,6 +1871,7 @@
     if (parts[0] === 'layer') return data.layers.find(function (item) { return item.id === parts[1]; }) || null;
     if (parts[0] === 'boundary') return data.boundaries.find(function (item) { return item.id === parts[1]; }) || null;
     if (parts[0] === 'shape' && parts[1] === 'geoid') return data.geoid || null;
+    if (parts[0] === 'grid' && Array.isArray(data.gridItems)) return data.gridItems.find(function (item) { return item.id === parts[1]; }) || null;
     return null;
   }
 
@@ -1877,8 +1879,10 @@
     const data = earthData();
     let item = earthItemByKey(state.earthSelected);
     if (!item && data) {
-      item = data.boundaries[0] || data.layers[0] || null;
-      if (item) state.earthSelected = (data.boundaries.indexOf(item) !== -1 ? 'boundary:' : 'layer:') + item.id;
+      item = data.geoid || data.boundaries[0] || data.layers[0] || null;
+      if (item) {
+        state.earthSelected = item === data.geoid ? 'shape:geoid' : ((data.boundaries.indexOf(item) !== -1 ? 'boundary:' : 'layer:') + item.id);
+      }
     }
     return item;
   }
@@ -1915,7 +1919,10 @@
     return { x: x1, y: y1 * cosP - z1 * sinP, z: y1 * sinP + z1 * cosP };
   }
 
-  function earthPolyPath(latlons) {
+  function earthPolyPath(latlons, cx, cy, r) {
+    const X = cx == null ? EARTH_CX : cx;
+    const Y = cy == null ? EARTH_CY : cy;
+    const R = r == null ? EARTH_R : r;
     const pts = latlons.map(function (c) { return earthProject(c[0], c[1]); });
     const clipped = [];
     for (let i = 0; i < pts.length; i += 1) {
@@ -1931,17 +1938,20 @@
     }
     if (clipped.length < 3) return '';
     return 'M' + clipped.map(function (p) {
-      return (EARTH_CX + p.x * EARTH_R).toFixed(1) + ',' + (EARTH_CY - p.y * EARTH_R).toFixed(1);
+      return (X + p.x * R).toFixed(1) + ',' + (Y - p.y * R).toFixed(1);
     }).join('L') + 'Z';
   }
 
-  function earthPolylinePath(latlons) {
+  function earthPolylinePath(latlons, cx, cy, r) {
+    const X = cx == null ? EARTH_CX : cx;
+    const Y = cy == null ? EARTH_CY : cy;
+    const R = r == null ? EARTH_R : r;
     let d = '';
     let drawing = false;
     latlons.forEach(function (c) {
       const p = earthProject(c[0], c[1]);
       if (p.z >= -0.02) {
-        d += (drawing ? 'L' : 'M') + (EARTH_CX + p.x * EARTH_R).toFixed(1) + ',' + (EARTH_CY - p.y * EARTH_R).toFixed(1);
+        d += (drawing ? 'L' : 'M') + (X + p.x * R).toFixed(1) + ',' + (Y - p.y * R).toFixed(1);
         drawing = true;
       } else {
         drawing = false;
@@ -1950,46 +1960,214 @@
     return d;
   }
 
-  function earthSurfaceInnerSvg() {
+  function earthParallelPath(lat, cx, cy, r) {
+    const pts = [];
+    for (let lon = -180; lon <= 180; lon += 5) pts.push([lat, lon]);
+    return earthPolylinePath(pts, cx, cy, r);
+  }
+
+  function earthMeridianPath(lon, cx, cy, r) {
+    const pts = [];
+    for (let lat = -86; lat <= 86; lat += 4) pts.push([lat, lon]);
+    return earthPolylinePath(pts, cx, cy, r);
+  }
+
+  function earthCutawaySurfaceInnerSvg() {
     const realism = state.earthRealism || 'balanced';
+    const cx = EARTH_CX;
+    const cy = EARTH_CY;
+    const r = EARTH_R;
     let html = '';
     if (realism !== 'schematic') {
       const latLines = realism === 'realistic' ? [-60, -30, 0, 30, 60] : [-30, 0, 30];
       const lonStep = realism === 'realistic' ? 30 : 60;
       latLines.forEach(function (lat) {
-        const pts = [];
-        for (let lon = -180; lon <= 180; lon += 6) pts.push([lat, lon]);
-        const d = earthPolylinePath(pts);
+        const d = earthParallelPath(lat, cx, cy, r);
         if (d) html += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-opacity="' + (lat === 0 ? '.3' : '.16') + '" stroke-width="' + (lat === 0 ? '1' : '.7') + '"/>';
       });
       for (let lon = -180; lon < 180; lon += lonStep) {
-        const pts = [];
-        for (let lat = -86; lat <= 86; lat += 5) pts.push([lat, lon]);
-        const d = earthPolylinePath(pts);
+        const d = earthMeridianPath(lon, cx, cy, r);
         if (d) html += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width=".7"/>';
       }
     }
     const landFill = realism === 'realistic' ? 'url(#earthLand)' : '#34d399';
     const landOpacity = realism === 'schematic' ? '.5' : '.88';
     EARTH_LAND.forEach(function (poly) {
-      const d = earthPolyPath(poly);
+      const d = earthPolyPath(poly, cx, cy, r);
       if (d) html += '<path d="' + d + '" fill="' + landFill + '" opacity="' + landOpacity + '" stroke="rgba(6,78,59,' + (realism === 'realistic' ? '.5' : '.25') + ')" stroke-width="' + (realism === 'realistic' ? '.8' : '.6') + '"/>';
     });
     if (realism === 'realistic') {
       EARTH_CLOUDS.forEach(function (cloud) {
-        const d = earthPolylinePath(cloud);
+        const d = earthPolylinePath(cloud, cx, cy, r);
         if (d) html += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="4.5" stroke-linecap="round"/>';
       });
     }
     return html;
   }
 
-  function updateEarthSurface() {
-    const surface = document.getElementById('earthSurface');
-    if (surface) surface.innerHTML = earthSurfaceInnerSvg();
+  function earthGlobeSurfaceInnerSvg() {
+    const realism = state.earthRealism || 'balanced';
+    const selected = state.earthSelected || '';
+    const detailed = realism === 'realistic';
+    const cx = 350;
+    const cy = 260;
+    const r = 210;
+    let html = '';
+    const landFill = detailed ? 'url(#earthLand)' : (realism === 'schematic' ? '#2dd4bf' : '#34d399');
+    const landOpacity = realism === 'schematic' ? '.46' : '.9';
+    EARTH_LAND.forEach(function (poly) {
+      const d = earthPolyPath(poly, cx, cy, r);
+      if (d) html += '<path d="' + d + '" fill="' + landFill + '" opacity="' + landOpacity + '" stroke="rgba(6,78,59,' + (detailed ? '.5' : '.28') + ')" stroke-width="' + (detailed ? '.8' : '.65') + '"/>';
+    });
+    const gridBoost = selected === 'grid:meridians' ? 1.55 : 1;
+    [-60, -30, 30, 60].forEach(function (lat) {
+      const d = earthParallelPath(lat, cx, cy, r);
+      if (d) html += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-opacity="' + (0.14 * gridBoost).toFixed(2) + '" stroke-width="' + (0.8 * gridBoost).toFixed(1) + '"/>';
+    });
+    const showHalf = detailed || selected === 'grid:timezones';
+    for (let lon = -180; lon < 180; lon += 15) {
+      if (!showHalf && Math.abs(lon) % 30 !== 0) continue;
+      if (Math.abs(lon) % 30 !== 0) {
+        const dHalf = earthMeridianPath(lon, cx, cy, r);
+        if (dHalf) html += '<path d="' + dHalf + '" fill="none" stroke="#7dd3fc" stroke-opacity="' + (selected === 'grid:timezones' ? '.3' : '.12') + '" stroke-width=".65" stroke-dasharray="2 4"/>';
+        continue;
+      }
+      const d = earthMeridianPath(lon, cx, cy, r);
+      if (!d) continue;
+      if (lon === 0) {
+        html += '<path d="' + d + '" fill="none" stroke="#34d399" stroke-opacity="' + (selected === 'grid:greenwich' ? '1' : '.92') + '" stroke-width="' + (selected === 'grid:greenwich' ? '3' : '2') + '"/>';
+      } else if (lon === -180) {
+        html += '<path d="' + d + '" fill="none" stroke="#fb7185" stroke-opacity="' + (selected === 'grid:dateline' ? '1' : '.92') + '" stroke-width="' + (selected === 'grid:dateline' ? '3' : '2') + '" stroke-dasharray="7 4"/>';
+      } else {
+        html += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-opacity="' + (0.25 * gridBoost).toFixed(2) + '" stroke-width="' + (0.9 * gridBoost).toFixed(1) + '"/>';
+      }
+    }
+    const specials = [
+      [0, '#fde047', 1.8, ''],
+      [23.5, '#fbbf24', 1.15, '5 4'],
+      [-23.5, '#fbbf24', 1.15, '5 4'],
+      [66.5, '#7dd3fc', 1.05, '4 4'],
+      [-66.5, '#7dd3fc', 1.05, '4 4']
+    ];
+    specials.forEach(function (s) {
+      const d = earthParallelPath(s[0], cx, cy, r);
+      if (!d) return;
+      const boost = selected === 'grid:meridians' ? 1.3 : 1;
+      html += '<path d="' + d + '" fill="none" stroke="' + s[1] + '" stroke-opacity="' + (s[0] === 0 ? '.88' : '.72') + '" stroke-width="' + (s[2] * boost).toFixed(2) + '"' + (s[3] ? ' stroke-dasharray="' + s[3] + '"' : '') + '/>';
+    });
+    if (detailed) {
+      EARTH_CLOUDS.forEach(function (cloud) {
+        const d = earthPolylinePath(cloud, cx, cy, r);
+        if (d) html += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-opacity=".24" stroke-width="5" stroke-linecap="round"/>';
+      });
+    }
+    return html;
   }
 
-  function earthModelSvg() {
+  function earthGlobeLabelsSvg() {
+    const cx = 350;
+    const cy = 260;
+    const r = 210;
+    const selected = state.earthSelected || '';
+    const detailed = state.earthRealism === 'realistic';
+    let html = '';
+    const visible = function (lat, lon, minZ) {
+      const p = earthProject(lat, lon);
+      if (p.z < (minZ == null ? 0.08 : minZ)) return null;
+      return { x: cx + p.x * r, y: cy - p.y * r, z: p.z };
+    };
+    for (let lon = -150; lon <= 150; lon += 30) {
+      const p = visible(-5, lon);
+      if (!p) continue;
+      const name = lon === 0 ? '0°' : (Math.abs(lon) + '°' + (lon > 0 ? I18n.t('earth.lonE', 'в') : I18n.t('earth.lonW', 'з')));
+      html += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 3).toFixed(1) + '" text-anchor="middle" class="earth-grid-label">' + esc(name) + '</text>';
+    }
+    const frontLon = -((state.earthYaw || 0)) + 38;
+    [
+      [0, 'earth.label.equator', 'Экватор'],
+      [23.5, 'earth.label.northTropic', 'Сев. тропик'],
+      [-23.5, 'earth.label.southTropic', 'Юж. тропик'],
+      [66.5, 'earth.label.arcticCircle', 'Сев. полярный круг'],
+      [-66.5, 'earth.label.antarcticCircle', 'Юж. полярный круг']
+    ].forEach(function (item) {
+      const p = visible(item[0], frontLon, 0.2);
+      if (!p) return;
+      const inside = Math.hypot(p.x - cx, p.y - cy) < r - 8;
+      if (!inside) return;
+      const anchor = p.x > cx + 95 ? 'end' : 'start';
+      const dx = anchor === 'end' ? -7 : 7;
+      html += '<text x="' + (p.x + dx).toFixed(1) + '" y="' + (p.y + 3).toFixed(1) + '" text-anchor="' + anchor + '" class="earth-lat-label">' + esc(I18n.t(item[1], item[2])) + '</text>';
+    });
+    const pill = function (lon, text, cls, selectKey) {
+      const p = visible(6, lon, 0.12);
+      if (!p) return '';
+      const w = Math.max(72, text.length * 6.2 + 22);
+      let bx = p.x + 14;
+      if (bx + w > 690) bx = p.x - w - 14;
+      if (bx < 8) bx = 8;
+      let by = p.y - 30;
+      if (by < 8) by = p.y + 16;
+      const anchorX = bx > p.x + 5 ? bx : bx + w;
+      const active = selected === selectKey;
+      return '<g class="earth-map-pill ' + cls + (active ? ' is-active' : '') + '" data-earth-select="' + selectKey + '">' +
+        '<line x1="' + p.x.toFixed(1) + '" y1="' + p.y.toFixed(1) + '" x2="' + anchorX.toFixed(1) + '" y2="' + (by + 11).toFixed(1) + '" stroke="' + (cls === 'is-greenwich' ? '#34d399' : '#fb7185') + '" stroke-opacity=".65" stroke-width="1.2"/>' +
+        '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4.5" fill="' + (cls === 'is-greenwich' ? '#34d399' : '#fb7185') + '" stroke="#08101f" stroke-width="1.5"/>' +
+        '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + w.toFixed(1) + '" height="23" rx="9" fill="rgba(8,12,28,.9)" stroke="' + (cls === 'is-greenwich' ? '#34d399' : '#fb7185') + '" stroke-opacity="' + (active ? '1' : '.55') + '" stroke-width="' + (active ? '1.8' : '1') + '"/>' +
+        '<text x="' + (bx + 10).toFixed(1) + '" y="' + (by + 15.5).toFixed(1) + '" class="earth-pill-text">' + esc(text) + '</text>' +
+        '</g>';
+    };
+    html += pill(0, I18n.t('earth.label.greenwich', 'Гринвич · 0°'), 'is-greenwich', 'grid:greenwich');
+    html += pill(180, I18n.t('earth.label.dateline', 'Линия перемены дат · 180°'), 'is-dateline', 'grid:dateline');
+    if (selected === 'grid:timezones' || detailed) {
+      html += '<text x="350" y="50" text-anchor="middle" class="earth-grid-note">' + esc(I18n.t('earth.tzNote', '15° долготы = 1 час · 24 часовых пояса')) + '</text>';
+    }
+    return html;
+  }
+
+  function earthGlobeSvg() {
+    const realism = state.earthRealism || 'balanced';
+    const selected = state.earthSelected || '';
+    const stroke = selected === 'shape:geoid' ? '#38bdf8' : '#0b1b45';
+    return '<svg class="earth-model-svg earth-model-svg--globe earth-realism--' + esc(realism) + '" data-earth-scene viewBox="0 0 700 520" role="img" aria-label="' +
+      esc(I18n.t('earth.globe.aria', 'Полная вращаемая 3D-модель Земли (геоид) с меридианами, параллелями, экватором, Гринвичским меридианом и линией перемены дат. Потяните, чтобы вращать.')) + '">' +
+      '<defs>' +
+      '<radialGradient id="earthOcean" cx="32%" cy="26%" r="78%">' +
+      '<stop offset="0%" stop-color="#7dd3fc"/><stop offset="42%" stop-color="#2563eb"/><stop offset="100%" stop-color="#0b1b45"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="earthLand" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#a7f3d0"/><stop offset="52%" stop-color="#22c55e"/><stop offset="100%" stop-color="#15803d"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="earthShade" cx="32%" cy="26%" r="78%">' +
+      '<stop offset="0%" stop-color="#ffffff" stop-opacity=".2"/><stop offset="40%" stop-color="#ffffff" stop-opacity="0"/>' +
+      '<stop offset="76%" stop-color="#000000" stop-opacity=".14"/><stop offset="100%" stop-color="#000000" stop-opacity=".55"/>' +
+      '</radialGradient>' +
+      '<clipPath id="earthGlobeClipFull"><circle cx="350" cy="260" r="210"/></clipPath>' +
+      '</defs>' +
+      '<ellipse cx="350" cy="492" rx="190" ry="16" fill="rgba(0,0,0,.26)"/>' +
+      (realism === 'realistic' ? '<circle cx="350" cy="260" r="218" fill="none" stroke="#7dd3fc" stroke-opacity=".28" stroke-width="6"/>' : '') +
+      '<circle cx="350" cy="260" r="210" fill="url(#earthOcean)" stroke="' + stroke + '" stroke-width="' + (selected === 'shape:geoid' ? '3.5' : '2.5') + '"/>' +
+      '<g id="earthSurface" clip-path="url(#earthGlobeClipFull)" pointer-events="none">' + earthGlobeSurfaceInnerSvg() + '</g>' +
+      '<circle cx="350" cy="260" r="210" fill="url(#earthShade)" pointer-events="none"/>' +
+      '<g id="earthLabels">' + earthGlobeLabelsSvg() + '</g>' +
+      '<circle cx="350" cy="260" r="210" fill="none" stroke="#bfdbfe" stroke-opacity=".34" stroke-width="1.6" pointer-events="none"/>' +
+      '<text x="350" y="28" text-anchor="middle" class="earth-model-label">' + esc(I18n.t('earth.model.globeCaption', 'Земля · геоид · полный глобус')) + '</text>' +
+      '<text x="22" y="506" class="earth-rotate-hint">' + esc(I18n.t('earth.model.dragHint', 'Потяните глобус, чтобы вращать')) + '</text>' +
+      '</svg>';
+  }
+
+  function updateEarthSurface() {
+    const surface = document.getElementById('earthSurface');
+    if (!surface) return;
+    if (state.earthView === 'globe') {
+      surface.innerHTML = earthGlobeSurfaceInnerSvg();
+      const labels = document.getElementById('earthLabels');
+      if (labels) labels.innerHTML = earthGlobeLabelsSvg();
+    } else {
+      surface.innerHTML = earthCutawaySurfaceInnerSvg();
+    }
+  }
+
+  function earthCutawaySvg() {
     const selected = state.earthSelected;
     const selLayer = selected.indexOf('layer:') === 0 ? selected.slice(6) : '';
     const selBoundary = selected.indexOf('boundary:') === 0 ? selected.slice(9) : '';
@@ -2042,7 +2220,7 @@
       '<ellipse cx="235" cy="411" rx="150" ry="17" fill="rgba(0,0,0,.28)"/>' +
       (realism === 'realistic' ? '<circle cx="235" cy="225" r="176" fill="none" stroke="#7dd3fc" stroke-opacity=".28" stroke-width="5"/>' : '') +
       '<circle cx="235" cy="225" r="170" fill="url(#earthOcean)" stroke="' + (selected === 'shape:geoid' ? '#38bdf8' : '#0b1b45') + '" stroke-width="' + (selected === 'shape:geoid' ? '3.5' : '2.5') + '"/>' +
-      '<g id="earthSurface" clip-path="url(#earthGlobeClip)" pointer-events="none">' + earthSurfaceInnerSvg() + '</g>' +
+      '<g id="earthSurface" clip-path="url(#earthGlobeClip)" pointer-events="none">' + earthCutawaySurfaceInnerSvg() + '</g>' +
       '<circle cx="235" cy="225" r="170" fill="url(#earthShade)" pointer-events="none"/>' +
       '<circle cx="235" cy="225" r="170" fill="transparent" data-earth-select="shape:geoid" class="earth-globe-hit" aria-label="' + esc(I18n.t('earth.shape', 'Форма планеты — геоид')) + '"/>' +
       '<circle cx="235" cy="225" r="170" fill="none" stroke="#bfdbfe" stroke-opacity=".32" stroke-width="1.4" pointer-events="none"/>' +
@@ -2072,6 +2250,10 @@
       '</svg>';
   }
 
+  function earthModelSvg() {
+    return state.earthView === 'cutaway' ? earthCutawaySvg() : earthGlobeSvg();
+  }
+
   function earthGroupInfo(selectedKey) {
     const data = earthData();
     if (!data) return null;
@@ -2093,10 +2275,15 @@
     if (!item) return '<p class="study-count">' + esc(I18n.t('earth.empty', 'Данные временно недоступны.')) + '</p>';
     const selected = state.earthSelected;
     const isBoundary = selected.indexOf('boundary:') === 0;
+    const isLayer = selected.indexOf('layer:') === 0;
     const isShape = selected.indexOf('shape:') === 0;
+    const isGrid = selected.indexOf('grid:') === 0;
     const group = earthGroupInfo(selected);
-    const kindLabel = isShape ? I18n.t('earth.kind.shape', 'Форма планеты') : (isBoundary ? I18n.t('earth.kind.boundary', 'Граница') : I18n.t('earth.kind.layer', 'Оболочка'));
+    const kindLabel = isShape ? I18n.t('earth.kind.shape', 'Форма планеты') : (isGrid ? I18n.t('earth.kind.grid', 'Сетка и время') : (isBoundary ? I18n.t('earth.kind.boundary', 'Граница') : I18n.t('earth.kind.layer', 'Оболочка')));
     const orderLabel = group ? ' · ' + (group.index + 1) + ' / ' + group.list.length : '';
+    const cutawayBtn = (isBoundary || isLayer) && state.earthView === 'globe'
+      ? '<button type="button" class="ghost-btn earth-detail__cut" data-earth-view="cutaway">' + esc(I18n.t('earth.showCutaway', 'Показать в разрезе')) + '</button>'
+      : '';
     const navHtml = group ? '<div class="earth-detail__nav">' +
       '<button type="button" class="ghost-btn" data-earth-step="-1"' + (group.index <= 0 ? ' disabled' : '') + '>← ' + esc(I18n.t('earth.prev', 'Выше')) + '</button>' +
       '<span>' + (group.index + 1) + ' / ' + group.list.length + '</span>' +
@@ -2104,6 +2291,7 @@
       '</div>' : '';
     return '<article class="earth-detail" style="--earth-color:' + esc(item.color) + '">' +
       '<div class="earth-detail__top"><span class="eyebrow">' + esc(kindLabel + orderLabel) + '</span>' + navHtml + '</div>' +
+      (cutawayBtn ? '<div class="earth-detail__actions">' + cutawayBtn + '</div>' : '') +
       '<h3>' + esc(refLang(item.title)) + '</h3>' +
       '<p class="earth-detail__depth">' + esc(refLang(item.depth)) + '</p>' +
       '<p class="earth-detail__text">' + esc(refLang(item.text)) + '</p>' +
@@ -2128,6 +2316,15 @@
       return '<button type="button" class="earth-realism__btn' + (active ? ' is-active' : '') + '" data-earth-realism="' + pair[0] +
         '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(pair[1]) + '</button>';
     }).join('');
+    const view = state.earthView === 'cutaway' ? 'cutaway' : 'globe';
+    const viewBtns = [
+      ['globe', I18n.t('earth.view.globe', 'Глобус')],
+      ['cutaway', I18n.t('earth.view.cutaway', 'Разрез')]
+    ].map(function (pair) {
+      const active = view === pair[0];
+      return '<button type="button" class="earth-realism__btn' + (active ? ' is-active' : '') + '" data-earth-view="' + pair[0] +
+        '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(pair[1]) + '</button>';
+    }).join('');
     const layerButtons = data.layers.map(function (item, index) {
       const key = 'layer:' + item.id;
       const active = state.earthSelected === key;
@@ -2150,12 +2347,21 @@
       '" data-earth-select="shape:geoid" style="--earth-color:' + esc(geoid.color) + '" aria-pressed="' + (geoidActive ? 'true' : 'false') + '">' +
       '<span class="earth-chip__num" aria-hidden="true">◎</span><i aria-hidden="true"></i>' +
       '<strong>' + esc(refLang(geoid.title)) + '</strong><small>' + esc(refLang(geoid.short)) + '</small></button>' : '';
+    const gridButtons = (data.gridItems || []).map(function (item, index) {
+      const key = 'grid:' + item.id;
+      const active = state.earthSelected === key;
+      return '<button type="button" class="earth-chip earth-chip--grid' + (active ? ' is-active' : '') + '" data-earth-select="' + esc(key) + '"' +
+        ' style="--earth-color:' + esc(item.color) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+        '<span class="earth-chip__num" aria-hidden="true">' + (index + 1) + '</span><i aria-hidden="true"></i>' +
+        '<strong>' + esc(refLang(item.title)) + '</strong><small>' + esc(refLang(item.short)) + '</small></button>';
+    }).join('');
     return '<div class="earth-layout">' +
       '<section class="earth-model-card">' +
       '<div class="earth-model-head"><span class="eyebrow">' + esc(I18n.t('earth.model.eyebrow', '3D-модель · геоид')) + '</span>' +
-      '<h3>' + esc(I18n.t('earth.model.title', 'Внутри Земли')) + '</h3>' +
-      '<p>' + esc(I18n.t('earth.model.hint', 'Потяните глобус, чтобы вращать. Нажмите на слой, подпись границы или карточку — справа появится описание и порядок.')) + '</p>' +
-      '<div class="earth-model-tools"><div class="earth-realism" role="group" aria-label="' + esc(I18n.t('earth.realism', 'Реалистичность модели')) + '">' +
+      '<h3>' + esc(view === 'cutaway' ? I18n.t('earth.model.title', 'Внутри Земли') : I18n.t('earth.model.globeTitle', 'Земля · полный глобус')) + '</h3>' +
+      '<p>' + esc(I18n.t('earth.model.hint', 'Потяните глобус, чтобы вращать. Нажмите на меридиан, слой, подпись границы или карточку — справа появится описание.')) + '</p>' +
+      '<div class="earth-model-tools"><div class="earth-view-switch" role="group" aria-label="' + esc(I18n.t('earth.view.label', 'Вид модели')) + '">' + viewBtns + '</div>' +
+      '<div class="earth-realism" role="group" aria-label="' + esc(I18n.t('earth.realism', 'Реалистичность модели')) + '">' +
       '<span>' + esc(I18n.t('earth.realism.label', 'Реализм')) + '</span>' + realismBtns + '</div>' +
       '<button type="button" class="ghost-btn earth-reset" data-earth-reset>' + esc(I18n.t('earth.reset', '⟲ Сброс')) + '</button></div></div>' +
       '<div class="earth-model-scroll">' + earthModelSvg() + '</div>' +
@@ -2163,8 +2369,8 @@
       '<div class="earth-chip-grid">' + layerButtons + '</div></div>' +
       '</section>' +
       '<aside class="earth-side">' +
-      (geoidButton ? '<div class="earth-picker earth-picker--shape"><h4>' + esc(I18n.t('earth.shapeTitle', 'Форма планеты')) + '</h4>' +
-        '<div class="earth-chip-grid earth-chip-grid--shape">' + geoidButton + '</div></div>' : '') +
+      '<div class="earth-picker earth-picker--shape"><h4>' + esc(I18n.t('earth.gridTitle', 'Форма, сетка и время')) + '</h4>' +
+      '<div class="earth-chip-grid earth-chip-grid--shape">' + geoidButton + gridButtons + '</div></div>' +
       '<div class="earth-picker"><h4>' + esc(I18n.t('earth.boundaries', 'Границы · сверху вниз')) + '</h4>' +
       '<div class="earth-chip-grid earth-chip-grid--bounds">' + boundaryButtons + '</div></div>' +
       earthDetailHtml() +
@@ -3663,6 +3869,17 @@
         }
         return;
       }
+      const earthViewBtn = event.target.closest('[data-earth-view]');
+      if (earthViewBtn) {
+        const nextView = earthViewBtn.dataset.earthView === 'cutaway' ? 'cutaway' : 'globe';
+        state.earthView = nextView;
+        if (nextView === 'globe' && (state.earthSelected.indexOf('layer:') === 0 || state.earthSelected.indexOf('boundary:') === 0)) {
+          state.earthSelected = 'shape:geoid';
+        }
+        Sound.click();
+        refreshEarthBody();
+        return;
+      }
       const earthRealism = event.target.closest('[data-earth-realism]');
       if (earthRealism) {
         const value = earthRealism.dataset.earthRealism;
@@ -3675,7 +3892,7 @@
         return;
       }
       if (event.target.closest('[data-earth-reset]')) {
-        state.earthYaw = -28;
+        state.earthYaw = -20;
         state.earthPitch = -8;
         updateEarthSurface();
         Sound.click();
@@ -3703,8 +3920,24 @@
       const earthSelect = event.target.closest('[data-earth-select]');
       if (earthSelect) {
         if (Date.now() - (state.earthDragAt || 0) < 260) return;
-        state.earthSelected = earthSelect.dataset.earthSelect;
+        const key = earthSelect.dataset.earthSelect || '';
+        state.earthSelected = key;
         state.earthMode = 'structure';
+        if (key.indexOf('layer:') === 0 || key.indexOf('boundary:') === 0) {
+          state.earthView = 'cutaway';
+        } else {
+          state.earthView = 'globe';
+          if (key === 'grid:greenwich') {
+            state.earthYaw = 0;
+            state.earthPitch = -8;
+          } else if (key === 'grid:dateline') {
+            state.earthYaw = -180;
+            state.earthPitch = -8;
+          } else if (key === 'shape:geoid') {
+            state.earthYaw = -20;
+            state.earthPitch = -8;
+          }
+        }
         Sound.click();
         refreshEarthBody();
         return;
@@ -4382,7 +4615,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.8.5',
+    version: '1.8.6',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,

@@ -301,6 +301,92 @@
       ],
       memory: ['Земля крутится → экватор шире полюсов на 21,4 км; неровности масс делают поверхность геоидом.', 'Earth spins → the equator is 21.4 km wider than pole-to-pole; uneven mass makes that surface a geoid.']
     },
+    gridItems: [
+      {
+        id: 'meridians',
+        title: ['Меридианы и параллели', 'Meridians and parallels'],
+        depth: ['Меридианы: 0–180° в.д. и з.д. · параллели: 0–90° с.ш. и ю.ш.', 'Meridians: 0–180° E and W · parallels: 0–90° N and S'],
+        short: ['Сетка координат', 'Coordinate grid'],
+        color: '#a78bfa',
+        text: [
+          'Меридианы — линии долготы, соединяющие Северный и Южный полюса; все они сходятся на полюсах. Параллели — линии широты, параллельные экватору. Экватор (0° широты) — самая длинная параллель, его длина около 40 075 км. Тропики лежат на 23,5° с.ш. и ю.ш., полярные круги — на 66,5° с.ш. и ю.ш. Один градус широты — около 111 км, а длина градуса долготы уменьшается от ~111 км на экваторе до нуля на полюсах.',
+          'Meridians are lines of longitude joining the North and South Poles; all converge at the poles. Parallels are lines of latitude parallel to the equator. The equator (0° latitude) is the longest parallel, about 40,075 km long. The tropics lie at 23.5° N/S and the polar circles at 66.5° N/S. One degree of latitude is about 111 km, while a degree of longitude shrinks from ~111 km at the equator to zero at the poles.'
+        ],
+        composition: [
+          'Географические координаты записывают парой «широта, долгота»: например, Москва — 55,8° с.ш., 37,6° в.д.',
+          'Geographic coordinates are written as “latitude, longitude”: for example Moscow is 55.8° N, 37.6° E.'
+        ],
+        facts: [
+          ['Все меридианы сходятся в полюсах.', 'All meridians converge at the poles.'],
+          ['Экватор — самая длинная параллель (~40 075 км).', 'The equator is the longest parallel (~40,075 km).'],
+          ['Тропики — 23,5°, полярные круги — 66,5°.', 'Tropics are at 23.5°, polar circles at 66.5°.']
+        ],
+        memory: ['Широта — «параллельно экватору», долгота — «вдоль меридиана к полюсам».', 'Latitude runs parallel to the equator; longitude runs along meridians to the poles.']
+      },
+      {
+        id: 'greenwich',
+        title: ['Гринвичский меридиан (0°)', 'Greenwich meridian (0°)'],
+        depth: ['0° долготы · проходит через Гринвичскую обсерваторию в Лондоне', '0° longitude · passes through the Royal Observatory in Greenwich, London'],
+        short: ['0° · Гринвич', '0° · Greenwich'],
+        color: '#34d399',
+        text: [
+          'Нулевой, или Гринвичский, меридиан — линия долготы 0°, от которой отсчитывают долготу на восток и запад до 180°. Его положение утвердила Международная меридианная конференция в Вашингтоне в 1884 году. От Гринвича ведёт отсчёт всемирное координированное время UTC (среднее солнечное время на этом меридиане называют временем по Гринвичу, GMT).',
+          'The prime or Greenwich meridian is the 0° longitude line from which longitude is measured east and west to 180°. Its position was adopted by the International Meridian Conference in Washington in 1884. Coordinated Universal Time (UTC) is referenced to Greenwich; mean solar time on this meridian is Greenwich Mean Time (GMT).'
+        ],
+        composition: [
+          'Проходит через Великобританию, Францию, Испанию, Алжир, Мали, Буркина-Фасо, Того, Ганну и Антарктиду; в России нулевой меридиан не проходит.',
+          'It crosses the UK, France, Spain, Algeria, Mali, Burkina Faso, Togo, Ghana and Antarctica; it does not pass through Russia.'
+        ],
+        facts: [
+          ['Долгота Гринвича — 0°, отсчёт идёт на восток (в.д.) и запад (з.д.) до 180°.', 'Greenwich longitude is 0°; longitude runs east (E) and west (W) to 180°.'],
+          ['UTC и GMT отсчитываются от Гринвичского меридиана.', 'UTC and GMT are referenced to the Greenwich meridian.'],
+          ['Положение меридиана закрепили в 1884 году.', 'Its position was established in 1884.']
+        ],
+        memory: ['0° — Гринвич: от него «растут» часовые пояса и долгота в две стороны до 180°.', '0° is Greenwich: time zones and longitude grow from it in both directions to 180°.']
+      },
+      {
+        id: 'dateline',
+        title: ['Линия перемены дат (≈180°)', 'International Date Line (≈180°)'],
+        depth: ['Примерно по 180-му меридиану, в основном через Тихий океан', 'Roughly along the 180th meridian, mostly through the Pacific Ocean'],
+        short: ['180° · дата', '180° · date'],
+        color: '#fb7185',
+        text: [
+          'Линия перемены дат — условная граница между «сегодня» и «вчера» в Тихом океане, почти совпадающая со 180-м меридианом. При пересечении линии с запада на восток (из Азии в Америку) календарная дата уменьшается на сутки, а с востока на запад (из Америки в Азию) — увеличивается на сутки. Чтобы не разрезать государства и острова, линия делает отклонения у Чукотки, Аляски, Кирибати, Самоа и других территорий.',
+          'The International Date Line is the conventional boundary between “today” and “yesterday” in the Pacific, roughly following the 180th meridian. Crossing from west to east (Asia to America) subtracts one calendar day; crossing from east to west (America to Asia) adds one day. To avoid splitting countries and islands, the line bends around Chukotka, Alaska, Kiribati, Samoa and other territories.'
+        ],
+        composition: [
+          'Не совпадает строго со 180-м меридианом: отклонения нужны, чтобы одна страна или архипелаг жили в одной дате.',
+          'It does not strictly follow the 180th meridian: deviations keep a country or archipelago on the same date.'
+        ],
+        facts: [
+          ['Запад → восток: минус один день.', 'West → east: subtract one day.'],
+          ['Восток → запад: плюс один день.', 'East → west: add one day.'],
+          ['Линия изгибается вокруг Чукотки, Аляски, Кирибати и Самоа.', 'The line bends around Chukotka, Alaska, Kiribati and Samoa.']
+        ],
+        memory: ['Через 180° «сегодня» встречается со «вчера»: на восток — минус день, на запад — плюс день.', 'At 180° “today” meets “yesterday”: going east loses a day, going west gains a day.']
+      },
+      {
+        id: 'timezones',
+        title: ['Часовые пояса и UTC', 'Time zones and UTC'],
+        depth: ['15° долготы = 1 час · 360° / 24 ч = 15°/ч · 24 пояса', '15° longitude = 1 hour · 360° / 24 h = 15°/h · 24 zones'],
+        short: ['15° = 1 час', '15° = 1 hour'],
+        color: '#38bdf8',
+        text: [
+          'Земля поворачивается на 360° за 24 часа, то есть на 15° за час. Поэтому поверхность разделили на 24 часовых пояса примерно по 15° долготы. Нулевой пояс связан с Гринвичским меридианом и временем UTC; к востоку время обычно больше (UTC+), к западу — меньше (UTC−). На практике границы поясов следуют границам стран и регионов; в России 11 часовых поясов, а в Китае официально один пояс.',
+          'Earth rotates 360° in 24 hours, or 15° per hour. The surface is therefore divided into 24 time zones roughly 15° of longitude wide. The zero zone is linked to the Greenwich meridian and UTC; time is usually later to the east (UTC+) and earlier to the west (UTC−). In practice zone borders follow countries and regions; Russia has 11 time zones, while China officially uses one.'
+        ],
+        composition: [
+          'UTC — всемирное координированное время, эталон атомных часов; местное время пояса = UTC + смещение в часах.',
+          'UTC is Coordinated Universal Time, based on atomic clocks; zone local time = UTC + offset in hours.'
+        ],
+        facts: [
+          ['15° долготы соответствуют разнице в 1 час.', '15° of longitude corresponds to a 1-hour difference.'],
+          ['UTC+3 — московское время зимой.', 'UTC+3 is Moscow time in winter.'],
+          ['Пояса — условность: границы часто идут по странам, а не строго по меридианам.', 'Time zones are conventional: borders often follow countries rather than exact meridians.']
+        ],
+        memory: ['360° за 24 часа = 15° в час; Гринвич — нулевой пояс UTC.', '360° in 24 hours = 15° per hour; Greenwich is the zero UTC zone.']
+      }
+    ],
     deposits: {
       definition: [
         'Месторождение полезного ископаемого — природное скопление минерального вещества, которое по качеству, запасам и условиям залегания пригодно для промышленной разработки. Наука о закономерностях образования и размещения месторождений называется учением о полезных ископаемых (геологией месторождений).',

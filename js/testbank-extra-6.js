@@ -196,6 +196,54 @@
       ],
       c: 0,
       e: ['Экваториальный радиус 6378,1 км, полярный 6356,8 км; разница около 21,4 км, сжатие ≈1/298,257.', 'Equatorial radius 6378.1 km, polar radius 6356.8 km; the difference is about 21.4 km and flattening is ≈1/298.257.']
+    },
+    {
+      id: 'x6e17', topic: 'geography', level: 1,
+      q: ['Что такое Гринвичский меридиан?', 'What is the Greenwich meridian?'],
+      o: [
+        ['Нулевой меридиан (0° долготы), от которого считают долготу и UTC', 'The prime meridian (0° longitude) used for longitude and UTC'],
+        ['Самая длинная параллель', 'The longest parallel'],
+        ['Линия перемены дат', 'The International Date Line'],
+        ['Полярный круг', 'The polar circle']
+      ],
+      c: 0,
+      e: ['Гринвичский меридиан проходит через Гринвичскую обсерваторию в Лондоне; его положение закрепили в 1884 году, от него отсчитывают долготу и всемирное время UTC.', 'The Greenwich meridian passes through the Royal Observatory in Greenwich, London; its position was adopted in 1884, and longitude and UTC are referenced to it.']
+    },
+    {
+      id: 'x6e18', topic: 'geography', level: 2,
+      q: ['Вы пересекаете линию перемены дат с запада на восток. Что происходит с датой?', 'You cross the International Date Line from west to east. What happens to the date?'],
+      o: [
+        ['Уменьшается на сутки', 'It decreases by one day'],
+        ['Увеличивается на сутки', 'It increases by one day'],
+        ['Не меняется', 'It does not change'],
+        ['Увеличивается на час', 'It increases by one hour']
+      ],
+      c: 0,
+      e: ['При движении с запада на восток (из Азии в Америку) календарная дата уменьшается на сутки, а с востока на запад — увеличивается на сутки.', 'Going west to east (Asia to America) subtracts one calendar day; going east to west adds one day.']
+    },
+    {
+      id: 'x6e19', topic: 'geography', level: 1,
+      q: ['Сколько градусов долготы соответствует разнице во времени в 1 час?', 'How many degrees of longitude correspond to a 1-hour time difference?'],
+      o: [
+        ['1°', '1°'],
+        ['15°', '15°'],
+        ['23,5°', '23.5°'],
+        ['66,5°', '66.5°']
+      ],
+      c: 1,
+      e: ['Земля поворачивается на 360° за 24 часа, то есть на 15° за час; поэтому часовые пояса примерно по 15° долготы.', 'Earth rotates 360° in 24 hours, or 15° per hour; time zones are therefore about 15° of longitude wide.']
+    },
+    {
+      id: 'x6e20', topic: 'geography', level: 1,
+      q: ['На какой широте расположены тропики?', 'At what latitude are the tropics located?'],
+      o: [
+        ['0°', '0°'],
+        ['23,5°', '23.5°'],
+        ['45°', '45°'],
+        ['66,5°', '66.5°']
+      ],
+      c: 1,
+      e: ['Тропики лежат на 23,5° с.ш. и ю.ш., полярные круги — на 66,5°, экватор — на 0°.', 'The tropics lie at 23.5° N/S, the polar circles at 66.5°, and the equator at 0°.']
     }
   ];
 })();
