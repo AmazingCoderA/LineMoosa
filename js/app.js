@@ -66,7 +66,8 @@
     accent: 'linemoosa.accent',
     stats: 'linemoosa.stats.v1',
     favorites: 'linemoosa.favorites.v1',
-    recent: 'linemoosa.recent.v1'
+    recent: 'linemoosa.recent.v1',
+    course: 'linemoosa.course.v1'
   };
 
   /* ---------------- stats ---------------- */
@@ -111,6 +112,137 @@
       progress: next ? clamp((xp - current.min) / span, 0, 1) : 1,
       remaining: next ? Math.max(0, next.min - xp) : 0
     };
+  }
+
+  /* ---------------- курс ---------------- */
+  function courseDefaultSelected() {
+    const selected = {};
+    const data = window.CourseData;
+    if (data && Array.isArray(data.topics)) {
+      data.topics.forEach(function (topic) {
+        (topic.subtopics || []).forEach(function (sub) { selected[sub.id] = true; });
+      });
+    }
+    return selected;
+  }
+
+  function normalizeCourseState(raw) {
+    const out = { selected: {}, marks: {}, filter: 'all', updatedAt: '' };
+    if (!raw || typeof raw !== 'object') {
+      out.selected = courseDefaultSelected();
+      return out;
+    }
+    if (raw.selected && typeof raw.selected === 'object') {
+      Object.keys(raw.selected).forEach(function (key) { if (raw.selected[key]) out.selected[key] = true; });
+    } else {
+      out.selected = courseDefaultSelected();
+    }
+    if (raw.marks && typeof raw.marks === 'object') {
+      Object.keys(raw.marks).forEach(function (key) {
+        if (raw.marks[key] === 'known' || raw.marks[key] === 'unknown') out.marks[key] = raw.marks[key];
+      });
+    }
+    if (['all', 'known', 'unknown', 'unmarked'].indexOf(raw.filter) !== -1) out.filter = raw.filter;
+    if (raw.updatedAt) out.updatedAt = raw.updatedAt;
+    return out;
+  }
+
+  const courseState = normalizeCourseState(Store.get(KEYS.course, null));
+  const courseOpen = {};
+  let courseCatalogCache = null;
+
+  function saveCourse() {
+    courseState.updatedAt = new Date().toISOString();
+    Store.set(KEYS.course, courseState);
+  }
+
+  function courseCatalog() {
+    if (courseCatalogCache) return courseCatalogCache;
+    const topics = [];
+    const data = window.CourseData;
+    if (data && Array.isArray(data.topics)) {
+      data.topics.forEach(function (topic) {
+        topics.push({
+          id: 'course:' + topic.id,
+          source: 'course',
+          title: topic.title,
+          subtopics: (topic.subtopics || []).map(function (sub) {
+            return {
+              id: sub.id,
+              title: sub.title,
+              cards: (sub.cards || []).map(function (card) {
+                return {
+                  id: 'course:' + card.id,
+                  title: card.title,
+                  summary: card.summary,
+                  body: card.body,
+                  facts: card.facts || [],
+                  subtopicId: sub.id,
+                  subtopicTitle: sub.title
+                };
+              })
+            };
+          })
+        });
+      });
+    }
+    const ref = window.ReferenceData;
+    if (ref && Array.isArray(ref.sections)) {
+      ref.sections.forEach(function (section) {
+        const cards = (section.items || []).map(function (item) {
+          return {
+            id: 'ref:' + item.id,
+            title: item.title,
+            summary: item.definition || item.short || ['', ''],
+            body: item.body || item.short || ['', ''],
+            facts: item.facts || [],
+            subtopicId: 'ref:' + section.id,
+            subtopicTitle: section.title
+          };
+        });
+        topics.push({
+          id: 'ref:' + section.id,
+          source: 'ref',
+          title: section.title,
+          subtopics: [{ id: 'ref:' + section.id, title: section.title, cards: cards }]
+        });
+      });
+    }
+    courseCatalogCache = { topics: topics };
+    return courseCatalogCache;
+  }
+
+  function courseSelectedCards() {
+    const catalog = courseCatalog();
+    const list = [];
+    catalog.topics.forEach(function (topic) {
+      topic.subtopics.forEach(function (sub) {
+        if (!courseState.selected[sub.id]) return;
+        sub.cards.forEach(function (card) {
+          list.push(Object.assign({ topicTitle: topic.title, topicId: topic.id }, card));
+        });
+      });
+    });
+    return list;
+  }
+
+  function courseStats() {
+    const all = courseSelectedCards();
+    const counts = { all: all.length, known: 0, unknown: 0, unmarked: 0 };
+    all.forEach(function (card) {
+      const mark = courseState.marks[card.id];
+      if (mark === 'known') counts.known += 1;
+      else if (mark === 'unknown') counts.unknown += 1;
+      else counts.unmarked += 1;
+    });
+    return { all: all, counts: counts };
+  }
+
+  function courseCardMatches(cardId, mark, filter) {
+    if (filter === 'all') return true;
+    if (filter === 'known') return mark === 'known';
+    if (filter === 'unknown') return mark === 'unknown';
+    return !mark;
   }
 
   /* ---------------- состояние ---------------- */
@@ -1563,9 +1695,11 @@
       ['library', I18n.t('dock.tab.minerals', 'Камни')],
       ['rocks', I18n.t('dock.tab.rocks', 'Породы')],
       ['categories', I18n.t('dock.tab.categories', 'Категории')],
+      ['course', I18n.t('dock.tab.course', 'Курс')],
       ['olymp', I18n.t('dock.tab.olymp', 'Олимп.')],
       ['time', I18n.t('dock.tab.time', 'Время')],
       ['earth', I18n.t('dock.tab.earth', 'Земля')],
+      ['deposits', I18n.t('dock.tab.deposits', 'Местор.')],
       ['saved', I18n.t('dock.tab.saved', 'Моё')],
       ['search', I18n.t('dock.tab.search', 'Поиск')]
     ];
@@ -1600,9 +1734,11 @@
       ['library', I18n.t('study.tab.minerals', 'Минералы · {n}', { n: MineralDB.all.length })],
       ['rocks', I18n.t('study.tab.rocks', 'Породы · {n}', { n: RockDB.all.length })],
       ['categories', I18n.t('study.tab.categories', 'Категории')],
+      ['course', I18n.t('study.tab.course', 'Курс')],
       ['olymp', I18n.t('study.tab.olymp', 'Олимпиада')],
       ['time', I18n.t('study.tab.time', 'Время')],
       ['earth', I18n.t('study.tab.earth', 'Строение Земли')],
+      ['deposits', I18n.t('study.tab.deposits', 'Месторождения')],
       ['saved', I18n.t('study.tab.saved', 'Моё')],
       ['search', I18n.t('study.tab.search', 'Поиск')]
     ];
@@ -2413,32 +2549,204 @@
   }
 
   function earthBodyHtml() {
-    return state.earthMode === 'deposits' ? earthDepositsHtml() : earthStructureHtml();
+    return earthStructureHtml();
   }
 
   function refreshEarthBody() {
     const body = $('#earthBody');
     if (body) body.innerHTML = earthBodyHtml();
-    $$('[data-earth-mode]').forEach(function (button) {
-      const active = button.dataset.earthMode === state.earthMode;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
   }
 
   function studyEarthHtml() {
     return studyTabsHtml('earth') +
       '<div class="study-pane earth-pane">' +
       '<div class="study-intro"><h2>' + esc(I18n.t('earth.title', 'Строение Земли')) + '</h2>' +
-      '<p>' + esc(I18n.t('earth.lead', 'Наглядный 3D-разрез Земли: оболочки, границы Мохоровичича, Гутенберга и Леманн, а также месторождения полезных ископаемых.')) + '</p></div>' +
-      '<div class="earth-mode-switch" role="tablist">' +
-      '<button type="button" class="study-tab' + (state.earthMode === 'structure' ? ' is-active' : '') + '" data-earth-mode="structure" aria-pressed="' +
-      (state.earthMode === 'structure' ? 'true' : 'false') + '">' + esc(I18n.t('earth.mode.structure', 'Строение Земли')) + '</button>' +
-      '<button type="button" class="study-tab' + (state.earthMode === 'deposits' ? ' is-active' : '') + '" data-earth-mode="deposits" aria-pressed="' +
-      (state.earthMode === 'deposits' ? 'true' : 'false') + '">' + esc(I18n.t('earth.mode.deposits', 'Месторождения')) + '</button>' +
-      '</div>' +
+      '<p>' + esc(I18n.t('earth.lead', 'Вращаемый глобус (геоид) с меридианами, Гринвичем и линией перемены дат; переключите «Разрез», чтобы увидеть оболочки, границы и ядро.')) + '</p></div>' +
       '<div id="earthBody">' + earthBodyHtml() + '</div>' +
       '</div>';
+  }
+
+  function studyDepositsHtml() {
+    return studyTabsHtml('deposits') +
+      '<div class="study-pane earth-pane">' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('deposits.pageTitle', 'Месторождения полезных ископаемых')) + '</h2>' +
+      '<p>' + esc(I18n.t('deposits.pageLead', 'Определение, ключевые термины, 8 генетических типов месторождений и таблица «что и где искать».')) + '</p></div>' +
+      earthDepositsHtml() +
+      '</div>';
+  }
+
+  function courseReferenceSummary() {
+    const catalog = courseCatalog();
+    const subtopics = catalog.topics.reduce(function (n, topic) { return n + topic.subtopics.length; }, 0);
+    const cards = catalog.topics.reduce(function (n, topic) { return n + topic.subtopics.reduce(function (m, sub) { return m + sub.cards.length; }, 0); }, 0);
+    return { topics: catalog.topics.length, subtopics: subtopics, cards: cards };
+  }
+
+  function courseBuilderHtml() {
+    const catalog = courseCatalog();
+    const topics = catalog.topics.map(function (topic) {
+      const totalCards = topic.subtopics.reduce(function (n, sub) { return n + sub.cards.length; }, 0);
+      const selectedSubs = topic.subtopics.filter(function (sub) { return !!courseState.selected[sub.id]; }).length;
+      const open = topic.source === 'course' || selectedSubs > 0;
+      const subs = topic.subtopics.map(function (sub) {
+        const checked = !!courseState.selected[sub.id];
+        return '<label class="course-sub"><input type="checkbox" data-course-sub="' + esc(sub.id) + '"' + (checked ? ' checked' : '') + '>' +
+          '<span class="course-sub__check" aria-hidden="true"></span>' +
+          '<span class="course-sub__text"><strong>' + esc(refLang(sub.title)) + '</strong>' +
+          '<small>' + esc(I18n.t('course.cardCount', '{n} карт.', { n: sub.cards.length })) + '</small></span></label>';
+      }).join('');
+      return '<details class="course-topic" data-course-topic="' + esc(topic.id) + '"' + (open ? ' open' : '') + '>' +
+        '<summary><span class="course-topic__title">' + esc(refLang(topic.title)) + '</span>' +
+        '<span class="course-topic__count" data-course-topic-count="' + esc(topic.id) + '">' + selectedSubs + '/' + topic.subtopics.length + ' · ' + totalCards + '</span></summary>' +
+        '<div class="course-subtopics">' + subs + '</div></details>';
+    }).join('');
+    return '<section class="course-builder">' +
+      '<div class="course-builder__head"><div><h3>' + esc(I18n.t('course.builderTitle', 'Конструктор курса')) + '</h3>' +
+      '<p>' + esc(I18n.t('course.builderLead', 'Отметь подтемы галочками — карточки соберутся в курс справа.')) + '</p></div>' +
+      '<div class="course-builder__actions">' +
+      '<button type="button" class="soft-btn soft-btn--tiny" data-course-all="1">' + esc(I18n.t('course.selectAll', 'Выбрать всё')) + '</button>' +
+      '<button type="button" class="soft-btn soft-btn--tiny" data-course-all="0">' + esc(I18n.t('course.clearAll', 'Снять всё')) + '</button>' +
+      '</div></div>' +
+      '<div class="course-builder__stat" data-course-selected-total></div>' +
+      '<div class="course-topics">' + topics + '</div></section>';
+  }
+
+  function courseCardHtml(card) {
+    const mark = courseState.marks[card.id] || '';
+    const open = !!courseOpen[card.id];
+    const statusText = mark === 'known' ? I18n.t('course.known', 'Знаю') : (mark === 'unknown' ? I18n.t('course.unknown', 'Не знаю') : I18n.t('course.unmarkedState', 'Без отметки'));
+    const facts = (card.facts || []).filter(function (fact) { return fact && (fact[0] || fact[1]); });
+    return '<article class="course-card' + (mark ? ' is-' + mark : '') + '" data-course-card="' + esc(card.id) + '" data-mark="' + esc(mark) + '">' +
+      '<div class="course-card__head">' +
+      '<button type="button" class="course-card__toggle" data-course-toggle="' + esc(card.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<span class="course-card__caret" aria-hidden="true">' + (open ? '▾' : '▸') + '</span>' +
+      '<span class="course-card__titles"><small>' + esc(refLang(card.topicTitle || card.subtopicTitle)) + '</small>' +
+      '<strong>' + esc(refLang(card.title)) + '</strong></span></button>' +
+      '<div class="course-card__marks">' +
+      '<button type="button" class="course-mark course-mark--known' + (mark === 'known' ? ' is-active' : '') + '" data-course-mark="known" data-course-id="' + esc(card.id) + '" aria-pressed="' + (mark === 'known' ? 'true' : 'false') + '">✓ ' + esc(I18n.t('course.known', 'Знаю')) + '</button>' +
+      '<button type="button" class="course-mark course-mark--unknown' + (mark === 'unknown' ? ' is-active' : '') + '" data-course-mark="unknown" data-course-id="' + esc(card.id) + '" aria-pressed="' + (mark === 'unknown' ? 'true' : 'false') + '">? ' + esc(I18n.t('course.unknown', 'Не знаю')) + '</button>' +
+      '</div></div>' +
+      '<div class="course-card__body"' + (open ? '' : ' hidden') + '>' +
+      '<p class="course-card__summary">' + esc(refLang(card.summary)) + '</p>' +
+      (card.body ? '<p class="course-card__text">' + esc(refLang(card.body)) + '</p>' : '') +
+      (facts.length ? '<ul class="course-facts">' + facts.map(function (fact) { return '<li>' + esc(refLang(fact)) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="course-card__foot"><span class="course-card__state">' + esc(statusText) + '</span>' +
+      '<button type="button" class="course-clear" data-course-mark="clear" data-course-id="' + esc(card.id) + '"' + (mark ? '' : ' hidden') + '>' + esc(I18n.t('course.clearMark', 'Сбросить отметку')) + '</button></div>' +
+      '</div></article>';
+  }
+
+  function courseDeckHtml() {
+    const stats = courseStats();
+    const total = stats.counts.all;
+    const known = stats.counts.known;
+    const pct = total ? Math.round((known / total) * 100) : 0;
+    const filter = courseState.filter || 'all';
+    const cards = stats.all.filter(function (card) { return courseCardMatches(card.id, courseState.marks[card.id] || '', filter); });
+    const filters = [
+      ['all', I18n.t('course.filter.all', 'Все')],
+      ['unmarked', I18n.t('course.filter.unmarked', 'Без отметки')],
+      ['unknown', I18n.t('course.filter.unknown', 'Не знаю')],
+      ['known', I18n.t('course.filter.known', 'Знаю')]
+    ].map(function (pair) {
+      const active = filter === pair[0];
+      return '<button type="button" class="course-filter' + (active ? ' is-active' : '') + '" data-course-filter="' + pair[0] + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+        esc(pair[1]) + ' <span data-course-count="' + pair[0] + '">' + stats.counts[pair[0]] + '</span></button>';
+    }).join('');
+    const cardsHtml = cards.length
+      ? cards.map(courseCardHtml).join('')
+      : '<div class="course-empty"><strong>' + esc(I18n.t('course.emptyTitle', 'Карточек пока нет')) + '</strong><p>' +
+        esc(total ? I18n.t('course.emptyFilter', 'По этому фильтру ничего нет — переключите фильтр или отметьте карточки.') : I18n.t('course.emptySelect', 'Отметьте подтемы галочками в конструкторе слева — карточки появятся здесь.')) + '</p></div>';
+    return '<div class="course-deck__head">' +
+      '<div class="course-progress">' +
+      '<div class="course-progress__line"><span>' + esc(I18n.t('course.known', 'Знаю')) + ' <b data-course-known>' + known + '</b> ' +
+      esc(I18n.t('course.of', 'из')) + ' <b data-course-total>' + total + '</b></span><strong data-course-pct>' + pct + '%</strong></div>' +
+      '<div class="course-progress__bar"><i id="courseProgressBar" style="width:' + pct + '%"></i></div>' +
+      '<div class="course-progress__sub">' + esc(I18n.t('course.unknown', 'Не знаю')) + ': <b data-course-unknown>' + stats.counts.unknown + '</b> · ' +
+      esc(I18n.t('course.unmarkedState', 'Без отметки')) + ': <b data-course-unmarked>' + stats.counts.unmarked + '</b></div></div>' +
+      '<div class="course-filters">' + filters + '</div>' +
+      '<div class="course-deck__actions">' +
+      '<button type="button" class="soft-btn soft-btn--tiny" data-course-open-all="1">' + esc(I18n.t('course.expandAll', 'Развернуть все')) + '</button>' +
+      '<button type="button" class="soft-btn soft-btn--tiny" data-course-open-all="0">' + esc(I18n.t('course.collapseAll', 'Свернуть все')) + '</button>' +
+      '<button type="button" class="primary-btn course-save-btn" data-course-save>' + esc(I18n.t('course.save', 'Сохранить курс')) + '</button>' +
+      '</div></div>' +
+      '<div class="course-cards">' + cardsHtml + '</div>';
+  }
+
+  function updateCourseBuilderCounts() {
+    const catalog = courseCatalog();
+    let selectedSubtopics = 0;
+    let selectedCards = 0;
+    catalog.topics.forEach(function (topic) {
+      let subs = 0;
+      let cards = 0;
+      let totalCards = 0;
+      topic.subtopics.forEach(function (sub) {
+        totalCards += sub.cards.length;
+        if (courseState.selected[sub.id]) { subs += 1; cards += sub.cards.length; }
+      });
+      selectedSubtopics += subs;
+      selectedCards += cards;
+      const el = document.querySelector('[data-course-topic-count="' + topic.id + '"]');
+      if (el) el.textContent = subs + '/' + topic.subtopics.length + ' · ' + totalCards;
+    });
+    const stat = document.querySelector('[data-course-selected-total]');
+    if (stat) stat.textContent = I18n.t('course.selectedStat', 'Выбрано: {s} подтем · {n} карточек', { s: selectedSubtopics, n: selectedCards });
+    return { subtopics: selectedSubtopics, cards: selectedCards };
+  }
+
+  function updateCourseDeck() {
+    const deck = $('#courseDeck');
+    if (deck) deck.innerHTML = courseDeckHtml();
+    updateCourseBuilderCounts();
+  }
+
+  function refreshCourseMetrics() {
+    const stats = courseStats();
+    const total = stats.counts.all;
+    const known = stats.counts.known;
+    const pct = total ? Math.round((known / total) * 100) : 0;
+    const map = { known: known, unknown: stats.counts.unknown, unmarked: stats.counts.unmarked, all: total };
+    Object.keys(map).forEach(function (key) {
+      $$('[data-course-count="' + key + '"]').forEach(function (el) { el.textContent = map[key]; });
+    });
+    $$('[data-course-known]').forEach(function (el) { el.textContent = known; });
+    $$('[data-course-total]').forEach(function (el) { el.textContent = total; });
+    $$('[data-course-pct]').forEach(function (el) { el.textContent = pct + '%'; });
+    $$('[data-course-unknown]').forEach(function (el) { el.textContent = stats.counts.unknown; });
+    $$('[data-course-unmarked]').forEach(function (el) { el.textContent = stats.counts.unmarked; });
+    const bar = document.getElementById('courseProgressBar');
+    if (bar) bar.style.width = pct + '%';
+  }
+
+  function updateCourseCardDom(card, id) {
+    const mark = courseState.marks[id] || '';
+    card.classList.toggle('is-known', mark === 'known');
+    card.classList.toggle('is-unknown', mark === 'unknown');
+    card.dataset.mark = mark;
+    card.querySelectorAll('[data-course-mark]').forEach(function (button) {
+      const action = button.dataset.courseMark;
+      if (action === 'clear') { button.hidden = !mark; return; }
+      const on = action === mark;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const stateEl = card.querySelector('.course-card__state');
+    if (stateEl) {
+      stateEl.textContent = mark === 'known' ? I18n.t('course.known', 'Знаю') : (mark === 'unknown' ? I18n.t('course.unknown', 'Не знаю') : I18n.t('course.unmarkedState', 'Без отметки'));
+    }
+    if (!courseCardMatches(id, mark, courseState.filter || 'all')) card.hidden = true;
+  }
+
+  function studyCourseHtml() {
+    const summary = courseReferenceSummary();
+    return studyTabsHtml('course') +
+      '<div class="study-pane course-pane">' +
+      '<div class="study-intro"><h2>' + esc(I18n.t('course.title', 'Мой курс')) + '</h2>' +
+      '<p>' + esc(I18n.t('course.lead', 'Собери свой курс из {t} тем и {s} подтем ({c} карточек): отмечай галочками подтемы, разворачивай карточки, ставь «Знаю» или «Не знаю». Прогресс сохраняется в профиле и попадает в файл сохранения.', { t: summary.topics, s: summary.subtopics, c: summary.cards })) + '</p></div>' +
+      '<div class="course-layout">' +
+      courseBuilderHtml() +
+      '<section class="course-deck" id="courseDeck">' + courseDeckHtml() + '</section>' +
+      '</div></div>';
   }
 
   function studyLibraryHtml() {
@@ -2824,13 +3132,15 @@
   function renderStudy() {
     const body = $('#qBody');
     if (!body) return;
-    if (['scale', 'library', 'rocks', 'categories', 'olymp', 'time', 'earth', 'saved', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
+    if (['scale', 'library', 'rocks', 'categories', 'course', 'olymp', 'time', 'earth', 'deposits', 'saved', 'search'].indexOf(state.studyTab) === -1) state.studyTab = 'scale';
     if (state.studyTab === 'library') body.innerHTML = studyLibraryHtml();
     else if (state.studyTab === 'rocks') body.innerHTML = studyRocksHtml();
     else if (state.studyTab === 'categories') body.innerHTML = studyCategoriesHtml();
+    else if (state.studyTab === 'course') body.innerHTML = studyCourseHtml();
     else if (state.studyTab === 'olymp') body.innerHTML = studyOlympHtml();
     else if (state.studyTab === 'time') body.innerHTML = studyTimeHtml();
     else if (state.studyTab === 'earth') body.innerHTML = studyEarthHtml();
+    else if (state.studyTab === 'deposits') body.innerHTML = studyDepositsHtml();
     else if (state.studyTab === 'saved') body.innerHTML = studySavedHtml();
     else if (state.studyTab === 'search') body.innerHTML = studySearchHtml();
     else body.innerHTML = studyScaleHtml();
@@ -3869,6 +4179,70 @@
         }
         return;
       }
+      const courseAll = event.target.closest('[data-course-all]');
+      if (courseAll) {
+        const selectAll = courseAll.dataset.courseAll === '1';
+        courseCatalog().topics.forEach(function (topic) {
+          topic.subtopics.forEach(function (sub) {
+            if (selectAll) courseState.selected[sub.id] = true;
+            else delete courseState.selected[sub.id];
+          });
+        });
+        $$('[data-course-sub]').forEach(function (box) { box.checked = selectAll; });
+        saveCourse();
+        Sound.click();
+        updateCourseDeck();
+        return;
+      }
+      const courseToggle = event.target.closest('[data-course-toggle]');
+      if (courseToggle) {
+        const id = courseToggle.dataset.courseToggle;
+        const card = courseToggle.closest('.course-card');
+        const body = card && card.querySelector('.course-card__body');
+        const open = !courseOpen[id];
+        courseOpen[id] = open;
+        if (body) body.hidden = !open;
+        courseToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        const caret = courseToggle.querySelector('.course-card__caret');
+        if (caret) caret.textContent = open ? '▾' : '▸';
+        return;
+      }
+      const courseMark = event.target.closest('[data-course-mark]');
+      if (courseMark && courseMark.dataset.courseId) {
+        const id = courseMark.dataset.courseId;
+        const action = courseMark.dataset.courseMark;
+        if (action === 'clear') delete courseState.marks[id];
+        else if (action === 'known' || action === 'unknown') courseState.marks[id] = action;
+        saveCourse();
+        Sound.click();
+        const card = courseMark.closest('.course-card');
+        if (card) updateCourseCardDom(card, id);
+        refreshCourseMetrics();
+        return;
+      }
+      const courseFilter = event.target.closest('[data-course-filter]');
+      if (courseFilter) {
+        const value = courseFilter.dataset.courseFilter;
+        if (['all', 'known', 'unknown', 'unmarked'].indexOf(value) !== -1) courseState.filter = value;
+        saveCourse();
+        Sound.click();
+        updateCourseDeck();
+        return;
+      }
+      const courseOpenAll = event.target.closest('[data-course-open-all]');
+      if (courseOpenAll) {
+        const open = courseOpenAll.dataset.courseOpenAll === '1';
+        courseSelectedCards().forEach(function (card) { courseOpen[card.id] = open; });
+        Sound.click();
+        updateCourseDeck();
+        return;
+      }
+      if (event.target.closest('[data-course-save]')) {
+        saveCourse();
+        Sound.click();
+        toast(I18n.t('course.saved', 'Курс сохранён в профиле — он также попадает в файл сохранения.'));
+        return;
+      }
       const earthViewBtn = event.target.closest('[data-earth-view]');
       if (earthViewBtn) {
         const nextView = earthViewBtn.dataset.earthView === 'cutaway' ? 'cutaway' : 'globe';
@@ -4184,6 +4558,15 @@
 
     $('#qBody').addEventListener('change', function (event) {
       const el = event.target;
+      const courseBox = el.closest ? el.closest('[data-course-sub]') : null;
+      if (courseBox) {
+        if (courseBox.checked) courseState.selected[courseBox.dataset.courseSub] = true;
+        else delete courseState.selected[courseBox.dataset.courseSub];
+        saveCourse();
+        Sound.click();
+        updateCourseDeck();
+        return;
+      }
       if (el.matches('[data-study-group]')) {
         state.studyGroup = el.value;
         updateStudyLists();
@@ -4615,7 +4998,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.8.6',
+    version: '1.8.7',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,

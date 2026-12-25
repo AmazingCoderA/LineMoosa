@@ -20,7 +20,8 @@
     mode: 'linemoosa.mode',
     lang: 'linemoosa.lang',
     favorites: 'linemoosa.favorites.v1',
-    recent: 'linemoosa.recent.v1'
+    recent: 'linemoosa.recent.v1',
+    course: 'linemoosa.course.v1'
   };
 
   const PRESETS = [
@@ -96,7 +97,8 @@
       mode: readRaw(DATA_KEYS.mode, null),
       lang: readRaw(DATA_KEYS.lang, null),
       favorites: readRaw(DATA_KEYS.favorites, null),
-      recent: readRaw(DATA_KEYS.recent, null)
+      recent: readRaw(DATA_KEYS.recent, null),
+      course: readRaw(DATA_KEYS.course, null)
     };
   }
   function applyData(data) {
@@ -109,6 +111,7 @@
     if (data.lang === 'en' || data.lang === 'ru') writeRaw(DATA_KEYS.lang, data.lang);
     if (data.favorites != null) writeRaw(DATA_KEYS.favorites, data.favorites);
     if (data.recent != null) writeRaw(DATA_KEYS.recent, data.recent);
+    if (data.course != null) writeRaw(DATA_KEYS.course, data.course);
   }
   function clearData() {
     Object.keys(DATA_KEYS).forEach(function (key) { removeRaw(DATA_KEYS[key]); });
