@@ -2584,6 +2584,13 @@
 
   function courseBuilderHtml() {
     const catalog = courseCatalog();
+    let initialSubs = 0;
+    let initialCards = 0;
+    catalog.topics.forEach(function (topic) {
+      topic.subtopics.forEach(function (sub) {
+        if (courseState.selected[sub.id]) { initialSubs += 1; initialCards += sub.cards.length; }
+      });
+    });
     const topics = catalog.topics.map(function (topic) {
       const totalCards = topic.subtopics.reduce(function (n, sub) { return n + sub.cards.length; }, 0);
       const selectedSubs = topic.subtopics.filter(function (sub) { return !!courseState.selected[sub.id]; }).length;
@@ -2607,7 +2614,8 @@
       '<button type="button" class="soft-btn soft-btn--tiny" data-course-all="1">' + esc(I18n.t('course.selectAll', 'Выбрать всё')) + '</button>' +
       '<button type="button" class="soft-btn soft-btn--tiny" data-course-all="0">' + esc(I18n.t('course.clearAll', 'Снять всё')) + '</button>' +
       '</div></div>' +
-      '<div class="course-builder__stat" data-course-selected-total></div>' +
+      '<div class="course-builder__stat" data-course-selected-total>' +
+      esc(I18n.t('course.selectedStat', 'Выбрано: {s} подтем · {n} карточек', { s: initialSubs, n: initialCards })) + '</div>' +
       '<div class="course-topics">' + topics + '</div></section>';
   }
 
@@ -4998,7 +5006,7 @@
 
   /* ---------------- публичный API ---------------- */
   window.LineMoosa = {
-    version: '1.8.7',
+    version: '1.8.8',
     themes: ThemeKit,
     minerals: MineralDB,
     rocks: window.RockDB,

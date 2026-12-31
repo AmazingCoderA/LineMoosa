@@ -83,6 +83,47 @@
                 facts: [['Двойное лучепреломление видно сквозь прозрачный кальцит.', 'Double refraction is visible through transparent calcite.'], ['Пьезоэффект кварца используют в часах.', 'Quartz piezoelectricity is used in watches.']]
               }
             ]
+          },
+          {
+            id: 'min-forms',
+            title: ['Формы кристаллов', 'Crystal forms'],
+            cards: [
+              {
+                id: 'c-rhombohedron',
+                title: ['Ромбоэдр', 'Rhombohedron'],
+                summary: ['Параллелепипед из шести равных ромбов; классическая форма кальцита.', 'A parallelepiped of six equal rhombi; the classic form of calcite.'],
+                body: ['Ромбоэдр — частный случай параллелепипеда: все рёбра равны, грани — ромбы, есть ось третьего порядка. Кальцит образует ромбоэдрические кристаллы и спайные выколки; ромбоэдры дают доломит и сидерит. У кварца ромбоэдрические грани слагают головку кристалла.', 'A rhombohedron is a special parallelepiped with equal edges, rhombic faces and a threefold axis. Calcite forms rhombohedral crystals and cleavage fragments; dolomite and siderite also form rhombohedra. In quartz, rhombohedral faces form the crystal termination.'],
+                facts: [['Кальцит раскалывается по ромбоэдру.', 'Calcite cleaves into rhombohedra.'], ['6 граней, 8 вершин, 12 рёбер.', '6 faces, 8 vertices, 12 edges.']]
+              },
+              {
+                id: 'c-cube-octa-tetra',
+                title: ['Куб, октаэдр и тетраэдр', 'Cube, octahedron and tetrahedron'],
+                summary: ['Правильные многогранники: галит и пирит — кубы, магнетит — октаэдр, тетраэдрит — тетраэдр.', 'Regular polyhedra: halite and pyrite are cubic, magnetite octahedral, tetrahedrite tetrahedral.'],
+                body: ['Куб — 6 квадратов: галит, галенит, пирит, флюорит. Октаэдр — 8 треугольников: магнетит, хромит, шпинель, алмаз. Тетраэдр — 4 треугольника: тетраэдрит, сфалерит, борацит. У пирита на гранях куба видна взаимно перпендикулярная штриховка.', 'Cube — 6 squares: halite, galena, pyrite, fluorite. Octahedron — 8 triangles: magnetite, chromite, spinel, diamond. Tetrahedron — 4 triangles: tetrahedrite, sphalerite, boracite. Pyrite cubes show perpendicular striations.'],
+                facts: [['Только алмаз царапает алмаз.', 'Only diamond scratches diamond.'], ['Пирит часто даёт кубы со штриховкой.', 'Pyrite often forms striated cubes.']]
+              },
+              {
+                id: 'c-dodecahedron',
+                title: ['Додекаэдр и пиритоэдр', 'Dodecahedron and pyritohedron'],
+                summary: ['12 пятиугольных граней у пирита, 12 ромбов у граната.', '12 pentagons in pyrite, 12 rhombi in garnet.'],
+                body: ['Пирит нередко образует пентагон-додекаэдры («пиритоэдры») с 12 пятиугольными гранями. Гранат часто встречается в форме ромбического додекаэдра из 12 ромбов. Правильный додекаэдр — одно из платоновых тел.', 'Pyrite often forms pentagonal dodecahedra (“pyritohedra”) with 12 pentagonal faces. Garnet commonly forms rhombic dodecahedra of 12 rhombi. The regular dodecahedron is a Platonic solid.'],
+                facts: [['Пиритоэдр — визитная карточка пирита.', 'The pyritohedron is pyrite’s hallmark.'], ['Гранат — ромбический додекаэдр.', 'Garnet is a rhombic dodecahedron.']]
+              },
+              {
+                id: 'c-prisms-pyramids',
+                title: ['Призмы, пирамиды и скаленоэдры', 'Prisms, pyramids and scalenohedra'],
+                summary: ['Кварц — шестигранная призма с головкой; «собачий клык» кальцита — скаленоэдр.', 'Quartz is a six-sided prism with a termination; calcite “dog-tooth” is a scalenohedron.'],
+                body: ['Кварц образует шестигранные призмы с ромбоэдрической или пирамидальной головкой; берилл, турмалин, апатит и циркон тоже призматические. Скаленоэдр — 12 разносторонних треугольных граней; острые скаленоэдры кальцита называют «собачьим клыком».', 'Quartz forms six-sided prisms with rhombohedral or pyramidal terminations; beryl, tourmaline, apatite and zircon are also prismatic. A scalenohedron has 12 scalene triangular faces; sharp calcite scalenohedra are called “dog-tooth spar”.'],
+                facts: [['Кварц: призма + ромбоэдр.', 'Quartz: prism + rhombohedron.'], ['«Собачий клык» — скаленоэдр кальцита.', '“Dog-tooth” is scalenohedral calcite.']]
+              },
+              {
+                id: 'c-aggregates-forms',
+                title: ['Друзы, дендриты, конкреции и двойники', 'Druses, dendrites, concretions and twins'],
+                summary: ['Агрегаты и сростки: щётки кварца, дендриты золота, конкреции кремня, двойники гипса.', 'Aggregates and intergrowths: quartz druses, gold dendrites, chert concretions, gypsum twins.'],
+                body: ['Друза — кристаллы на общей подложке (аметист, флюорит, пирит); дендриты — ветвящиеся сростки (золото, серебро, медь); конкреции — стяжения вокруг центра (кремень, пирит); оолиты — шарики менее 2 мм. Двойники — закономерные срастания: «ласточкин хвост» гипса, карлсбадские двойники полевого шпата. Псевдоморфозы сохраняют форму другого минерала.', 'A druse is crystals on a common base (amethyst, fluorite, pyrite); dendrites are branching aggregates (gold, silver, copper); concretions grow around a centre (chert, pyrite); ooids are spheres under 2 mm. Twins are regular intergrowths: gypsum swallowtails, Carlsbad feldspar twins. Pseudomorphs preserve the shape of another mineral.'],
+                facts: [['Друза — щётка кристаллов на подложке.', 'A druse is a brush of crystals on a base.'], ['Псевдоморфоза лимонита по пириту сохраняет куб.', 'Limonite after pyrite keeps the cube shape.']]
+              }
+            ]
           }
         ]
       },
@@ -372,6 +413,148 @@
                 summary: ['Пять скороговорок помогают запомнить эры, периоды и шкалу Мооса.', 'Five memory aids help recall eras, periods and the Mohs scale.'],
                 body: ['Палеозой: «Каждый отличный студент должен курить папиросы». Мезозой: «Три Юрких Меловых друга». Эры: «Архип Протерозой Палеозой Мезозой Кайнозой». Моос: «Тальк-гипс-кальцит, флюорит-апатит, ортоклаз-кварц, топаз-корунд-алмаз».', 'Palaeozoic: “King Philip Came Over For Good Soup”. Mesozoic: “Three Jurassic Cretaceous friends”. Eras: “Arch Proter Palaeo Meso Ceno”. Mohs: “Talc-gypsum-calcite, fluorite-apatite, orthoclase-quartz, topaz-corundum-diamond”.'],
                 facts: [['Повторяй вслух по 3 раза.', 'Repeat aloud three times.'], ['Группируй периоды по эрам.', 'Group periods by era.']]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'facts',
+        title: ['Рекорды и факты', 'Records and facts'],
+        subtopics: [
+          {
+            id: 'facts-metals',
+            title: ['Металлы и рудники', 'Metals and mines'],
+            cards: [
+              {
+                id: 'c-copper-chile',
+                title: ['Медь и Чили', 'Copper and Chile'],
+                summary: ['Чили — мировой лидер по меди; Эскондида — крупнейший медный рудник.', 'Chile leads in copper; Escondida is the largest copper mine.'],
+                body: ['На Чили приходится около четверти мировой добычи меди; в пустыне Атакама находятся Эскондида, Чукикамата и Кольяуаси. Главные минералы — халькопирит CuFeS₂, борнит, халькозин; медь встречается и самородной. Медь — один из лучших проводников электричества.', 'Chile produces about a quarter of the world’s copper; Escondida, Chuquicamata and Collahuasi lie in the Atacama Desert. Main minerals are chalcopyrite CuFeS₂, bornite and chalcocite; copper also occurs native. Copper is an excellent electrical conductor.'],
+                facts: [['Эскондида — крупнейший медный рудник.', 'Escondida is the largest copper mine.'], ['Халькопирит — главный медный минерал.', 'Chalcopyrite is the main copper mineral.']]
+              },
+              {
+                id: 'c-gold-record',
+                title: ['Золото: Витватерсранд и Мурунтау', 'Gold: Witwatersrand and Muruntau'],
+                summary: ['Витватерсранд дал около 40% всего золота; 1 г золота — около 3 км проволоки.', 'Witwatersrand yielded about 40% of all gold; 1 g makes about 3 km of wire.'],
+                body: ['Витватерсранд в ЮАР — древний конгломератовый бассейн, исторически давший около 40% добытого человечеством золота. Мурунтау в Узбекистане — один из крупнейших карьеров мира. Золото очень ковко: 1 г можно вытянуть в ~3 км тончайшей проволоки.', 'Witwatersrand in South Africa is an ancient conglomerate basin that historically yielded about 40% of all gold ever mined. Muruntau in Uzbekistan is one of the world’s largest open pits. Gold is very malleable: 1 g can be drawn into ~3 km of fine wire.'],
+                facts: [['Витватерсранд — около 40% исторической добычи.', 'Witwatersrand — about 40% of historical output.'], ['Золото не окисляется на воздухе.', 'Gold does not oxidise in air.']]
+              },
+              {
+                id: 'c-iron-kma',
+                title: ['Железо: КМА и железистые кварциты', 'Iron: KMA and banded iron formations'],
+                summary: ['КМА — крупнейший железорудный бассейн; руды — древние железистые кварциты.', 'The KMA is a giant iron basin; ores are ancient banded iron formations.'],
+                body: ['Курская магнитная аномалия — крупнейший железорудный бассейн мира. Железистые кварциты образовались 2,5–1,8 млрд лет назад, когда кислород океана связывал растворённое железо. Магнетит Fe₃O₄ магнитный, гематит Fe₂O₃ даёт вишнёво-красную черту.', 'The Kursk Magnetic Anomaly is the world’s largest iron-ore basin. Banded iron formations formed 2.5–1.8 billion years ago as oceanic oxygen precipitated dissolved iron. Magnetite Fe₃O₄ is magnetic; hematite Fe₂O₃ gives a cherry-red streak.'],
+                facts: [['КМА — крупнейший железорудный бассейн.', 'The KMA is the largest iron-ore basin.'], ['Магнетит сильно магнитен.', 'Magnetite is strongly magnetic.']]
+              },
+              {
+                id: 'c-norilsk-palladium',
+                title: ['Норильск и палладий', 'Norilsk and palladium'],
+                summary: ['Норильские Cu–Ni руды — крупный источник палладия и платины.', 'Norilsk Cu–Ni ores are a major source of palladium and platinum.'],
+                body: ['Норильские месторождения связаны с сибирскими траппами и интрузиями габбро-долеритов. Рудные минералы — халькопирит, пентландит, пирротин; спутники — палладий, платина, родий, золото, кобальт. Россия — мировой лидер по палладию.', 'Norilsk deposits are linked to the Siberian Traps and gabbro-dolerite intrusions. Ore minerals include chalcopyrite, pentlandite and pyrrhotite; by-products include palladium, platinum, rhodium, gold and cobalt. Russia leads world palladium output.'],
+                facts: [['Палладий — металл платиновой группы.', 'Palladium is a platinum-group metal.'], ['Пентландит — важный никелевый минерал.', 'Pentlandite is a key nickel mineral.']]
+              },
+              {
+                id: 'c-malachite-urals',
+                title: ['Малахит Урала', 'Ural malachite'],
+                summary: ['Зелёный карбонат меди; уральский малахит украшает Эрмитаж.', 'Green copper carbonate; Ural malachite decorates the Hermitage.'],
+                body: ['Малахит Cu₂(CO₃)(OH)₂ образуется в зоне окисления медных руд, часто имеет почковидную или волокнистую форму и зелёные концентрические полосы. На Урале добывали огромные глыбы поделочного малахита для колонн и ваз Эрмитажа.', 'Malachite Cu₂(CO₃)(OH)₂ forms in the oxidation zone of copper ores, often botryoidal or fibrous with concentric green bands. Huge ornamental blocks from the Urals were used for Hermitage columns and vases.'],
+                facts: [['Малахит — зелёный карбонат меди.', 'Malachite is a green copper carbonate.'], ['Малахит — поисковый признак медных руд.', 'Malachite is an exploration indicator for copper.']]
+              }
+            ]
+          },
+          {
+            id: 'facts-nonmetal',
+            title: ['Алмазы, соли и минералы', 'Diamonds, salts and minerals'],
+            cards: [
+              {
+                id: 'c-diamonds-mirny',
+                title: ['Алмазы: Мирный и кимберлиты', 'Diamonds: Mirny and kimberlites'],
+                summary: ['Алмазы поднимаются из мантии в кимберлитовых трубках; трубка «Мир» — 1955 год.', 'Diamonds rise in kimberlite pipes; the Mir pipe was found in 1955.'],
+                body: ['Алмазы образуются глубже 150 км и выносятся магмой кимберлитовых и лампроитовых трубок. Трубка «Мир» в Якутии открыта в 1955 году; карьер глубиной более 500 м. Алмаз — самый твёрдый природный минерал (10 по Моосу), графит — его аллотроп.', 'Diamonds form below 150 km and are carried up by kimberlite and lamproite magmas. The Mir pipe in Yakutia was discovered in 1955; its pit is over 500 m deep. Diamond is the hardest natural mineral (Mohs 10); graphite is its allotrope.'],
+                facts: [['Только алмаз царапает алмаз.', 'Only diamond scratches diamond.'], ['Графит и алмаз — аллотропы углерода.', 'Graphite and diamond are carbon allotropes.']]
+              },
+              {
+                id: 'c-khibiny-apatite',
+                title: ['Хибины и апатит', 'Khibiny and apatite'],
+                summary: ['Хибины — гигантские апатит-нефелиновые руды; апатит — эталон твёрдости 5.', 'Khibiny hosts giant apatite–nepheline ores; apatite is Mohs 5.'],
+                body: ['Апатит Ca₅(PO₄)₃(F,Cl,OH) — главный минерал фосфорных руд и сырьё для удобрений. Твёрдость апатита 5 — эталонная ступень шкалы Мооса. В Хибинах на Кольском полуострове сосредоточены крупные запасы апатита и нефелина.', 'Apatite Ca₅(PO₄)₃(F,Cl,OH) is the main phosphate ore mineral and fertiliser raw material. Apatite hardness 5 is the Mohs reference. The Khibiny massif on the Kola Peninsula holds large apatite and nepheline reserves.'],
+                facts: [['Апатит — эталон твёрдости 5.', 'Apatite is the hardness 5 reference.'], ['Апатит — сырьё для удобрений.', 'Apatite is a fertiliser raw material.']]
+              },
+              {
+                id: 'c-salts-evaporites',
+                title: ['Соли и эвапориты', 'Salts and evaporites'],
+                summary: ['При испарении морей образуются гипс, галит и калийные соли.', 'Evaporating seas deposit gypsum, halite and potash salts.'],
+                body: ['Соли Соликамска и Верхнекамья — древние пермские эвапориты: галит NaCl, сильвин KCl, карналлит. При испарении воды сначала осаждаются карбонаты, затем гипс, галит и калийные соли. Галит — кубический и солёный, гипс — эталон твёрдости 2.', 'Salts of Solikamsk and Verkhnekamye are Permian evaporites: halite NaCl, sylvite KCl, carnallite. Evaporation deposits carbonates first, then gypsum, halite and potash salts. Halite is cubic and salty; gypsum is Mohs 2.'],
+                facts: [['Галит — кубический NaCl.', 'Halite is cubic NaCl.'], ['Калийные соли — сырьё для удобрений.', 'Potash salts are fertiliser raw materials.']]
+              },
+              {
+                id: 'c-talc-graphite',
+                title: ['Тальк и графит: самые мягкие', 'Talc and graphite: the softest'],
+                summary: ['Тальк — эталон твёрдости 1; графит пишет по бумаге.', 'Talc is Mohs 1; graphite writes on paper.'],
+                body: ['Тальк — самый мягкий минерал шкалы Мооса (1), используется в пудре, бумаге и керамике. Графит — слоистый углерод, оставляет серо-чёрную черту, идёт на карандаши и электроды. Графит и алмаз — аллотропы углерода.', 'Talc is the softest mineral on the Mohs scale (1), used in powder, paper and ceramics. Graphite is layered carbon that leaves a grey-black streak and is used in pencils and electrodes. Graphite and diamond are allotropes of carbon.'],
+                facts: [['Тальк — эталон твёрдости 1.', 'Talc is the hardness 1 reference.'], ['Графит и алмаз — углерод.', 'Graphite and diamond are carbon.']]
+              },
+              {
+                id: 'c-quartz-power',
+                title: ['Кварц: пьезоэффект и время', 'Quartz: piezoelectricity and time'],
+                summary: ['Кварц SiO₂ — пьезоэлектрик, основа кварцевых часов; аметист — его разновидность.', 'Quartz SiO₂ is piezoelectric and powers quartz clocks; amethyst is a variety.'],
+                body: ['Кварц имеет твёрдость 7, стеклянный блеск и раковистый излом. Пьезоэффект кварца держит точную частоту в часах и электронике. Аметист, цитрин, агат и яшма — разновидности кварца; кварц слагает песок и песчаники.', 'Quartz has hardness 7, vitreous lustre and conchoidal fracture. Its piezoelectric effect keeps precise frequency in watches and electronics. Amethyst, citrine, agate and jasper are quartz varieties; quartz makes up sand and sandstone.'],
+                facts: [['Кварц — эталон твёрдости 7.', 'Quartz is the hardness 7 reference.'], ['Аметист — фиолетовый кварц.', 'Amethyst is purple quartz.']]
+              }
+            ]
+          },
+          {
+            id: 'facts-energy',
+            title: ['Нефть, газ и литий', 'Oil, gas and lithium'],
+            cards: [
+              {
+                id: 'c-oil-gas-basins',
+                title: ['Нефть и газ: Западная Сибирь и Персидский залив', 'Oil and gas: West Siberia and the Persian Gulf'],
+                summary: ['Гигантские осадочные бассейны; «нефтяное окно» — около 60–120 °C.', 'Giant sedimentary basins; the “oil window” is about 60–120 °C.'],
+                body: ['Нефть и газ образуются из органики в осадочных бассейнах при температурах «нефтяного окна» (примерно 60–120 °C на глубинах 2–4 км). Западная Сибирь — главная нефтегазовая провинция России, Персидский залив — крупнейший нефтяной регион мира (Гавар в Саудовской Аравии).', 'Oil and gas form from organic matter in sedimentary basins within the oil window (about 60–120 °C at 2–4 km depth). West Siberia is Russia’s main oil and gas province; the Persian Gulf is the world’s biggest oil region (Ghawar in Saudi Arabia).'],
+                facts: [['«Нефтяное окно» — 60–120 °C.', 'The “oil window” is 60–120 °C.'], ['Гавар — супергигантское месторождение.', 'Ghawar is a supergiant oil field.']]
+              },
+              {
+                id: 'c-lithium-triangle',
+                title: ['Литий: треугольник Чили–Аргентина–Боливия', 'Lithium: the Chile–Argentina–Bolivia triangle'],
+                summary: ['Рассолы Атакамы, Олароса и Уюни — крупные запасы лития для батарей.', 'Brines of Atacama, Olaroz and Uyuni hold major lithium for batteries.'],
+                body: ['«Литиевый треугольник» — солончаки Атакама (Чили), Уюни (Боливия) и Оларос (Аргентина). Литий извлекают из рассолов испарительными бассейнами и из сподумена в пегматитах (крупный производитель — Австралия). Литий — самый лёгкий металл и основа литий-ионных батарей.', 'The “lithium triangle” includes Salar de Atacama (Chile), Salar de Uyuni (Bolivia) and Salar de Olaroz (Argentina). Lithium comes from brines by evaporation and from spodumene in pegmatites (Australia is a major producer). Lithium is the lightest metal and underpins lithium-ion batteries.'],
+                facts: [['Литий — самый лёгкий металл.', 'Lithium is the lightest metal.'], ['Уюни — крупнейший солончак мира.', 'Uyuni is the world’s largest salt flat.']]
+              }
+            ]
+          },
+          {
+            id: 'facts-planet',
+            title: ['Рекорды планеты', 'Planet records'],
+            cards: [
+              {
+                id: 'c-baikal-record',
+                title: ['Байкал — самое глубокое озеро', 'Lake Baikal: the deepest lake'],
+                summary: ['Глубина 1642 м; около 20% мировых запасов незамёрзшей пресной воды.', '1,642 m deep; about 20% of unfrozen fresh surface water.'],
+                body: ['Байкал — самое глубокое озеро Земли (1642 м) и одно из древнейших (25–30 млн лет). Оно лежит в континентальной рифтовой впадине, содержит около 20% мировых запасов незамёрзшей поверхностной пресной воды; здесь живёт байкальская нерпа.', 'Lake Baikal is Earth’s deepest lake (1,642 m) and one of the oldest (25–30 million years). It lies in a continental rift basin, holds about 20% of the world’s unfrozen surface fresh water and hosts the Baikal seal.'],
+                facts: [['Глубина Байкала — 1642 м.', 'Baikal depth is 1,642 m.'], ['Байкал — рифтовое озеро.', 'Baikal is a rift lake.']]
+              },
+              {
+                id: 'c-mariana-trench',
+                title: ['Марианская впадина', 'Mariana Trench'],
+                summary: ['Самая глубокая точка океана — около 10 994 м.', 'The deepest ocean point — about 10,994 m.'],
+                body: ['Марианская впадина к востоку от Марианских островов образована субдукцией Тихоокеанской плиты. Глубина «Бездны Челленджера» — около 10 994 м. В 1960 году батискаф «Триест» достиг дна; несмотря на давление, там обитают микроорганизмы и рыбы.', 'The Mariana Trench east of the Mariana Islands formed by Pacific Plate subduction. Challenger Deep reaches about 10,994 m. The bathyscaphe Trieste reached the bottom in 1960; microorganisms and fish live there despite the pressure.'],
+                facts: [['Глубина — около 10 994 м.', 'Depth — about 10,994 m.'], ['Желоб связан с субдукцией.', 'The trench is linked to subduction.']]
+              },
+              {
+                id: 'c-everest-record',
+                title: ['Эверест (Джомолунгма)', 'Mount Everest'],
+                summary: ['Высочайшая вершина — 8848,86 м; на вершине есть морские известняки.', 'Highest peak — 8,848.86 m; marine limestones occur on top.'],
+                body: ['Эверест в Гималаях поднят столкновением Индо-Австралийской и Евразийской плит. На вершине встречаются морские известняки с окаменелостями — породы образовались на дне древнего океана Тетис. Гора продолжает расти на несколько миллиметров в год.', 'Everest in the Himalayas was uplifted by the collision of the Indo-Australian and Eurasian plates. Marine limestones with fossils occur near the summit — rocks formed on the floor of the ancient Tethys Ocean. The mountain still rises a few millimetres per year.'],
+                facts: [['Высота — 8848,86 м.', 'Height — 8,848.86 m.'], ['На Эвересте есть морские известняки.', 'Marine limestones occur on Everest.']]
+              },
+              {
+                id: 'c-antarctica-record',
+                title: ['Антарктида — рекорды льда', 'Antarctica: ice records'],
+                summary: ['Самый холодный материк: −89,2 °C; около 70% пресной воды Земли.', 'Coldest continent: −89.2 °C; about 70% of Earth’s fresh water.'],
+                body: ['На станции «Восток» в 1983 году зафиксировано −89,2 °C — рекорд самой низкой температуры воздуха на Земле. Ледниковый щит Антарктиды содержит около 70% мировых запасов пресной воды. Под льдом скрыты горы, озеро Восток и вулканы.', 'At Vostok station in 1983, −89.2 °C was recorded — Earth’s lowest air temperature. The Antarctic ice sheet holds about 70% of the world’s fresh water. Hidden beneath the ice are mountains, Lake Vostok and volcanoes.'],
+                facts: [['Рекорд холода: −89,2 °C.', 'Cold record: −89.2 °C.'], ['В ледниках — около 70% пресной воды.', 'Ice holds about 70% of fresh water.']]
               }
             ]
           }
